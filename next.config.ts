@@ -1,5 +1,15 @@
 import type { NextConfig } from "next";
 
+// Host de Supabase Storage derivado de NEXT_PUBLIC_SUPABASE_URL (sin hardcodear el ref).
+// Si no está definida en build, se admite cualquier proyecto *.supabase.co.
+function supabaseHost(): string {
+  try {
+    return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").hostname;
+  } catch {
+    return "*.supabase.co";
+  }
+}
+
 const nextConfig: NextConfig = {
   // Valores del scaffold de create-next-app (Next 16): Cache Components y Tailwind 4 vía Turbopack.
   cacheComponents: true,
@@ -11,6 +21,21 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  experimental: {
+    // Vercel limita el cuerpo de las funciones a 4,5 MB: subir más no serviría. El cliente reduce
+    // las imágenes grandes antes de enviarlas (ImagePicker); por defecto Next admite solo 1 MB.
+    serverActions: { bodySizeLimit: "4.5mb" },
+  },
+  images: {
+    // URLs firmadas del bucket privado (llevan ?token=..., por eso no se fija `search`).
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: supabaseHost(),
+        pathname: "/storage/v1/object/sign/fragrance-images/**",
+      },
+    ],
   },
 };
 

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 
 import { NavLinks } from "@/components/layout/NavLinks";
 import { es } from "@/lib/i18n/es";
@@ -26,7 +27,10 @@ export function AppShell({ children, footerSlot }: AppShellProps) {
           {es.app.nombre}
         </Link>
         <nav aria-label={es.nav.principal}>
-          <NavLinks variant="side" />
+          {/* NavLinks usa usePathname: con Cache Components debe ir en Suspense. */}
+          <Suspense fallback={null}>
+            <NavLinks variant="side" />
+          </Suspense>
         </nav>
         <div className="mt-auto">{footerSlot}</div>
       </aside>
@@ -57,7 +61,9 @@ export function AppShell({ children, footerSlot }: AppShellProps) {
         aria-label={es.nav.principal}
         className="border-border bg-background/95 fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
       >
-        <NavLinks variant="bottom" />
+        <Suspense fallback={null}>
+          <NavLinks variant="bottom" />
+        </Suspense>
       </nav>
     </div>
   );

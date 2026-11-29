@@ -102,6 +102,7 @@ export type Database = {
           id: string;
           id_externo: string | null;
           imagen_atribucion: string | null;
+          imagen_blur: string | null;
           imagen_origen: Database["public"]["Enums"]["imagen_origen"] | null;
           imagen_path: string | null;
           imagen_thumb_path: string | null;
@@ -111,6 +112,7 @@ export type Database = {
           notas_fondo: string[];
           notas_salida: string[];
           perfumista: string | null;
+          url_fuente: string | null;
           user_id: string;
         };
         ComputedFields: never;
@@ -126,6 +128,7 @@ export type Database = {
           id?: string;
           id_externo?: string | null;
           imagen_atribucion?: string | null;
+          imagen_blur?: string | null;
           imagen_origen?: Database["public"]["Enums"]["imagen_origen"] | null;
           imagen_path?: string | null;
           imagen_thumb_path?: string | null;
@@ -135,6 +138,7 @@ export type Database = {
           notas_fondo?: string[];
           notas_salida?: string[];
           perfumista?: string | null;
+          url_fuente?: string | null;
           user_id?: string;
         };
         Update: {
@@ -149,6 +153,7 @@ export type Database = {
           id?: string;
           id_externo?: string | null;
           imagen_atribucion?: string | null;
+          imagen_blur?: string | null;
           imagen_origen?: Database["public"]["Enums"]["imagen_origen"] | null;
           imagen_path?: string | null;
           imagen_thumb_path?: string | null;
@@ -158,6 +163,7 @@ export type Database = {
           notas_fondo?: string[];
           notas_salida?: string[];
           perfumista?: string | null;
+          url_fuente?: string | null;
           user_id?: string;
         };
         Relationships: [];
@@ -250,6 +256,7 @@ export type Database = {
           id: string;
           id_externo: string | null;
           imagen_atribucion: string | null;
+          imagen_blur: string | null;
           imagen_origen: Database["public"]["Enums"]["imagen_origen"] | null;
           imagen_path: string | null;
           imagen_thumb_path: string | null;
@@ -260,6 +267,7 @@ export type Database = {
           notas_fondo: string[];
           notas_salida: string[];
           precio_objetivo: number | null;
+          url_fuente: string | null;
           user_id: string;
         };
         ComputedFields: never;
@@ -274,6 +282,7 @@ export type Database = {
           id?: string;
           id_externo?: string | null;
           imagen_atribucion?: string | null;
+          imagen_blur?: string | null;
           imagen_origen?: Database["public"]["Enums"]["imagen_origen"] | null;
           imagen_path?: string | null;
           imagen_thumb_path?: string | null;
@@ -284,6 +293,7 @@ export type Database = {
           notas_fondo?: string[];
           notas_salida?: string[];
           precio_objetivo?: number | null;
+          url_fuente?: string | null;
           user_id?: string;
         };
         Update: {
@@ -297,6 +307,7 @@ export type Database = {
           id?: string;
           id_externo?: string | null;
           imagen_atribucion?: string | null;
+          imagen_blur?: string | null;
           imagen_origen?: Database["public"]["Enums"]["imagen_origen"] | null;
           imagen_path?: string | null;
           imagen_thumb_path?: string | null;
@@ -307,6 +318,7 @@ export type Database = {
           notas_fondo?: string[];
           notas_salida?: string[];
           precio_objetivo?: number | null;
+          url_fuente?: string | null;
           user_id?: string;
         };
         Relationships: [];

@@ -1,5 +1,12 @@
-import { imagenFields, listaTextos, textoOpcional, textoRequerido } from "./common";
+import {
+  imagenFields,
+  listaTextos,
+  textoOpcional,
+  textoRequerido,
+  urlFuenteSchema,
+} from "./common";
 import { concentracionSchema, estadoDeseoSchema, fuenteSchema } from "./enums";
+import { familiaOlfativaSchema } from "./familia";
 import { LIMITS } from "./limits";
 import { noVacio } from "./util";
 import { z } from "./zod";
@@ -10,7 +17,7 @@ const notas = (campo: string) => listaTextos(LIMITS.notas.items, LIMITS.notas.le
 export const wishlistInsertSchema = z.object({
   marca: textoRequerido(LIMITS.marca, "La marca"),
   nombre: textoRequerido(LIMITS.nombre, "El nombre"),
-  familia_olfativa: textoOpcional(LIMITS.familiaOlfativa, "La familia olfativa"),
+  familia_olfativa: familiaOlfativaSchema,
   concentracion: concentracionSchema.nullish(),
   acordes: listaTextos(LIMITS.acordes.items, LIMITS.acordes.len, "Acordes").optional(),
   notas_salida: notas("Notas de salida").optional(),
@@ -26,6 +33,7 @@ export const wishlistInsertSchema = z.object({
   estado: estadoDeseoSchema.optional(),
   fuente: fuenteSchema.optional(),
   id_externo: textoOpcional(LIMITS.idExterno, "El id externo"),
+  url_fuente: urlFuenteSchema,
   ...imagenFields,
 });
 

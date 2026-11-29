@@ -13,7 +13,7 @@ export function StyleChips() {
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-x-2 gap-y-3">
         {notas.map((n) => (
           <Chip
             key={n}
@@ -26,7 +26,7 @@ export function StyleChips() {
           </Chip>
         ))}
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-x-2 gap-y-3">
         <Chip>{es.estilo.chipEstatica}</Chip>
         <Chip variant="selected">{es.estilo.chipEstaticaSel}</Chip>
       </div>

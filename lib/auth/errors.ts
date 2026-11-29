@@ -34,3 +34,7 @@ export function mapAuthError(
   }
   return "unknown";
 }
+
+/** Mensaje único de "sesión caducada / sin permiso" para Server Actions y lib/db. */
+export const SESSION_EXPIRED_MESSAGE =
+  "Tu sesión ha caducado o no tienes permiso. Vuelve a iniciar sesión.";

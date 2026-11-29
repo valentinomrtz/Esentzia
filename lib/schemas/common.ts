@@ -52,10 +52,32 @@ export const imagenPathSchema = z
   .max(LIMITS.imagenPath)
   .regex(/^[0-9a-f-]{36}\/[A-Za-z0-9._-]{1,200}$/, "Ruta de imagen no válida");
 
+/**
+ * Enlace a la ficha del perfume en el proveedor (`url_fuente`). Solo https, ≤ 500 caracteres
+ * (mismo CHECK que en SQL). Cadena vacía → null.
+ */
+export const urlFuenteSchema = z
+  .string()
+  .trim()
+  .transform((v) => (v === "" ? null : v))
+  .pipe(
+    z
+      .url({
+        protocol: /^https$/,
+        hostname: z.regexes.domain,
+        error: "El enlace debe ser una URL https válida",
+      })
+      .max(LIMITS.urlFuente, `El enlace admite como máximo ${LIMITS.urlFuente} caracteres`)
+      .refine((v) => !/\s/.test(v), "El enlace no puede contener espacios")
+      .nullable(),
+  )
+  .nullish();
+
 /** Campos comunes de imagen (fragrances y wishlist). */
 export const imagenFields = {
   imagen_path: imagenPathSchema.nullish(),
   imagen_thumb_path: imagenPathSchema.nullish(),
   imagen_origen: imagenOrigenSchema.nullish(),
   imagen_atribucion: textoOpcional(LIMITS.imagenAtribucion, "La atribución"),
+  imagen_blur: z.string().max(LIMITS.imagenBlur, "Placeholder de imagen demasiado largo").nullish(),
 };

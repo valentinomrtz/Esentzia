@@ -74,3 +74,46 @@ export const serverEnv: Readonly<ServerEnv> = {
 export function isEmailAllowed(email: string): boolean {
   return isAllowed(email, getServerEnv().allowedEmails);
 }
+
+// --- Proveedores de datos de perfumes (Fase 2) ---------------------------------------------
+// Validación aparte de las de Supabase: elegir proveedor no depende de ellas y así se puede
+// probar sin el resto del entorno. Una cadena vacía cuenta como "no definida".
+const vacioAUndefined = (v: unknown) => (typeof v === "string" && v.trim() === "" ? undefined : v);
+
+const providerEnvSchema = z.object({
+  FRAGRANCE_PROVIDER: z.preprocess(
+    vacioAUndefined,
+    z
+      .enum(["scento", "fragella"], { error: "FRAGRANCE_PROVIDER debe ser scento o fragella" })
+      .optional(),
+  ),
+  FRAGELLA_API_KEY: z.preprocess(vacioAUndefined, z.string().trim().min(1).optional()),
+});
+
+export type ProviderEnv = {
+  /** Proveedor principal; por defecto Scento (gratis, sin clave). */
+  fragranceProvider: "scento" | "fragella";
+  /** Clave de Fragella (respaldo). Solo servidor. */
+  fragellaApiKey: string | undefined;
+};
+
+let providerCache: ProviderEnv | undefined;
+
+/** Variables de los proveedores, validadas con Zod. Perezoso y cacheado. */
+export function getProviderEnv(): ProviderEnv {
+  if (providerCache) return providerCache;
+  const parsed = providerEnvSchema.safeParse({
+    FRAGRANCE_PROVIDER: process.env.FRAGRANCE_PROVIDER,
+    FRAGELLA_API_KEY: process.env.FRAGELLA_API_KEY,
+  });
+  if (!parsed.success) {
+    throw new Error(
+      `Variables de entorno de proveedores no válidas: ${z.prettifyError(parsed.error)}`,
+    );
+  }
+  providerCache = {
+    fragranceProvider: parsed.data.FRAGRANCE_PROVIDER ?? "scento",
+    fragellaApiKey: parsed.data.FRAGELLA_API_KEY,
+  };
+  return providerCache;
+}

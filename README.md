@@ -52,6 +52,25 @@ npm run seed
 
 Inserta 4 perfumes y su colección para el usuario indicado por `SEED_USER_EMAIL` (o el primero de `ALLOWED_EMAILS`). El usuario debe existir: entra una vez en la app con tu enlace mágico antes de ejecutarlo. El script es idempotente: los perfumes que ya existan se omiten.
 
+## Proveedores de datos
+
+Los datos de los perfumes (marca, nombre, notas, acordes, familia) se buscan en proveedores externos. Las imágenes nunca vienen de un proveedor (ver [Imágenes](#imágenes)).
+
+- **Scento (por defecto).** Gratis y sin clave. Ver https://www.scento.com/developers/perfume-api. Tiene unos 1.600 perfumes y no incluye imágenes. Su búsqueda solo devuelve nombre, casa y familia (sin año ni notas), así que los resultados muestran esos datos; la pirámide completa aparece al elegir el perfume. Cada ficha importada muestra la atribución «Scento Perfume API, scento.com», igual que la página `/creditos`.
+- **Fragella (respaldo opcional y gratuito, con límite).** Requiere `FRAGELLA_API_KEY`. El plan gratuito permite 20 peticiones al mes. Si la clave está definida, la app ofrece «Buscar también en Fragella» cuando Scento no encuentra un perfume. Solo se usan sus datos: sus términos no permiten re-alojar imágenes, así que nunca se guardan. La app lleva la cuenta de la cuota del mes y avisa cuando quedan 3 peticiones o menos.
+- **Perfume Picks: descartado.** No tiene API REST, solo un servidor MCP, así que no encaja en la app.
+- **Alta manual: siempre disponible.** Si ningún proveedor encuentra el perfume, puedes darlo de alta a mano.
+
+**Cómo cambiar de proveedor.** Por defecto `FRAGRANCE_PROVIDER` vale `scento`. Con `FRAGRANCE_PROVIDER=fragella` Fragella pasa a ser el proveedor principal, y entonces no hay respaldo. Las notas y los acordes se traducen al español al guardar la ficha, usando el diccionario de `lib/providers/i18n/notes-es.ts`. Lo que no está en el diccionario se guarda tal cual.
+
+## Imágenes
+
+- Puedes subir una foto desde el móvil (cámara o galería) o pegar la URL de una imagen.
+- El botón «Buscar imagen» abre una búsqueda de imágenes con la marca y el nombre del perfume. Las plantillas de búsqueda están en `lib/config/image-search.ts`.
+- El servidor valida el archivo por sus bytes mágicos (solo JPG, PNG o WebP, máximo 5 MB). En el móvil, las fotos grandes se reducen antes de subirlas (lado máximo de 2000 px), porque Vercel limita el cuerpo de las peticiones a 4,5 MB. Después recorta un cuadrado centrado, genera una versión de 1200 px, una miniatura de 400 px en WebP y un blur para la carga.
+- El bucket de Storage es privado. Las imágenes se sirven con URLs firmadas que caducan a la hora.
+- Al importar desde una URL hay protección SSRF: solo `https`, sin direcciones IP privadas, DNS fijado a la dirección validada, máximo 3 redirecciones y 10 s de tiempo límite.
+
 ## Scripts
 
 | Comando                                  | Qué hace                                                  |
@@ -78,10 +97,18 @@ lib/
   schemas/            Esquemas Zod compartidos (cliente y servidor)
   types/              Tipos generados de la base de datos y tipos de dominio
   i18n/               Textos de la interfaz (español)
+  providers/          Proveedores de datos de perfumes (Scento, Fragella), mapeos y cachés
+  db/                 Acceso a datos (consultas y escrituras de fichas y colección)
+  images/             Subida, validación, procesado (sharp), Storage y SSRF
+  coleccion/          Lógica de las pantallas de colección (filtros, formularios, etiquetas)
+  nuevo/              Flujo de alta de perfumes (búsqueda y estado)
+  config/             Configuración de la app (plantillas de búsqueda de imágenes)
 supabase/migrations/  Migraciones SQL (esquema, RLS, Storage)
 scripts/              seed.ts, supabase-db.mjs
 tests/unit/           Tests unitarios (Vitest)
 tests/rls/            Tests de políticas RLS (Vitest)
+tests/integration/    Tests de integración contra el proyecto real (Vitest, se omiten sin variables)
+tests/fixtures/       Respuestas de ejemplo de los proveedores para los tests
 e2e/                  Tests end-to-end (Playwright)
 proxy.ts              Refresco de sesión y protección de rutas
 ```
@@ -90,6 +117,7 @@ proxy.ts              Refresco de sesión y protección de rutas
 
 - `npm test` ejecuta los tests unitarios y los de RLS.
 - La prueba RLS crea usuarios temporales en el proyecto real de Supabase y los borra al terminar. Se omite si faltan variables de entorno, así que nunca falla en un clon sin configurar.
+- Los tests de integración (`tests/integration/`) crean un usuario temporal en el proyecto real de Supabase y lo borran al terminar. Se omiten sin variables de entorno, igual que los de RLS.
 - `npm run test:e2e` levanta el servidor de desarrollo y comprueba la pantalla de acceso y la protección de rutas. No envía formularios ni correos.
 
 ## Despliegue
@@ -114,7 +142,17 @@ Pendiente de la Fase 6: desplegar en Vercel, configurar las variables de entorno
   - Producción: `zod` (validación), `@supabase/supabase-js` y `@supabase/ssr` (base de datos y auth con cookies en Next), `lucide-react` (iconos), `server-only` (impide importar código de servidor en el cliente), `radix-ui`, `class-variance-authority`, `clsx`, `tailwind-merge`, `tw-animate-css` y `shadcn` (componentes shadcn).
   - Desarrollo: `vitest` (tests; resuelve el alias `@/` con `resolve.tsconfigPaths`), `@playwright/test` (e2e), `prettier` y `prettier-plugin-tailwindcss` (formato), `eslint-config-prettier` (evita choques con Prettier), `supabase` (CLI) y `tsx` (scripts).
 - **Configuración de Next:** se mantienen los valores del scaffold de Next 16: `cacheComponents` y `partialPrefetching` (por eso lo que lee cookies o `searchParams` va dentro de `<Suspense>`) y Tailwind 4 mediante `@tailwindcss/turbopack`.
+- **Rutas de imagen versionadas:** la spec propone `{user_id}/{fragrance_id}.webp`; se usa `{user_id}/{fragrance_id}-{timestamp}.webp` (y `_thumb`) para que al sustituir una imagen cambie la URL y no se sirva una versión en caché. Los archivos anteriores se borran.
+- **URLs firmadas e imágenes sin conexión:** como el bucket es privado, las URLs firmadas caducan (2 h) y cambian de token. En la Fase 6 (PWA) el service worker tendrá que cachear las miniaturas por ruta, no por URL.
 - **Subagentes:** trabajan en el mismo árbol de trabajo con archivos disjuntos.
+- **Familias olfativas.** `familia_olfativa` guarda el slug de una taxonomía propia de 14 familias en español (`lib/providers/families.ts`). Scento se mapea familia a familia; Fragella usa una heurística por acordes, porque sus datos no traen familia.
+- **Scento:** `id_externo` es el slug canónico de su URL. Los acordes salen de `character_words` más `signature_materials`.
+- **Límites y cachés en memoria por instancia.** Las cachés de respuestas y el límite de 30 búsquedas por minuto viven en memoria de cada instancia. En serverless no son globales: son una protección básica, no un control exacto.
+- **Sin `fetch` cacheado de Next.** Con Cache Components no se usa el caché de `fetch`; solo la caché en memoria descrita arriba.
+- **Recorte sin editor.** El recorte cuadrado centrado se hace en servidor, sin editor interactivo. Un editor de recorte se puede añadir en la Fase 6.
+- **Nombres de imagen versionados.** Cada imagen nueva lleva una versión en el nombre del archivo, para que el navegador no muestre una imagen obsoleta en caché.
+- **Alta manual en dos pasos.** Primero se guarda la ficha del perfume y luego tus datos de colección. «Cancelar» borra la ficha si todavía no tiene ítems asociados.
+- **Dependencias de la Fase 2.** La única dependencia nueva es `sharp`, para procesar las imágenes.
 
 ## Cómo empezar el desarrollo con Claude Code
 

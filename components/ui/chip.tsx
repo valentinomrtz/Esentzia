@@ -29,8 +29,8 @@ function Chip({ className, variant = "default", onClick, children, ...props }: C
         onClick={onClick}
         className={cn(
           classes,
-          // Área táctil >= 44 px sin agrandar visualmente la etiqueta
-          "hover:border-brass relative cursor-pointer before:absolute before:inset-x-0 before:-inset-y-2 before:content-[''] disabled:cursor-not-allowed disabled:opacity-60",
+          // Área táctil >= 44 px (32 + 2×6) sin agrandar la etiqueta; los contenedores usan gap-y-3 para que no se solapen
+          "hover:border-brass relative cursor-pointer before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-[''] disabled:cursor-not-allowed disabled:opacity-60",
         )}
         {...props}
       >
