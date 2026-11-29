@@ -1,0 +1,64 @@
+import Link from "next/link";
+
+import { NavLinks } from "@/components/layout/NavLinks";
+import { es } from "@/lib/i18n/es";
+import { cn } from "@/lib/utils";
+
+type AppShellProps = {
+  children: React.ReactNode;
+  /** Zona inferior de la navegación lateral (T5: botón de cerrar sesión). */
+  footerSlot?: React.ReactNode;
+};
+
+export function AppShell({ children, footerSlot }: AppShellProps) {
+  return (
+    <div className="min-h-dvh md:flex">
+      <a
+        href="#contenido"
+        className="focus:bg-primary focus:text-primary-foreground sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-lg focus:px-4 focus:py-3 focus:text-sm"
+      >
+        {es.nav.saltar}
+      </a>
+
+      {/* Navegación lateral (md+) */}
+      <aside className="border-border sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r px-4 py-8 md:flex">
+        <Link href="/" className="mb-10 px-3 font-serif text-3xl font-medium tracking-tight">
+          {es.app.nombre}
+        </Link>
+        <nav aria-label={es.nav.principal}>
+          <NavLinks variant="side" />
+        </nav>
+        <div className="mt-auto">{footerSlot}</div>
+      </aside>
+
+      {/* Cabecera móvil fina: nombre y zona de sesión */}
+      {footerSlot ? (
+        <header className="border-border bg-background/95 fixed inset-x-0 top-0 z-30 flex h-[calc(3rem+env(safe-area-inset-top))] items-center justify-between border-b px-4 pt-[env(safe-area-inset-top)] backdrop-blur md:hidden">
+          <Link href="/" className="font-serif text-xl font-medium tracking-tight">
+            {es.app.nombre}
+          </Link>
+          {footerSlot}
+        </header>
+      ) : null}
+
+      <main
+        id="contenido"
+        tabIndex={-1}
+        className={cn(
+          "mx-auto w-full max-w-3xl flex-1 px-4 pb-28 outline-none md:px-10 md:pt-14 md:pb-16",
+          footerSlot ? "pt-[calc(5rem+env(safe-area-inset-top))]" : "pt-10",
+        )}
+      >
+        {children}
+      </main>
+
+      {/* Navegación inferior (móvil) */}
+      <nav
+        aria-label={es.nav.principal}
+        className="border-border bg-background/95 fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+      >
+        <NavLinks variant="bottom" />
+      </nav>
+    </div>
+  );
+}

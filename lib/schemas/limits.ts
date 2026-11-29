@@ -1,0 +1,27 @@
+// Límites compartidos. DEBEN coincidir con los CHECK de supabase/migrations/*_schema.sql.
+export const LIMITS = {
+  marca: 120,
+  nombre: 160,
+  perfumista: 200,
+  familiaOlfativa: 80,
+  acordes: { items: 30, len: 60 },
+  notas: { items: 40, len: 80 },
+  imagenPath: 300,
+  imagenAtribucion: 300,
+  idExterno: 200,
+  anio: { min: 1700, max: 2100 },
+  tamanoMl: { max: 5000 },
+  fechaMin: "1900-01-01",
+  notaPersonal: 2000,
+  etiquetasOcasion: { items: 20, len: 40 },
+  ocasionTexto: 200,
+  notaUso: 1000,
+  clima: 100,
+  motivo: 1000,
+  precioObjetivo: { max: 100000 },
+  prompt: 2000,
+  /** Tope de la respuesta serializada (el CHECK de SQL usa pg_column_size <= 64 KiB). */
+  respuestaJsonBytes: 60000,
+  modelo: 100,
+  versionPrompt: 50,
+} as const;

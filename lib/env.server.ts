@@ -1,0 +1,76 @@
+// Variables de entorno SECRETAS. Solo servidor: importar esto desde un Client Component
+// rompe el build gracias a `server-only`.
+import "server-only";
+import { z } from "zod";
+import { isAllowed, parseAllowedEmails } from "@/lib/auth/allowlist";
+
+const emailList = z
+  .string({ error: "Falta ALLOWED_EMAILS" })
+  .transform(parseAllowedEmails)
+  .pipe(
+    z
+      .array(z.email({ error: "ALLOWED_EMAILS contiene un correo no válido" }))
+      .min(1, "ALLOWED_EMAILS debe contener al menos un correo"),
+  );
+
+const serverEnvSchema = z.object({
+  SUPABASE_SERVICE_ROLE_KEY: z
+    .string({ error: "Falta SUPABASE_SERVICE_ROLE_KEY" })
+    .min(1, "Falta SUPABASE_SERVICE_ROLE_KEY"),
+  ALLOWED_EMAILS: emailList,
+  // Opcional hasta la Fase 3 (recomendador).
+  ANTHROPIC_API_KEY: z
+    .string()
+    .trim()
+    .transform((v) => (v === "" ? undefined : v))
+    .optional(),
+});
+
+export type ServerEnv = {
+  supabaseServiceRoleKey: string;
+  /** Correos autorizados a iniciar sesión, en minúsculas. */
+  allowedEmails: readonly string[];
+  anthropicApiKey: string | undefined;
+};
+
+let cache: ServerEnv | undefined;
+
+/** Valida y devuelve las variables secretas. Perezoso: no se evalúa al importar. */
+export function getServerEnv(): ServerEnv {
+  if (cache) return cache;
+  const parsed = serverEnvSchema.safeParse({
+    SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
+    ALLOWED_EMAILS: process.env.ALLOWED_EMAILS,
+    ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
+  });
+  if (!parsed.success) {
+    // Solo nombres de variables y motivos; nunca valores.
+    throw new Error(
+      `Variables de entorno de servidor no válidas: ${z.prettifyError(parsed.error)}`,
+    );
+  }
+  cache = {
+    supabaseServiceRoleKey: parsed.data.SUPABASE_SERVICE_ROLE_KEY,
+    allowedEmails: Object.freeze([...parsed.data.ALLOWED_EMAILS]),
+    anthropicApiKey: parsed.data.ANTHROPIC_API_KEY,
+  };
+  return cache;
+}
+
+/** Acceso perezoso por propiedad: `serverEnv.allowedEmails`. */
+export const serverEnv: Readonly<ServerEnv> = {
+  get supabaseServiceRoleKey() {
+    return getServerEnv().supabaseServiceRoleKey;
+  },
+  get allowedEmails() {
+    return getServerEnv().allowedEmails;
+  },
+  get anthropicApiKey() {
+    return getServerEnv().anthropicApiKey;
+  },
+};
+
+/** true si el correo está autorizado (comparación sin mayúsculas ni espacios). */
+export function isEmailAllowed(email: string): boolean {
+  return isAllowed(email, getServerEnv().allowedEmails);
+}
