@@ -1,10 +1,8 @@
 // URLs y chips de filtros de la colección (lógica pura; los valores viven en la URL).
 import { es } from "@/lib/i18n/es";
 import { familiaLabel } from "@/lib/providers/families";
-import {
-  collectionFiltersToSearchParams,
-  type CollectionFilters,
-} from "@/lib/schemas/collection-filters";
+import { collectionFiltersToSearchParams } from "@/lib/schemas/constants";
+import type { CollectionFilters } from "@/lib/schemas/collection-filters";
 import { estacionLabel, momentoLabel, ocasionLabel } from "./labels";
 
 export const VISTAS = ["grid", "lista"] as const;

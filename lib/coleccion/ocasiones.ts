@@ -1,11 +1,13 @@
 // Normalización y edición de etiquetas (lógica pura).
-import { etiquetaOcasionSchema, OCASIONES_SUGERIDAS } from "@/lib/schemas/enums";
+import { OCASIONES_SUGERIDAS } from "@/lib/schemas/constants";
 import { LIMITS } from "@/lib/schemas/limits";
 
 /** Normaliza una ocasión libre (minúsculas, sin espacios dobles). `null` si queda vacía o es larga. */
 export function normalizeOcasion(raw: string): string | null {
-  const r = etiquetaOcasionSchema.safeParse(raw);
-  return r.success ? r.data : null;
+  // Mismas reglas que `etiquetaOcasionSchema` (NFC, trim, minúsculas, espacios dobles, 1..len),
+  // sin Zod para no llevarlo al bundle del cliente.
+  const t = raw.normalize("NFC").trim().toLowerCase().replace(/\s+/g, " ");
+  return t.length >= 1 && t.length <= LIMITS.etiquetasOcasion.len ? t : null;
 }
 
 /** Quita/añade `value` de la lista conservando el orden y sin duplicados. */

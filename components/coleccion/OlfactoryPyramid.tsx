@@ -36,7 +36,7 @@ export function OlfactoryPyramid({ salida, corazon, fondo }: Props) {
           )}
         >
           <h3 className="label-caps text-brass-text">{es.ficha[n.key]}</h3>
-          <p className="text-muted-foreground mt-0.5 text-xs">{es.ficha[`${n.key}Ayuda`]}</p>
+          <p className="text-foreground/80 mt-0.5 text-xs">{es.ficha[`${n.key}Ayuda`]}</p>
           <ul className="mt-3 flex flex-wrap justify-center gap-1.5">
             {notas[n.key].map((nota) => (
               <li

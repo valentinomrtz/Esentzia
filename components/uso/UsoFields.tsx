@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { firstError, type FieldErrors } from "@/lib/coleccion/action-state";
 import { ocasionLabel } from "@/lib/coleccion/labels";
 import { es } from "@/lib/i18n/es";
-import { OCASIONES_SUGERIDAS } from "@/lib/schemas/enums";
+import { OCASIONES_SUGERIDAS } from "@/lib/schemas/constants";
 import { LIMITS } from "@/lib/schemas/limits";
 import { hoyMadrid } from "@/lib/fecha";
 

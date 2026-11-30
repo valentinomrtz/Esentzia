@@ -41,11 +41,7 @@ export function CollectionCard({ item, thumbUrl, priority }: Props) {
   const familia = familiaLabel(f.familia_olfativa);
   return (
     <li>
-      <Link
-        href={`/coleccion/${item.id}`}
-        aria-label={`${es.coleccion.verFicha} ${f.marca} ${f.nombre}`}
-        className="group block space-y-3 rounded-lg"
-      >
+      <Link href={`/coleccion/${item.id}`} className="group block space-y-3 rounded-lg">
         <div className={cn("overflow-hidden rounded-lg", !item.activo && "opacity-70")}>
           <FragranceImage
             src={thumbUrl}
@@ -77,7 +73,6 @@ export function CollectionRow({ item, thumbUrl }: Props) {
     <li>
       <Link
         href={`/coleccion/${item.id}`}
-        aria-label={`${es.coleccion.verFicha} ${f.marca} ${f.nombre}`}
         className="hover:bg-muted/60 -mx-2 flex min-h-16 items-center gap-4 rounded-lg px-2 py-2 transition-colors"
       >
         {thumbUrl ? (

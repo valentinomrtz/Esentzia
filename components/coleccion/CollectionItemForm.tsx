@@ -1,24 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState, type FormEvent } from "react";
+import { useActionState, useState } from "react";
 import { ChoiceScale } from "@/components/coleccion/ChoiceScale";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  firstError,
-  initialFormState,
-  type FieldErrors,
-  type FormState,
-} from "@/lib/coleccion/action-state";
-import { parseItemForm } from "@/lib/coleccion/form-data";
+import { firstError, initialFormState, type FormState } from "@/lib/coleccion/action-state";
 import { escalaLabel, estacionLabel, momentoLabel, ocasionLabel } from "@/lib/coleccion/labels";
 import { addOcasion, ocasionesVisibles, toggleItem } from "@/lib/coleccion/ocasiones";
 import { es } from "@/lib/i18n/es";
-import { ESTACIONES, MOMENTOS, type Estacion, type Momento } from "@/lib/schemas/enums";
+import { ESTACIONES, MOMENTOS } from "@/lib/schemas/constants";
+import type { Estacion, Momento } from "@/lib/schemas/enums";
 import { LIMITS } from "@/lib/schemas/limits";
 
 const t = es.formulario;
@@ -72,7 +67,6 @@ export function CollectionItemForm({
 }: CollectionItemFormProps) {
   const d = defaultValues;
   const [state, formAction, pending] = useActionState(action, initialFormState);
-  const [clientErrors, setClientErrors] = useState<FieldErrors | null>(null);
 
   const [tamano, setTamano] = useState(d.tamano_ml != null ? String(d.tamano_ml) : "");
   const [fecha, setFecha] = useState(d.fecha_compra ?? "");
@@ -91,23 +85,14 @@ export function CollectionItemForm({
   const [ocasionLibre, setOcasionLibre] = useState("");
   const [ocasionError, setOcasionError] = useState<string | null>(null);
 
-  const errors = clientErrors ?? state.fieldErrors;
+  // Sin validación previa en el cliente (llevaba Zod, ~390 KB, al navegador): valida el servidor.
+  const errors = state.fieldErrors;
   const err = (f: string) => firstError(errors, f);
   const eid = (f: string) => `${idPrefix}-${f}-error`;
   const hayEstacionSugerida =
     d.etiquetas_estacion === undefined && Boolean(sugerencias?.estaciones?.length);
   const hayMomentoSugerido =
     d.etiquetas_momento === undefined && Boolean(sugerencias?.momentos?.length);
-
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
-    const parsed = parseItemForm(new FormData(e.currentTarget));
-    if (!parsed.ok) {
-      e.preventDefault();
-      setClientErrors(parsed.fieldErrors);
-    } else {
-      setClientErrors(null);
-    }
-  }
 
   function addLibre() {
     const r = addOcasion(ocasiones, ocasionLibre);
@@ -127,13 +112,7 @@ export function CollectionItemForm({
   const ocasionErr = ocasionError ?? err("etiquetas_ocasion");
 
   return (
-    <form
-      action={formAction}
-      onSubmit={onSubmit}
-      noValidate
-      className="space-y-8"
-      aria-busy={pending}
-    >
+    <form action={formAction} noValidate className="space-y-8" aria-busy={pending}>
       {state.status === "error" && state.message ? (
         <p role="alert" className="text-destructive-text text-sm">
           {state.message}
@@ -335,7 +314,7 @@ export function CollectionItemForm({
         </fieldset>
       </div>
 
-      {clientErrors ? (
+      {errors && Object.keys(errors).length > 0 ? (
         <p role="alert" className="text-destructive-text text-sm">
           {t.revisaCampos}
         </p>

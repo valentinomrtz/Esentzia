@@ -49,3 +49,5 @@ next-env.d.ts
 
 # Logo original (la copia usada está en public/brand/)
 /ESENTZIA LOGO.jpeg
+
+/e2e/.auth

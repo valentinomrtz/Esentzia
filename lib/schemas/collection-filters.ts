@@ -1,11 +1,14 @@
 import { estacionSchema, etiquetaOcasionSchema, momentoSchema } from "./enums";
 import { familiaOlfativaSchema } from "./familia";
+import {
+  collectionFiltersToSearchParams,
+  ESTADOS_COLECCION,
+  FILTRO_TEXTO_MAX,
+  ORDENES_COLECCION,
+} from "./constants";
 import { z } from "./zod";
 
-export const ESTADOS_COLECCION = ["activos", "archivados", "todos"] as const;
-export const ORDENES_COLECCION = ["recientes", "nombre", "valoracion"] as const;
-
-export const FILTRO_TEXTO_MAX = 100;
+export { collectionFiltersToSearchParams, ESTADOS_COLECCION, FILTRO_TEXTO_MAX, ORDENES_COLECCION };
 
 /** Primer valor si llega repetido (`?q=a&q=b`), vacío → undefined. */
 const primero = (v: unknown) => {
@@ -53,16 +56,4 @@ export function parseCollectionFilters(params: SearchParamsLike): CollectionFilt
     Object.assign(obj, params);
   }
   return collectionFiltersSchema.parse(obj);
-}
-
-/** Inverso de `parseCollectionFilters`: omite valores vacíos y los valores por defecto. */
-export function collectionFiltersToSearchParams(filters: Partial<CollectionFilters>) {
-  const sp = new URLSearchParams();
-  for (const [key, value] of Object.entries(filters)) {
-    if (value === undefined || value === null || value === "") continue;
-    if (key === "estado" && value === "activos") continue;
-    if (key === "orden" && value === "recientes") continue;
-    sp.set(key, String(value));
-  }
-  return sp;
 }

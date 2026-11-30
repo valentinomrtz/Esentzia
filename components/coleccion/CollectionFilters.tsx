@@ -21,14 +21,15 @@ import { buildCollectionHref, filtersFromForm, type Vista } from "@/lib/coleccio
 import { estacionLabel, momentoLabel, ocasionLabel } from "@/lib/coleccion/labels";
 import { es } from "@/lib/i18n/es";
 import { FAMILIAS } from "@/lib/providers/families";
+import type { CollectionFilters } from "@/lib/schemas/collection-filters";
 import {
-  collectionFiltersSchema,
+  ESTACIONES,
   ESTADOS_COLECCION,
   FILTRO_TEXTO_MAX,
+  MOMENTOS,
+  OCASIONES_SUGERIDAS,
   ORDENES_COLECCION,
-  type CollectionFilters,
-} from "@/lib/schemas/collection-filters";
-import { ESTACIONES, MOMENTOS, OCASIONES_SUGERIDAS } from "@/lib/schemas/enums";
+} from "@/lib/schemas/constants";
 
 const c = es.coleccion;
 
@@ -178,8 +179,9 @@ export function CollectionFilters({ filters, vista, activeCount }: Props) {
   const uid = useId();
 
   function go(next: Partial<CollectionFilters>) {
-    const parsed = collectionFiltersSchema.parse(next); // descarta valores no válidos
-    startTransition(() => router.push(buildCollectionHref(parsed, vista)));
+    // Sin validar aquí (evita llevar Zod al cliente): la página valida `searchParams` al cargar
+    // y descarta los valores no válidos.
+    startTransition(() => router.push(buildCollectionHref(next, vista)));
   }
 
   function submit(e: FormEvent<HTMLFormElement>, extra: Record<string, string> = {}) {
@@ -195,7 +197,7 @@ export function CollectionFilters({ filters, vista, activeCount }: Props) {
       estado: fd.get("estado") ?? extra.estado,
       orden: fd.get("orden") ?? extra.orden,
     });
-    go(collectionFiltersSchema.parse(raw));
+    go(raw as Partial<CollectionFilters>);
     setOpen(false);
   }
 

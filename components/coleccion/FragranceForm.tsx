@@ -16,7 +16,8 @@ import {
 import { parseFragranceForm } from "@/lib/coleccion/form-data";
 import { es } from "@/lib/i18n/es";
 import { FAMILIAS, isFamiliaSlug } from "@/lib/providers/families";
-import { CONCENTRACIONES, type Concentracion } from "@/lib/schemas/enums";
+import { CONCENTRACIONES } from "@/lib/schemas/constants";
+import type { Concentracion } from "@/lib/schemas/enums";
 import { LIMITS } from "@/lib/schemas/limits";
 
 const t = es.formulario;

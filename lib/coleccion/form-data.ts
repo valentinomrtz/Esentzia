@@ -70,12 +70,4 @@ export function parseFragranceForm(fd: FormData): ParseResult<FragranceFormData>
   });
 }
 
-/** Separa un texto pegado ("rosa, jazmín; ámbar") en elementos limpios y sin duplicados. */
-export function splitList(raw: string): string[] {
-  const out: string[] = [];
-  for (const part of raw.split(/[,;\n]/)) {
-    const t = part.trim().replace(/\s+/g, " ");
-    if (t && !out.some((x) => x.toLowerCase() === t.toLowerCase())) out.push(t);
-  }
-  return out;
-}
+export { splitList } from "./lists";

@@ -4,7 +4,7 @@ import { X } from "lucide-react";
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { splitList } from "@/lib/coleccion/form-data";
+import { splitList } from "@/lib/coleccion/lists";
 import { es } from "@/lib/i18n/es";
 
 type Props = {
