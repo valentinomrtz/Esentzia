@@ -46,3 +46,6 @@ next-env.d.ts
 /playwright-report
 /supabase/.temp
 /supabase/.branches
+
+# Logo original (la copia usada está en public/brand/)
+/ESENTZIA LOGO.jpeg
