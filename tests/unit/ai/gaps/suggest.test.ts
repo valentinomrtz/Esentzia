@@ -198,11 +198,22 @@ describe("mensaje", () => {
 });
 
 describe("suggestForGapsWith", () => {
-  it("sin clave → not_configured, sin llamar", async () => {
-    const { deps, caller } = setup({ apiKey: undefined });
+  it("sin proveedor de IA → reglas, verificadas y guardadas con modelo reglas", async () => {
+    const search = vi.fn<SuggestDeps["search"]>(async (q) => ({
+      results: [res(q.split(" ")[0]!, q.split(" ").slice(1).join(" "), q)],
+    }));
+    const { deps, caller, saveHistory } = setup({ apiKey: undefined, search });
     const r = await suggestForGapsWith(deps, {});
-    expect(r).toMatchObject({ ok: false, code: "not_configured" });
     expect(caller).not.toHaveBeenCalled();
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.data.comentario_general).toMatch(/reglas, sin IA/);
+    expect(r.data.comentario_general).not.toMatch(/no ha podido responder/);
+    expect(r.data.familias.length).toBeGreaterThan(0);
+    expect(saveHistory).toHaveBeenCalledTimes(1);
+    const h = saveHistory.mock.calls[0]![0];
+    expect(h.modelo).toBe("reglas");
+    expect(huecosHistorialSchema.safeParse(h.respuesta_json).success).toBe(true);
   });
 
   it("filtros inválidos → invalid_input", async () => {
@@ -288,35 +299,38 @@ describe("suggestForGapsWith", () => {
     expect(caller.mock.calls[1]![0].user).toMatch(/Aviso del sistema/);
   });
 
-  it("dos respuestas inválidas → invalid_response", async () => {
-    const { deps, caller, saveHistory } = setup({
+  const searchTodo = () =>
+    vi.fn<SuggestDeps["search"]>(async (q) => ({
+      results: [res(q.split(" ")[0]!, q.split(" ").slice(1).join(" "), q)],
+    }));
+
+  async function respaldo(over: Parameters<typeof setup>[0]) {
+    const { deps, caller, saveHistory } = setup({ ...over, search: searchTodo() });
+    const r = await suggestForGapsWith(deps, {});
+    expect(r.ok).toBe(true);
+    if (!r.ok) throw new Error("sin respaldo");
+    expect(r.data.comentario_general).toMatch(/reglas, sin IA/);
+    expect(r.data.comentario_general).toMatch(/asistente de IA no ha podido responder/);
+    expect(saveHistory).toHaveBeenCalledTimes(1);
+    expect(saveHistory.mock.calls[0]![0].modelo).toBe("reglas");
+    return { r, caller };
+  }
+
+  it("dos respuestas inválidas → respaldo por reglas", async () => {
+    const { caller } = await respaldo({
       replies: [reply("{}"), reply("{}", { stopReason: "max_tokens" })],
     });
-    const r = await suggestForGapsWith(deps, {});
-    expect(r).toMatchObject({ ok: false, code: "invalid_response" });
     expect(caller).toHaveBeenCalledTimes(MAX_INTENTOS);
-    const h = saveHistory.mock.calls[0]![0];
-    expect(h.respuesta_json).toMatchObject({
-      tipo: "huecos",
-      estado: "error",
-      error: { code: "invalid_response" },
-    });
   });
 
-  it("negativa del modelo → refused", async () => {
-    const { deps } = setup({ replies: [reply("", { stopReason: "refusal" })] });
-    expect(await suggestForGapsWith(deps, {})).toMatchObject({ ok: false, code: "refused" });
+  it("negativa del modelo → respaldo por reglas", async () => {
+    await respaldo({ replies: [reply("", { stopReason: "refusal" })] });
   });
 
-  it("errores del SDK → códigos propios", async () => {
+  it("errores del SDK → respaldo por reglas", async () => {
     const e429 = new Anthropic.RateLimitError(429, undefined, "rate", new Headers());
-    const { deps } = setup({ replies: [e429] });
-    expect(await suggestForGapsWith(deps, {})).toMatchObject({
-      ok: false,
-      code: "api_rate_limited",
-    });
-    const t = setup({ replies: [new Anthropic.APIConnectionTimeoutError()] });
-    expect(await suggestForGapsWith(t.deps, {})).toMatchObject({ ok: false, code: "timeout" });
+    await respaldo({ replies: [e429] });
+    await respaldo({ replies: [new Anthropic.APIConnectionTimeoutError()] });
   });
 
   it("proveedor caído en todas las búsquedas → provider_unavailable", async () => {

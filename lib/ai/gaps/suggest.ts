@@ -7,6 +7,7 @@ import { withDb, type DbClient } from "@/lib/db/client";
 import { saveRecommendation } from "@/lib/db/core/recommendations";
 import { usageStats } from "@/lib/db/core/usage";
 import { ok, type DbResult } from "@/lib/db/result";
+import { MODELO_REGLAS } from "@/lib/recomendador-reglas";
 import { familiaLabel } from "@/lib/providers/families";
 import { getPrimaryProvider, getProvider } from "@/lib/providers";
 import type { RecommendationHistoryInsertInput } from "@/lib/schemas/recommendation";
@@ -15,12 +16,14 @@ import type { ClaudeCaller } from "../client";
 import { getLlmProvider } from "../llm";
 import { callerFromProvider } from "../llm/caller";
 import { loadRecommendationData } from "../context";
-import { mapClaudeError, RECOMMEND_MESSAGES } from "../errors";
+import { RECOMMEND_MESSAGES } from "../errors";
 import { HUECOS_PROMPT_VERSION, HUECOS_SYSTEM_PROMPT } from "../prompts";
 import { analizarColeccion, type AnalisisHuecos, type UsoAnalisis } from "./analysis";
 import { HUECOS_MAX_TOKENS, HUECOS_TIMEOUT_MS } from "./client";
 import { buildHuecosMessage } from "./message";
+import { sugerirPorReglas } from "./reglas";
 import {
+  HUECOS_LIMITS,
   huecosFiltrosSchema,
   huecosRespuestaSchema,
   type FamiliaVerificada,
@@ -248,6 +251,12 @@ async function guardar(
   }
 }
 
+export const AVISO_RESPALDO =
+  "El asistente de IA no ha podido responder ahora, así que estas sugerencias salen de las reglas, sin IA.";
+
+const recortarComentario = (s: string) =>
+  s.length > HUECOS_LIMITS.comentario ? `${s.slice(0, HUECOS_LIMITS.comentario - 1)}…` : s;
+
 const avisoReintento = (detalle: string) =>
   `\n\nAviso del sistema: el intento anterior no era válido (${detalle}). Devuelve solo el JSON pedido, con familias de la taxonomía (familia_slug del análisis) y entre 2 y 4 sugerencias por familia.`;
 
@@ -280,8 +289,6 @@ export async function suggestForGapsWith(
   }
   const filtros = parsed.data;
 
-  if (!deps.apiKey) return err("not_configured");
-
   const data = await cargar(deps);
   if (!data.ok) return data;
   const { items } = data.data;
@@ -298,8 +305,6 @@ export async function suggestForGapsWith(
     return { ok: true, data: { analisis, ...respuesta, descartadas: 0, historyId } };
   }
 
-  const userMessage = buildHuecosMessage(analisis, items, filtros);
-  const caller = deps.createCaller(deps.apiKey);
   const guardarError = (
     code: HuecosErrorCode,
     detalle: string | null,
@@ -318,49 +323,28 @@ export async function suggestForGapsWith(
       m,
     );
 
-  let ultimoDetalle = "";
-  let modelo: string | null = deps.model;
-  for (let intento = 1; intento <= MAX_INTENTOS; intento++) {
-    let reply;
-    try {
-      reply = await caller({
-        model: deps.model,
-        system: HUECOS_SYSTEM_PROMPT,
-        user: intento === 1 ? userMessage : userMessage + avisoReintento(ultimoDetalle),
-      });
-    } catch (e) {
-      const mapped = mapClaudeError(e);
-      await guardarError(mapped.code, null, intento, modelo);
-      return err(mapped.code);
-    }
-    modelo = reply.model || deps.model;
-
-    if (reply.stopReason === "refusal") {
-      await guardarError("refused", "stop_reason: refusal", intento, modelo);
-      return err("refused");
-    }
-
-    const v =
-      reply.stopReason === "max_tokens"
-        ? ({ ok: false, detalle: "Respuesta cortada por max_tokens." } as const)
-        : validarHuecos(reply.text, filtros);
-    if (!v.ok) {
-      ultimoDetalle = v.detalle;
-      continue;
-    }
-
-    const ver = await verificarRespuesta(v.data, items, deps.search, deps.limits);
+  /** Verifica la respuesta en el proveedor, la guarda en el historial y la compone. */
+  const finalizar = async (
+    propuesta: HuecosRespuesta,
+    modelo: string | null,
+    intentos: number,
+    aviso: string | null,
+  ): Promise<SuggestResult> => {
+    const ver = await verificarRespuesta(propuesta, items, deps.search, deps.limits);
     if (ver.proveedorCaido) {
-      await guardarError("provider_unavailable", null, intento, modelo);
+      await guardarError("provider_unavailable", null, intentos, modelo);
       return err("provider_unavailable");
     }
+    const comentario = recortarComentario(
+      aviso ? `${propuesta.comentario_general} ${aviso}` : propuesta.comentario_general,
+    );
     const respuesta = {
       familias: ver.familias.map((f) => ({
         familia_slug: f.familia_slug,
         motivo: f.motivo,
         sugerencias: f.sugerencias,
       })),
-      comentario_general: v.data.comentario_general,
+      comentario_general: comentario,
     };
     const historyId = await guardar(
       deps,
@@ -373,15 +357,54 @@ export async function suggestForGapsWith(
       data: {
         analisis,
         familias: ver.familias,
-        comentario_general: v.data.comentario_general,
+        comentario_general: comentario,
         descartadas: ver.descartadas,
         historyId,
       },
     };
+  };
+
+  /** Respaldo sin IA; `aviso` solo si la IA estaba configurada y ha fallado. */
+  const porReglas = (intentos: number, aviso: string | null) =>
+    finalizar(sugerirPorReglas(analisis, items, filtros), MODELO_REGLAS, intentos, aviso);
+
+  if (!deps.apiKey) return porReglas(0, null);
+
+  const userMessage = buildHuecosMessage(analisis, items, filtros);
+  const caller = deps.createCaller(deps.apiKey);
+
+  let ultimoDetalle = "";
+  let modelo: string | null = deps.model;
+  for (let intento = 1; intento <= MAX_INTENTOS; intento++) {
+    let reply;
+    try {
+      reply = await caller({
+        model: deps.model,
+        system: HUECOS_SYSTEM_PROMPT,
+        user: intento === 1 ? userMessage : userMessage + avisoReintento(ultimoDetalle),
+      });
+    } catch {
+      return porReglas(intento, AVISO_RESPALDO);
+    }
+    modelo = reply.model || deps.model;
+
+    if (reply.stopReason === "refusal") {
+      return porReglas(intento, AVISO_RESPALDO);
+    }
+
+    const v =
+      reply.stopReason === "max_tokens"
+        ? ({ ok: false, detalle: "Respuesta cortada por max_tokens." } as const)
+        : validarHuecos(reply.text, filtros);
+    if (!v.ok) {
+      ultimoDetalle = v.detalle;
+      continue;
+    }
+
+    return finalizar(v.data, modelo, intento, null);
   }
 
-  await guardarError("invalid_response", ultimoDetalle, MAX_INTENTOS, modelo);
-  return err("invalid_response");
+  return porReglas(MAX_INTENTOS, AVISO_RESPALDO);
 }
 
 // --- Dependencias reales -----------------------------------------------------------------
