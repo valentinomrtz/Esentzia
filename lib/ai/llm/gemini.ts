@@ -20,7 +20,7 @@ import { LlmError, type LlmProvider, type LlmResult } from "./types";
 export const GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions";
 export const GEMINI_API_REVISION = "2026-05-20";
 /** Modelo Flash estable con plan gratuito según la doc. Alternativa más ligera: gemini-3.5-flash-lite. */
-export const GEMINI_DEFAULT_MODEL = "gemini-3.8-flash";
+export const GEMINI_DEFAULT_MODEL = "gemini-3.5-flash-lite";
 
 // --- JSON Schema compatible ---------------------------------------------------------------
 
