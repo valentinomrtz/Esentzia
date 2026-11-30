@@ -290,7 +290,11 @@ proxy.ts              Refresco de sesión y protección de rutas
 - `npm test` ejecuta los tests unitarios y los de RLS.
 - La prueba RLS crea usuarios temporales en el proyecto real de Supabase y los borra al terminar. Se omite si faltan variables de entorno, así que nunca falla en un clon sin configurar.
 - Los tests de integración (`tests/integration/`) crean un usuario temporal en el proyecto real de Supabase y lo borran al terminar. Se omiten sin variables de entorno, igual que los de RLS.
-- `npm run test:e2e` levanta el servidor de desarrollo y comprueba la pantalla de acceso y la protección de rutas. No envía formularios ni correos.
+- `npm run test:e2e` (Playwright) crea un usuario temporal en el proyecto real de Supabase con la clave de servicio, recorre el flujo principal (alta manual, recomendación por reglas, uso, deseos y huecos) y lo borra al terminar, también si la prueba falla. Los e2e no envían correos.
+- Por defecto se levanta un servidor de producción en el puerto `E2E_PORT` (3200 si no se define): `npm run build` y `npm run start`.
+  - `E2E_REUSE=1` reutiliza un servidor ya arrancado en ese puerto. Ese servidor debe tener `ALLOWED_EMAILS` con el correo e2e y `AI_PROVIDER=reglas`, porque el config no le pasa variables.
+  - `E2E_DEV=1` usa `npm run dev` en ese puerto en lugar del build de producción.
+- `E2E_EMAIL` lo genera `playwright.config.ts` (`e2e-<marca de tiempo>@example.com`) si no se define.
 
 ## Despliegue
 

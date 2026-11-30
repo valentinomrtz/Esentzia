@@ -73,12 +73,24 @@ export async function createSession(email: string, baseURL: string): Promise<voi
 /** Borra los objetos de Storage y el usuario (las filas caen por las FK con cascade). */
 export async function destroySession(): Promise<void> {
   if (!fs.existsSync(SESSION_FILE)) return;
-  const { userId } = JSON.parse(fs.readFileSync(SESSION_FILE, "utf8")) as { userId: string };
-  const admin = adminClient();
-  const list = await admin.storage.from(BUCKET).list(userId, { limit: 1000 });
-  const paths = (list.data ?? []).map((o) => `${userId}/${o.name}`);
-  if (paths.length) await admin.storage.from(BUCKET).remove(paths);
-  const del = await admin.auth.admin.deleteUser(userId);
-  if (del.error) throw new Error(`deleteUser: ${del.error.message}`);
-  fs.rmSync(AUTH_DIR, { recursive: true, force: true });
+  try {
+    const { userId } = JSON.parse(fs.readFileSync(SESSION_FILE, "utf8")) as { userId: string };
+    const admin = adminClient();
+    const list = await admin.storage.from(BUCKET).list(userId, { limit: 1000 });
+    if (list.error)
+      console.warn("destroySession: no se pudo listar el Storage del usuario de prueba.");
+    const paths = (list.data ?? []).map((o) => `${userId}/${o.name}`);
+    if (paths.length) {
+      const removed = await admin.storage.from(BUCKET).remove(paths);
+      if (removed.error)
+        console.warn(
+          "destroySession: no se pudieron borrar los objetos de Storage del usuario de prueba.",
+        );
+    }
+    // El borrado del usuario se intenta siempre, aunque Storage haya fallado.
+    const del = await admin.auth.admin.deleteUser(userId);
+    if (del.error) throw new Error(`deleteUser: ${del.error.message}`);
+  } finally {
+    fs.rmSync(AUTH_DIR, { recursive: true, force: true });
+  }
 }

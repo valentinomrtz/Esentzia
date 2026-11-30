@@ -7,21 +7,20 @@ con Lighthouse (última versión, sin añadirlo a `package.json`), emulación m�
 
 ## Puntuaciones
 
-| Página            | Rend. antes | Rend. después | Accesib. antes → después | Buenas prácticas | SEO antes → después |
-| ----------------- | ----------- | ------------- | ------------------------ | ---------------- | ------------------- |
-| `/login`          | 80          | 93 (86-96)    | 100 → 100                | 100 → 100        | 60 → 100            |
-| `/` (Inicio)      | 54          | 97 (86-98)    | 100 → 100                | 100 → 100        | 100 → 100           |
-| `/coleccion`      | 47          | 46            | 100 → 100                | 100 → 100        | 100 → 100           |
-| `/coleccion/[id]` | 48          | 71 (50-74)    | 97 → 100                 | 100 → 100        | 100 → 100           |
-| `/huecos`         | 86          | 54 (54-56)    | 100 → 100                | 100 → 100        | 100 → 100           |
+| Página            | Rend. antes | Rend. después | Accesib. antes → después | Buenas prácticas | SEO antes → después         |
+| ----------------- | ----------- | ------------- | ------------------------ | ---------------- | --------------------------- |
+| `/login`          | 80          | 93 (86-96)    | 100 → 100                | 100 → 100        | <100 (noindex intencionado) |
+| `/` (Inicio)      | 54          | 97 (86-98)    | 100 → 100                | 100 → 100        | 100 → 100                   |
+| `/coleccion`      | 47          | 46            | 100 → 100                | 100 → 100        | 100 → 100                   |
+| `/coleccion/[id]` | 48          | 71 (50-74)    | 97 → 100                 | 100 → 100        | 100 → 100                   |
+| `/huecos`         | 86          | 54 (54-56)    | 100 → 100                | 100 → 100        | 100 → 100                   |
 
-Accesibilidad, buenas prácticas y SEO quedan en 100 en las cinco páginas. El rendimiento queda
-por debajo de 90 en `/coleccion`, la ficha y `/huecos` (ver "Pendiente").
+Accesibilidad y buenas prácticas quedan en 100 en las cinco páginas. El SEO queda en 100 en las
+cuatro páginas indexables; `/login` queda por debajo de 100 a propósito (`noindex`). El rendimiento
+queda por debajo de 90 en `/coleccion`, la ficha y `/huecos` (ver "Pendiente").
 
 ## Cambios
 
-- **SEO `/login` (60 → 100)**: se quita `robots: noindex` de la página de login (Lighthouse
-  suspende "is-crawlable"). Solo expone un formulario; el resto de rutas siguen requiriendo sesión.
 - **Contraste (ficha)**: la ayuda del nivel "Fondo" de la pirámide olfativa (`text-muted-foreground`
   sobre `bg-brass/30`, ratio 4,07) pasa a `text-foreground/80`.
 - **Nombre accesible**: se quita el `aria-label` de las tarjetas/filas de la colección (no
@@ -62,5 +61,6 @@ por debajo de 90 en `/coleccion`, la ficha y `/huecos` (ver "Pendiente").
   secuenciales a Supabase del contenido en streaming y volver a medir en Vercel (CDN y
   funciones reales) en lugar de en local.
 - "Legacy JavaScript" (43 KiB del runtime de Next) y la caché de bfcache no son corregibles desde la app.
+- Volver a medir en Vercel; FragranceForm sigue cargando Zod en el cliente (`/coleccion/nuevo/manual` y editar).
 
 > Nota del orquestador: se mantiene `robots: noindex` en `/login` porque la app es privada (un solo usuario). La puntuación SEO de esa página baja por ello, y es intencionado.
