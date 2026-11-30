@@ -77,6 +77,8 @@ Con un proveedor de IA configurado (ver [Proveedores de IA](#proveedores-de-ia))
 - **`gemini` (gratis).** Crea una clave en https://aistudio.google.com/apikey y define `AI_PROVIDER=gemini` y `GEMINI_API_KEY`. Modelo por defecto `gemini-3.8-flash` (cambiable con `GEMINI_MODEL`, p. ej. `gemini-3.5-flash-lite`). Usa la Interactions API con salida JSON estructurada mediante `fetch` (sin dependencias; ver la cabecera de `lib/ai/llm/gemini.ts`). Límites propios de la app: 20 consultas cada 10 minutos y 200 al día. Privacidad: en el plan gratuito Google puede usar lo que envías para mejorar sus productos, salvo en el EEE, Suiza y Reino Unido, donde se aplican los términos de los servicios de pago (https://aistudio.google.com/docs/terms). No pongas datos sensibles en las consultas.
 - **`claude` (de pago).** Requiere `ANTHROPIC_API_KEY` (modelo con `ANTHROPIC_MODEL`). Si no defines `AI_PROVIDER` pero sí `ANTHROPIC_API_KEY`, se usa Claude como antes. Límites de la app: 10 consultas cada 10 minutos y 50 al día.
 
+**Respaldo.** Si la IA falla (red, cuota, clave, tiempo agotado), rechaza responder, corta la respuesta o devuelve dos veces una salida inválida, el recomendador responde con las reglas y lo indica en el comentario. Las reglas nunca eligen un frasco vacío si hay alternativas.
+
 En el historial, el motor se deduce del modelo guardado (`gemini-…` muestra «Gemini»; `reglas` muestra «Sin IA · por reglas»). El texto del usuario siempre se envía como dato delimitado, nunca como instrucciones.
 
 ## Imágenes
