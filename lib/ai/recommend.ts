@@ -239,14 +239,21 @@ export async function recommendWith(deps: RecommendDeps, input: unknown): Promis
 
   if (data.data.items.length === 0) {
     const respuesta = RESPUESTA_COLECCION_VACIA;
-    const historyId = await guardar(deps, situacion, { estado: "ok", respuesta }, null);
+    // No se consulta a ninguna IA: se registra como respuesta de las reglas.
+    const historyId = await guardar(
+      deps,
+      situacion,
+      { estado: "ok", respuesta },
+      MODELO_REGLAS,
+      REGLAS_VERSION,
+    );
     return {
       ok: true,
       data: {
         respuesta,
         items: [],
         historyId,
-        motor: deps.apiKey ? (deps.motor ?? "claude") : "reglas",
+        motor: "reglas",
       },
     };
   }
