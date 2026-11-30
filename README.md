@@ -26,21 +26,21 @@ Abres el cajón. Tienes diez perfumes. Hay una cena importante, un día de calor
 
 Escribes la situación con tus palabras. Esentzia hace el resto.
 
-> *"Cena formal en otoño, noche fresca."*
-> *"Cita informal en una terraza, en mayo, de noche."*
-> *"Reunión importante, mucho calor."*
+> _"Cena formal en otoño, noche fresca."_
+> _"Cita informal en una terraza, en mayo, de noche."_
+> _"Reunión importante, mucho calor."_
 
 ---
 
 ## 🎯 Por qué es diferente
 
-| Una app de perfumes normal | Esentzia |
-| --- | --- |
-| Te enseña un catálogo enorme de perfumes que no tienes | Trabaja solo con **tu** colección |
-| Reseñas de desconocidos | Tus valoraciones, tus notas y lo que **de verdad** te funcionó |
-| Recomendaciones genéricas | Recomendaciones por **ocasión, estación y momento del día** |
-| Se queda en descubrir y comprar | Te ayuda a **elegir mejor** y a comprar solo lo que te falta |
-| Olvida lo que te pusiste | **Aprende** de tu historial de usos |
+| Una app de perfumes normal                             | Esentzia                                                       |
+| ------------------------------------------------------ | -------------------------------------------------------------- |
+| Te enseña un catálogo enorme de perfumes que no tienes | Trabaja solo con **tu** colección                              |
+| Reseñas de desconocidos                                | Tus valoraciones, tus notas y lo que **de verdad** te funcionó |
+| Recomendaciones genéricas                              | Recomendaciones por **ocasión, estación y momento del día**    |
+| Se queda en descubrir y comprar                        | Te ayuda a **elegir mejor** y a comprar solo lo que te falta   |
+| Olvida lo que te pusiste                               | **Aprende** de tu historial de usos                            |
 
 ---
 
@@ -67,42 +67,49 @@ flowchart LR
 ## 🌟 Funciones
 
 ### 🗂️ Tu colección, bonita y ordenada
+
 Vista en cuadrícula o en lista, con la imagen de cada frasco. Filtra por familia olfativa, estación, ocasión o valoración. Edita, archiva y lleva el control de cuánto te queda en cada frasco.
 
 ### 🔬 Ficha de cada perfume
+
 Pirámide olfativa visual (salida, corazón, fondo), acordes, concentración y tus datos personales: longevidad percibida, proyección, etiquetas de estación, momento del día y ocasión.
 
 ### 🎩 El recomendador por ocasión
+
 El corazón de Esentzia. Combina los datos objetivos del perfume con **tus impresiones personales** y tu historial, y te dice cuál ponerte y por qué. Si nada de tu colección encaja, te lo dice con honestidad en lugar de forzar una respuesta.
 
 ### 📅 Historial de usos
+
 Registra en segundos qué te pusiste, en qué ocasión y qué tal fue. Ese historial alimenta las recomendaciones y te enseña lo que de verdad funciona.
 
 ### 🧭 Análisis de huecos
+
 Esentzia revisa las familias de tu colección y detecta lo que falta. Primero te sugiere **qué familia** te hace falta y por qué, usando tus propias ocasiones. Después te propone **perfumes concretos** dentro de esa familia, con filtros de presupuesto, diseñador o nicho e intensidad.
 
 ### 🛍️ De la sugerencia a la compra
+
 Cada perfume sugerido lleva botones que abren una búsqueda ya montada en tiendas como Amazon, Notino o Sephora, para comparar precios de un vistazo. Y una lista de deseos para guardar los candidatos.
 
 ### 📱 Una app en tu bolsillo
+
 Es una **PWA**: la abres desde el navegador del móvil, la añades a la pantalla de inicio y se comporta como una app nativa, con tu colección disponible incluso sin conexión.
 
 ---
 
 ## 💬 Un ejemplo
 
-> **Tú:** *Cena formal en otoño, noche fresca.*
+> **Tú:** _Cena formal en otoño, noche fresca._
 >
 > **Esentzia:**
-> **1. Tu amaderado de fondo cálido** · *Encaje: muy alto*
+> **1. Tu amaderado de fondo cálido** · _Encaje: muy alto_
 > Sus notas de madera y resina funcionan con el frío y aguantan toda la noche. Además, tú mismo lo valoraste con un 5 y anotaste que "da seriedad sin pesar".
 >
-> **2. Tu oriental especiado** · *Encaje: alto*
+> **2. Tu oriental especiado** · _Encaje: alto_
 > Perfecto para otoño, aunque cuidado: lo marcaste como potente, así que conviene usar pocos pulverizadores en un espacio cerrado.
 >
 > **Mi elección:** el primero. Es el que mejor te ha funcionado en cenas parecidas.
 
-*Ejemplo ilustrativo del formato de las respuestas.*
+_Ejemplo ilustrativo del formato de las respuestas._
 
 ---
 
@@ -287,7 +294,9 @@ proxy.ts              Refresco de sesión y protección de rutas
 
 ## Despliegue
 
-Pendiente de la Fase 6: desplegar en Vercel, configurar las variables de entorno en el proyecto de Vercel y añadir la URL de producción a las redirect URLs de Supabase.
+Esentzia se despliega en Vercel importando el repositorio de GitHub. Hay que definir en Vercel las variables obligatorias (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `ALLOWED_EMAILS`), y añadir `NEXT_PUBLIC_SITE_URL` y la URL `https://<dominio>/auth/callback` en Supabase. Después de crear la cuenta, desactiva el registro público en Supabase.
+
+La guía paso a paso (variables, Supabase, comprobaciones y rollback) está en [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md). Tras desplegar, `npm run check:deploy -- https://<dominio>` comprueba las rutas principales.
 
 ## Decisiones
 
@@ -329,6 +338,6 @@ Pendiente de la Fase 6: desplegar en Vercel, configurar las variables de entorno
 
 Hecho con cariño (y bastante nariz) por [@valentinomrtz](https://github.com/valentinomrtz)
 
-*Porque elegir perfume debería ser tan agradable como llevarlo.*
+_Porque elegir perfume debería ser tan agradable como llevarlo._
 
 </div>
