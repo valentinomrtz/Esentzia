@@ -3,7 +3,8 @@ import { item } from "../fixtures";
 
 vi.mock("server-only", () => ({}));
 
-const { sugerirPorReglas } = await import("@/lib/ai/gaps/reglas");
+const { sugerirPorReglas, ordenarPorNotas, COMENTARIO_REGLAS } =
+  await import("@/lib/ai/gaps/reglas");
 const { CATALOGO } = await import("@/lib/ai/gaps/catalogo");
 const { analizarColeccion } = await import("@/lib/ai/gaps/analysis");
 const { huecosFiltrosSchema, huecosRespuestaSchema } = await import("@/lib/ai/gaps/schemas");
@@ -69,5 +70,83 @@ describe("sugerirPorReglas", () => {
     expect(r.familias).toHaveLength(1);
     expect(r.familias[0]!.sugerencias.length).toBeGreaterThanOrEqual(2);
     expect(huecosRespuestaSchema.safeParse(r).success).toBe(true);
+  });
+
+  it("sin relajar, el comentario es el base", () => {
+    const familia = FAMILIA_SLUGS.find(
+      (f) => CATALOGO[f].filter((e) => e.tipo === "nicho" && e.intensidad !== "denso").length >= 2,
+    )!;
+    const r = run([item()], { familia_slug: familia, tipo: "nicho", intensidad: "mas_fresco" });
+    expect(r.comentario_general).toBe(COMENTARIO_REGLAS);
+  });
+
+  it("si relaja, el comentario dice qué filtros y en qué familia", () => {
+    const r = run([item()], { familia_slug: "oud", tipo: "nicho", presupuesto_max_eur: 60 });
+    expect(r.comentario_general).not.toMatch(/según las familias que te faltan y tus filtros/);
+    expect(r.comentario_general).toContain(
+      "En Oud no había suficientes opciones nicho por debajo de 60 €, así que he ampliado el presupuesto.",
+    );
+    // Solo se relajó el presupuesto: siguen siendo nicho.
+    expect(r.familias[0]!.sugerencias.every((s) => s.tipo === "nicho")).toBe(true);
+  });
+
+  it("nombra todos los filtros relajados (intensidad, presupuesto y tipo)", () => {
+    const r = run([item()], {
+      familia_slug: "oud",
+      tipo: "diseñador",
+      intensidad: "mas_fresco",
+      presupuesto_max_eur: 50,
+    });
+    expect(r.comentario_general).toContain(
+      "En Oud no había suficientes opciones de diseñador más frescas por debajo de 50 €, así que he incluido nicho y diseñador, he ampliado la intensidad y he ampliado el presupuesto.",
+    );
+    expect(r.comentario_general.length).toBeLessThanOrEqual(800);
+    expect(huecosRespuestaSchema.safeParse(r).success).toBe(true);
+  });
+
+  it("no menciona filtros que el usuario no puso", () => {
+    const r = run([item()], { familia_slug: "oud", presupuesto_max_eur: 50 });
+    expect(r.comentario_general).toContain(
+      "En Oud no había suficientes opciones por debajo de 50 €, así que he ampliado el presupuesto.",
+    );
+    expect(r.comentario_general).not.toMatch(/intensidad|nicho y diseñador/);
+  });
+
+  it("evita las notas peor valoradas y prioriza las favoritas", () => {
+    const items = [item()];
+    const analisis = {
+      ...analizarColeccion({ items, usos: [] }),
+      notas_favoritas: [{ nota: "Vetiver", perfumes: 2, valoracion_media: 5 }],
+      notas_menos_valoradas: [{ nota: "NARANJA", perfumes: 1, valoracion_media: 1 }],
+    };
+    const r = sugerirPorReglas(analisis, items, filtros({ familia_slug: "citricos" }));
+    const sug = r.familias[0]!.sugerencias;
+    expect(sug.map((s) => s.nombre)).toEqual(["Eau Sauvage", "Un Jardin sur le Nil"]);
+    expect(sug.some((s) => s.notas_clave.includes("naranja"))).toBe(false);
+  });
+});
+
+describe("ordenarPorNotas", () => {
+  const e = (nombre: string, notas_clave: string[]) => ({
+    marca: "M",
+    nombre,
+    notas_clave,
+    tipo: "nicho" as const,
+    intensidad: "medio" as const,
+    presupuesto_estimado_eur: null,
+  });
+
+  it("excluye las entradas con notas malas si quedan suficientes", () => {
+    const out = ordenarPorNotas(
+      [e("A", ["oud"]), e("B", ["rosa"]), e("C", ["vainilla de Madagascar"]), e("D", ["iris"])],
+      ["vainilla"],
+      ["Oud"],
+    );
+    expect(out.map((x) => x.nombre)).toEqual(["C", "B", "D"]);
+  });
+
+  it("si no quedan suficientes, las conserva pero al final", () => {
+    const out = ordenarPorNotas([e("A", ["oud", "rosa"]), e("B", ["rosa"])], [], ["oud"]);
+    expect(out.map((x) => x.nombre)).toEqual(["B", "A"]);
   });
 });

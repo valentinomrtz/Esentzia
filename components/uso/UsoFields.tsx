@@ -12,7 +12,7 @@ import { ocasionLabel } from "@/lib/coleccion/labels";
 import { es } from "@/lib/i18n/es";
 import { OCASIONES_SUGERIDAS } from "@/lib/schemas/enums";
 import { LIMITS } from "@/lib/schemas/limits";
-import { hoyISO } from "@/lib/uso/group";
+import { hoyMadrid } from "@/lib/fecha";
 
 const t = es.uso;
 
@@ -50,7 +50,7 @@ export function UsoFields({
   const [ocasion, setOcasion] = useState(defaults.ocasion_texto ?? "");
   const [valoracion, setValoracion] = useState<number | null>(defaults.valoracion_del_dia ?? null);
   const [nota, setNota] = useState(defaults.nota ?? "");
-  const [fecha, setFecha] = useState(() => defaults.fecha ?? hoyISO());
+  const [fecha, setFecha] = useState(() => defaults.fecha ?? hoyMadrid());
   const [verFecha, setVerFecha] = useState(fechaVisible);
   const err = (f: string) => firstError(errors, f);
   const eid = (f: string) => `${idPrefix}-${f}-error`;
@@ -125,6 +125,7 @@ export function UsoFields({
               id={`${idPrefix}-fecha`}
               name="fecha"
               type="date"
+              max={hoyMadrid()}
               value={fecha}
               onChange={(e) => setFecha(e.target.value)}
               aria-invalid={err("fecha") ? true : undefined}

@@ -2,10 +2,15 @@
  * - Navegaciones HTML: red primero; si falla, la última versión cacheada; si no, /offline.
  * - /_next/static/*: caché primero (los nombres llevan hash).
  * - Miniaturas (/_next/image y Supabase Storage): caché primero con clave SIN ?token=.
- * Nunca se cachean POST (Server Actions), /auth/*, ni respuestas que no sean 200. */
+ * Nunca se cachean POST (Server Actions), /auth/*, ni respuestas que no sean 200.
+ * - Datos privados (esentzia-pages-* y esentzia-thumbs-*): los borra el CLIENTE antes de cerrar
+ *   sesión (el botón usa una Server Action POST que el SW no ve) y al montar /login
+ *   (lib/auth/clear-caches.ts). El SW, además, los borra ante una navegación a /auth/signout.
+ * - Sube VERSION al cambiar la lógica de caché: en `activate` se borran las cachés esentzia-*
+ *   de otras versiones. */
 "use strict";
 
-var VERSION = "v1";
+var VERSION = "v2";
 var CACHE_SHELL = "esentzia-shell-" + VERSION;
 var CACHE_PAGES = "esentzia-pages-" + VERSION;
 var CACHE_STATIC = "esentzia-static-" + VERSION;
@@ -14,6 +19,8 @@ var CURRENT = [CACHE_SHELL, CACHE_PAGES, CACHE_STATIC, CACHE_THUMBS];
 var SHELL_URLS = ["/offline", "/icons/icon-192.png", "/icons/apple-touch-icon.png"];
 var MAX_PAGES = 60;
 var MAX_THUMBS = 200;
+/** Ficheros de /_next/static (JS, CSS, fuentes): con hash, se acumulan en cada despliegue. */
+var MAX_STATIC = 150;
 var THUMB_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 var STAMP = "x-sw-cached-at";
 
@@ -66,6 +73,18 @@ function isCacheablePage(url, response) {
   );
 }
 
+/**
+ * Guarda borrando antes la entrada: `put` sobre una clave existente no la mueve al final de
+ * `keys()`, así que sin el `delete` `trim` expulsaría primero lo recién usado. Con él, el orden
+ * es el de la última escritura (LRU aproximado: una lectura de caché no reordena).
+ */
+function putFresh(cache, key, response) {
+  return cache.delete(key).then(function () {
+    return cache.put(key, response);
+  });
+}
+
+/** Deja como mucho `max` entradas, borrando las más antiguas (primeras de `keys()`). */
 function trim(cache, max) {
   return cache.keys().then(function (keys) {
     var extra = keys.length - max;
@@ -124,7 +143,7 @@ if (typeof self !== "undefined" && typeof ServiceWorkerGlobalScope !== "undefine
             caches
               .open(CACHE_PAGES)
               .then(function (c) {
-                return c.put(url.pathname + url.search, copy).then(function () {
+                return putFresh(c, url.pathname + url.search, copy).then(function () {
                   return trim(c, MAX_PAGES);
                 });
               })
@@ -166,7 +185,7 @@ if (typeof self !== "undefined" && typeof ServiceWorkerGlobalScope !== "undefine
             var store = expires ? stamped(res.clone()) : Promise.resolve(res.clone());
             store
               .then(function (r) {
-                return cache.put(keyReq, r);
+                return putFresh(cache, keyReq, r);
               })
               .then(function () {
                 return max ? trim(cache, max) : undefined;
@@ -232,8 +251,10 @@ if (typeof self !== "undefined" && typeof ServiceWorkerGlobalScope !== "undefine
 
     if (req.mode === "navigate" && url.origin === self.location.origin) {
       if (url.pathname.indexOf("/auth/signout") === 0) {
-        // Al cerrar sesión se borran las páginas guardadas del propietario.
-        event.waitUntil(caches.delete(CACHE_PAGES));
+        // Navegación GET a /auth/signout (p. ej. correo fuera de la allowlist): se borran las
+        // páginas y miniaturas privadas. El botón de cerrar sesión es un POST (Server Action)
+        // que no pasa por aquí: ese caso lo limpia el cliente (lib/auth/clear-caches.ts).
+        event.waitUntil(Promise.all([caches.delete(CACHE_PAGES), caches.delete(CACHE_THUMBS)]));
         return;
       }
       if (url.pathname.indexOf("/auth/") === 0) return;
@@ -242,7 +263,7 @@ if (typeof self !== "undefined" && typeof ServiceWorkerGlobalScope !== "undefine
     }
 
     if (url.origin === self.location.origin && url.pathname.indexOf("/_next/static/") === 0) {
-      event.respondWith(cacheFirst(CACHE_STATIC, req, req, 0, false));
+      event.respondWith(cacheFirst(CACHE_STATIC, req, req, MAX_STATIC, false));
       return;
     }
 
@@ -254,5 +275,10 @@ if (typeof self !== "undefined" && typeof ServiceWorkerGlobalScope !== "undefine
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { normalizeCacheKey: normalizeCacheKey, isCacheablePage: isCacheablePage };
+  module.exports = {
+    normalizeCacheKey: normalizeCacheKey,
+    isCacheablePage: isCacheablePage,
+    putFresh: putFresh,
+    trim: trim,
+  };
 }

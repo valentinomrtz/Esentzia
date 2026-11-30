@@ -72,7 +72,8 @@ export async function listUsage(
   }
   if (filters.ocasion?.trim()) q = q.ilike("ocasion_texto", likeContains(filters.ocasion.trim()));
   if (filters.valoracionMin) q = q.gte("valoracion_del_dia", filters.valoracionMin);
-  const limit = Math.min(Math.max(filters.limit ?? USAGE_LIST_LIMIT, 1), 1000);
+  // Por defecto pide uno más que el límite: si llega, el llamador sabe que hay usos sin mostrar.
+  const limit = Math.min(Math.max(filters.limit ?? USAGE_LIST_LIMIT + 1, 1), 1000);
   const res = await q
     .order("fecha", { ascending: false })
     .order("creado_en", { ascending: false })

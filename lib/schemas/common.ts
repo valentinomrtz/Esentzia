@@ -1,3 +1,4 @@
+import { hoyMadrid } from "@/lib/fecha";
 import { LIMITS } from "./limits";
 import { imagenOrigenSchema } from "./enums";
 import { unique } from "./util";
@@ -38,10 +39,26 @@ export const escala1a5 = (campo: string) =>
     .min(1, `${campo} debe estar entre 1 y 5`)
     .max(5, `${campo} debe estar entre 1 y 5`);
 
-/** Fecha en formato AAAA-MM-DD (tipo `date` de Postgres). */
+/**
+ * Fecha máxima admitida (AAAA-MM-DD): mañana en Europe/Madrid. El día de margen cubre a quien
+ * registra desde otra zona horaria (ya es "hoy" allí y aún "ayer" en Madrid).
+ */
+export function fechaMaxima(now: Date = new Date()): string {
+  const hoy = hoyMadrid(now);
+  return new Date(Date.parse(`${hoy}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+}
+
+/**
+ * Fecha pasada o de hoy en formato AAAA-MM-DD (tipo `date` de Postgres), para fechas de
+ * compra y de uso: no admite fechas posteriores a `fechaMaxima()` (se evalúa en cada parseo).
+ * Ningún uso actual necesita fechas futuras (la lista de deseos no tiene fechas); en los
+ * filtros del historial (lib/uso/filters.ts) una fecha futura se ignora, que equivale a no
+ * poner ese límite.
+ */
 export const fechaSchema = z.iso
   .date({ error: "Fecha no válida (AAAA-MM-DD)" })
-  .refine((d) => d >= LIMITS.fechaMin, "La fecha es demasiado antigua");
+  .refine((d) => d >= LIMITS.fechaMin, "La fecha es demasiado antigua")
+  .refine((d) => d <= fechaMaxima(), "La fecha no puede ser futura");
 
 /**
  * Ruta de un objeto del bucket `fragrance-images`: `{user_id}/{archivo}`.

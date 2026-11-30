@@ -129,8 +129,11 @@ export async function Analisis({ familiaInicial }: { familiaInicial: FamiliaSlug
           <p className="text-muted-foreground text-sm">{t.sinContextos}</p>
         ) : (
           <>
-            <Grupo titulo="Estaciones" items={pocos.estaciones.map((e) => t.estaciones[e])} />
-            <Grupo titulo="Momento del día" items={pocos.momentos.map((m) => t.momentos[m])} />
+            <Grupo
+              titulo={t.estaciones_titulo}
+              items={pocos.estaciones.map((e) => t.estaciones[e])}
+            />
+            <Grupo titulo={t.momento_titulo} items={pocos.momentos.map((m) => t.momentos[m])} />
             <Grupo titulo={t.ocasiones} items={pocos.ocasiones} />
           </>
         )}

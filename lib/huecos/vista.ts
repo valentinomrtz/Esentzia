@@ -1,4 +1,5 @@
 // Lógica pura de la pantalla de huecos (sin React ni red): formato y entradas de formulario.
+import { es } from "@/lib/i18n/es";
 import type { FamiliaSlug } from "@/lib/providers/families";
 
 export type Presupuesto = { min: number; max: number };
@@ -7,11 +8,11 @@ const eur = (n: number) => Math.round(n).toLocaleString("es-ES", { maximumFracti
 
 /** "≈ 80–120 € · estimación". Nunca presenta el precio como dato real. */
 export function formatearPresupuesto(p: Presupuesto | null | undefined): string {
-  if (!p) return "Precio sin estimar";
+  if (!p) return es.huecos.precioSinEstimar;
   const min = Math.min(p.min, p.max);
   const max = Math.max(p.min, p.max);
   const rango = Math.round(min) === Math.round(max) ? eur(max) : `${eur(min)}–${eur(max)}`;
-  return `≈ ${rango} € · estimación`;
+  return es.huecos.precioEstimacion(rango);
 }
 
 /** Motivo para la lista de deseos: motivo de la familia + por qué encaja (≤ 600). */
@@ -48,5 +49,5 @@ export function filtrosDesdeForm(f: FiltrosForm) {
 }
 
 export function resumenCobertura(cubiertas: number, total: number): string {
-  return `Tu colección cubre ${cubiertas} de ${total} familias`;
+  return es.huecos.coberturaResumen(cubiertas, total);
 }

@@ -48,8 +48,6 @@ export const AVISO_SIN_VERIFICADAS = "No encontramos sugerencias verificadas";
 export const HUECOS_MESSAGES: Record<HuecosErrorCode, string> = {
   ...RECOMMEND_MESSAGES,
   invalid_input: "Revisa los filtros.",
-  not_configured:
-    "Las sugerencias concretas requieren IA: define AI_PROVIDER=gemini con una clave gratuita (GEMINI_API_KEY, de aistudio.google.com) en el servidor.",
   refused: "El servicio de IA no ha podido responder a esta consulta. Prueba con otros filtros.",
   invalid_response:
     "La respuesta de las sugerencias no era válida. Inténtalo de nuevo en unos segundos.",

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { Sugerencia } from "@/lib/ai/gaps/schemas";
 import {
   conLimite,
+  gradoAceptable,
   gradoCoincidencia,
   mejorCoincidencia,
   normalizarTexto,
@@ -72,6 +73,70 @@ describe("coincidencia", () => {
     ]);
     expect(r?.nombre).toBe("Sauvage");
     expect(mejorCoincidencia(p, [res("Chanel", "Allure")])).toBeNull();
+  });
+});
+
+describe("flankers y concentraciones", () => {
+  const p = { marca: "Dior", nombre: "Sauvage" };
+  it("gradoAceptable rechaza flankers y acepta variantes de concentración", () => {
+    expect(gradoAceptable(p, { marca: "Dior", nombre: "Sauvage Elixir" })).toBe(0);
+    expect(gradoAceptable(p, { marca: "Dior", nombre: "Sauvage Eau de Parfum" })).toBe(2);
+    expect(gradoAceptable(p, { marca: "Dior", nombre: "Sauvage EDT" })).toBe(2);
+    // Al revés (la propuesta es el flanker): tampoco.
+    expect(gradoAceptable({ marca: "Dior", nombre: "Sauvage Elixir" }, p)).toBe(0);
+    expect(
+      gradoAceptable(
+        { marca: "Chanel", nombre: "Bleu de Chanel Eau de Parfum" },
+        { marca: "Chanel", nombre: "Bleu de Chanel" },
+      ),
+    ).toBe(1);
+    // Palabras de la marca partida por el proveedor.
+    expect(
+      gradoAceptable(
+        { marca: "Acqua di Parma", nombre: "Colonia" },
+        { marca: "Acqua", nombre: "di Parma Colonia" },
+      ),
+    ).toBe(2);
+  });
+
+  it("mejorCoincidencia descarta un flanker y prefiere el nombre exacto de la página", () => {
+    expect(mejorCoincidencia(p, [res("Dior", "Sauvage Elixir")])).toBeNull();
+    expect(
+      mejorCoincidencia(p, [res("Dior", "Sauvage Elixir"), res("Dior", "Sauvage Parfum")])?.nombre,
+    ).toBe("Sauvage Parfum");
+    expect(
+      mejorCoincidencia(p, [res("Dior", "Sauvage Parfum"), res("Dior", "Sauvage")])?.nombre,
+    ).toBe("Sauvage");
+  });
+
+  it("verificarSugerencias: flanker → no_encontrada; otra concentración → sin presupuesto", async () => {
+    const conPrecio = {
+      ...sug("Dior", "Sauvage"),
+      presupuesto_estimado_eur: { min: 90, max: 130 },
+    };
+    const flanker = await verificarSugerencias([conPrecio], async () => ({
+      results: [res("Dior", "Sauvage Elixir")],
+    }));
+    expect(flanker.resultados[0]).toEqual({ estado: "no_encontrada" });
+
+    const edp = await verificarSugerencias([conPrecio], async () => ({
+      results: [res("Dior", "Sauvage Eau de Parfum")],
+    }));
+    expect(edp.resultados[0]).toMatchObject({
+      estado: "verificada",
+      sugerencia: {
+        nombre: "Sauvage Eau de Parfum",
+        presupuesto_estimado_eur: null,
+        notas_clave: ["bergamota"],
+      },
+    });
+
+    const exacta = await verificarSugerencias([conPrecio], async () => ({
+      results: [res("Dior", "Sauvage")],
+    }));
+    expect(exacta.resultados[0]).toMatchObject({
+      sugerencia: { presupuesto_estimado_eur: { min: 90, max: 130 } },
+    });
   });
 });
 

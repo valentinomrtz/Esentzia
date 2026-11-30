@@ -6,6 +6,7 @@ import { useState, useTransition } from "react";
 
 import { anadirSugerenciaADeseos, pedirSugerencias } from "@/app/(app)/actions/huecos";
 import { ShopButtons } from "@/components/deseos/ShopButtons";
+import { BrandPlaceholder } from "@/components/fragrance/BrandPlaceholder";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { Input } from "@/components/ui/input";
@@ -157,12 +158,8 @@ export function Sugerencias({ familiaInicial }: { familiaInicial: FamiliaSlug | 
               <TriangleAlert aria-hidden strokeWidth={1.5} className="text-brass-text size-5" />
               {t.errorTitulo}
             </p>
-            <p className="text-muted-foreground mt-2 text-sm">
-              {estado.code === "not_configured" ? t.noConfigurado : estado.message}
-            </p>
-            {estado.code !== "invalid_input" &&
-            estado.code !== "unauthorized" &&
-            estado.code !== "not_configured" ? (
+            <p className="text-muted-foreground mt-2 text-sm">{estado.message}</p>
+            {estado.code !== "invalid_input" && estado.code !== "unauthorized" ? (
               <Button variant="outline" className="mt-4" onClick={enviar} disabled={pending}>
                 {t.reintentar}
               </Button>
@@ -246,7 +243,7 @@ function FamiliaBloque({ familia }: { familia: FamiliaVerificada }) {
       </div>
       {familia.sugerencias.length === 0 ? (
         <p className="border-border text-muted-foreground rounded-xl border border-dashed p-4 text-sm">
-          {familia.aviso ?? "No encontramos sugerencias verificadas para esta familia."}
+          {familia.aviso ?? t.sinVerificadasFamilia}
         </p>
       ) : (
         <ul className="space-y-4">
@@ -293,15 +290,20 @@ function Tarjeta({ s, familia }: { s: SugerenciaVerificada; familia: FamiliaVeri
 
   return (
     <article className="border-border bg-card space-y-4 rounded-xl border p-5">
-      <header>
-        <p className="label-caps text-brass-text">{s.marca}</p>
-        <h4 className="font-serif text-2xl">{s.nombre}</h4>
-        <p className="text-muted-foreground mt-1 text-xs">
-          {t.tipoPerfume[s.tipo]} · {t.intensidadPerfume[s.intensidad]} ·{" "}
-          {formatearPresupuesto(s.presupuesto_estimado_eur)}
-        </p>
+      <header className="flex gap-4">
+        <div className="w-16 shrink-0">
+          <BrandPlaceholder marca={s.marca} nombre={s.nombre} />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="label-caps text-brass-text">{s.marca}</p>
+          <h4 className="font-serif text-2xl">{s.nombre}</h4>
+          <p className="text-muted-foreground mt-1 text-xs">
+            {t.tipoPerfume[s.tipo]} · {t.intensidadPerfume[s.intensidad]} ·{" "}
+            {formatearPresupuesto(s.presupuesto_estimado_eur)}
+          </p>
+        </div>
       </header>
-      <ul className="flex flex-wrap gap-2" aria-label="Notas clave">
+      <ul className="flex flex-wrap gap-2" aria-label={t.notasClave}>
         {s.notas_clave.map((n) => (
           <li key={n}>
             <Chip>{n}</Chip>

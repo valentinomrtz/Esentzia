@@ -40,14 +40,17 @@ export function BarList({ rows, ariaLabel, max }: BarListProps) {
             {r.href ? (
               <Link
                 href={r.href}
-                className="hover:text-brass-light flex items-baseline justify-between gap-3 rounded-sm"
+                className="hover:text-brass-light flex min-h-11 items-center justify-between gap-3 rounded-sm"
               >
                 {head}
               </Link>
             ) : (
               <div className="flex items-baseline justify-between gap-3">{head}</div>
             )}
-            <div aria-hidden className="bg-muted mt-1.5 h-1.5 w-full overflow-hidden rounded-full">
+            <div
+              aria-hidden
+              className={`bg-muted ${r.href ? "-mt-1" : "mt-1.5"} h-1.5 w-full overflow-hidden rounded-full`}
+            >
               <div
                 className="bg-brass h-full rounded-r-full motion-safe:transition-[width]"
                 style={{ width: `${pct}%` }}

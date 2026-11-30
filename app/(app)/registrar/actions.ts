@@ -5,12 +5,14 @@ import { SESSION_EXPIRED_MESSAGE as SESION } from "@/lib/auth/errors";
 import { getAllowedUser } from "@/lib/auth/session";
 import { formError, formSuccess, type FormState } from "@/lib/coleccion/action-state";
 import { deleteUsage, logUsage, updateUsage } from "@/lib/db/usage";
+import { z } from "zod";
 import { es } from "@/lib/i18n/es";
 import { idSchema } from "@/lib/schemas/common";
 import { parseUsoEditForm, parseUsoForm } from "@/lib/uso/form-data";
 
 const t = es.uso;
 const REVISA = es.formulario.revisaCampos;
+const nombreSchema = z.string().trim().max(200).catch("");
 
 function refrescar() {
   revalidatePath("/registrar", "layout");
@@ -34,7 +36,7 @@ export async function registrarUsoAction(
     return formError(t.error);
   }
   refrescar();
-  return formSuccess(t.guardado(nombre.slice(0, 200)));
+  return formSuccess(t.guardado(nombreSchema.parse(nombre)));
 }
 
 export async function editarUsoAction(

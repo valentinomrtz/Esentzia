@@ -12,6 +12,7 @@ import {
   type GapsAnalysisResult,
   type SuggestResult,
 } from "@/lib/ai/gaps/suggest";
+import { es } from "@/lib/i18n/es";
 import { addWishlist, type DbErrorCode } from "@/lib/db";
 import { familiaLabel } from "@/lib/providers/families";
 import { createRateLimiter } from "@/lib/providers/rate-limit";
@@ -74,17 +75,20 @@ export async function anadirSugerenciaADeseos(input: unknown): Promise<AnadirSug
     return {
       ok: false,
       code: "invalid_input",
-      message: parsed.error.issues[0]?.message ?? "Revisa los datos de la sugerencia.",
+      message: parsed.error.issues[0]?.message ?? es.huecos.sugerenciaInvalida,
     };
   }
   const s = parsed.data;
 
   // Las notas clave no tienen nivel de pirámide fiable: van en el motivo, no en notas_*.
-  const partes = [`Cubre el hueco de ${familiaLabel(s.familia_slug)}: ${s.motivo}`];
-  if (s.notas_clave.length > 0) partes.push(`Notas clave: ${s.notas_clave.join(", ")}.`);
+  const partes = [es.huecos.cubreHueco(`${familiaLabel(s.familia_slug)}`, s.motivo)];
+  if (s.notas_clave.length > 0) partes.push(es.huecos.notasClaveLinea(s.notas_clave.join(", ")));
   if (s.presupuesto) {
     partes.push(
-      `Precio estimado: ${formatoEuros(s.presupuesto.min)}–${formatoEuros(s.presupuesto.max)} € (aproximado).`,
+      es.huecos.precioEstimadoLinea(
+        formatoEuros(s.presupuesto.min),
+        formatoEuros(s.presupuesto.max),
+      ),
     );
   }
   const conRef = s.fuente !== null && s.id_externo !== null;
@@ -102,6 +106,6 @@ export async function anadirSugerenciaADeseos(input: unknown): Promise<AnadirSug
     if (!res.ok) return res;
     return { ok: true, data: { id: res.data.id } };
   } catch {
-    return { ok: false, code: "db_error", message: "No se pudo guardar en tu lista de deseos." };
+    return { ok: false, code: "db_error", message: es.huecos.errorGuardarDeseo };
   }
 }

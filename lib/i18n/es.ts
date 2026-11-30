@@ -331,7 +331,6 @@ export const es = {
     sugiriendo: "Buscando…",
     cargando: "Buscando y verificando sugerencias…",
     errorTitulo: "No pude sugerir perfumes",
-    noConfigurado: "El asistente de IA no está configurado todavía. Añade la clave en el servidor.",
     reintentar: "Reintentar",
     resultadoListo: "Sugerencias listas",
     encaja: "Por qué encaja",
@@ -342,6 +341,20 @@ export const es = {
     anadido: "En tu lista",
     verLista: "Ver lista de deseos",
     errorAnadir: "No se pudo añadir.",
+    estaciones_titulo: "Estaciones",
+    momento_titulo: "Momento del día",
+    sinVerificadasFamilia: "No encontramos sugerencias verificadas para esta familia.",
+    notasClave: "Notas clave",
+    precioSinEstimar: "Precio sin estimar",
+    precioEstimacion: (rango: string) => `≈ ${rango} € · estimación`,
+    coberturaResumen: (cubiertas: number, total: number) =>
+      `Tu colección cubre ${cubiertas} de ${total} familias`,
+    sugerenciaInvalida: "Revisa los datos de la sugerencia.",
+    errorGuardarDeseo: "No se pudo guardar en tu lista de deseos.",
+    cubreHueco: (familia: string, motivo: string) => `Cubre el hueco de ${familia}: ${motivo}`,
+    notasClaveLinea: (notas: string) => `Notas clave: ${notas}.`,
+    precioEstimadoLinea: (min: string, max: string) =>
+      `Precio estimado: ${min}–${max} € (aproximado).`,
     descartadas: (n: number) =>
       n === 1
         ? "1 sugerencia descartada por no encontrarse en Scento."
@@ -563,6 +576,8 @@ export const es = {
     error: "No se pudo guardar el uso. Inténtalo de nuevo.",
     historialTitulo: "Línea de tiempo",
     historialSubtitulo: "Todo lo que te has puesto, de más reciente a más antiguo.",
+    historialLimite: (n: number) =>
+      `Solo se muestran los ${n} usos más recientes. Usa los filtros para ver los anteriores.`,
     historialEnlace: "Ver línea de tiempo",
     volverRegistrar: "Volver a registrar",
     filtros: "Filtros",

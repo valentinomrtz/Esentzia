@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { listCollection } from "@/lib/db/collection";
+import { USAGE_LIST_LIMIT } from "@/lib/db/core/usage";
 import { listUsage } from "@/lib/db/usage";
 import { es } from "@/lib/i18n/es";
 import { getSignedImageUrls } from "@/lib/images/storage";
@@ -84,9 +85,11 @@ async function Historial({ searchParams }: { searchParams: SearchParams }) {
     ? col.data.map((i) => ({ id: i.id, label: `${i.fragrance.marca} ${i.fragrance.nombre}` }))
     : [];
   const urls = await getSignedImageUrls(
-    res.data.map((u) => u.collection_item.fragrance.imagen_thumb_path),
+    res.data.slice(0, USAGE_LIST_LIMIT).map((u) => u.collection_item.fragrance.imagen_thumb_path),
   );
-  const grupos = agruparPorMesYDia(res.data);
+  const truncado = res.data.length > USAGE_LIST_LIMIT;
+  const usos = truncado ? res.data.slice(0, USAGE_LIST_LIMIT) : res.data;
+  const grupos = agruparPorMesYDia(usos);
 
   return (
     <>
@@ -117,6 +120,11 @@ async function Historial({ searchParams }: { searchParams: SearchParams }) {
         )
       ) : (
         <div className="space-y-10">
+          {truncado ? (
+            <p role="status" className="text-muted-foreground text-sm">
+              {t.historialLimite(USAGE_LIST_LIMIT)}
+            </p>
+          ) : null}
           {grupos.map((mes) => (
             <section key={mes.mes} aria-labelledby={`mes-${mes.mes}`}>
               <h2 id={`mes-${mes.mes}`} className="font-serif text-3xl font-medium tracking-tight">
