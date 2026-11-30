@@ -10,6 +10,7 @@ import { Resultados } from "@/components/recomendador/Resultados";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
+import { motorDeModelo } from "@/lib/ai/motor";
 import { es } from "@/lib/i18n/es";
 import { getSignedImageUrls } from "@/lib/images/storage";
 import { rutasMiniatura } from "@/lib/recomendador/resultados";
@@ -81,7 +82,7 @@ async function Detalle({ params }: { params: Promise<{ id: string }> }) {
           items={e.items}
           urls={urls}
           situacion={e.prompt}
-          motor={e.modelo === "reglas" ? "reglas" : "claude"}
+          motor={motorDeModelo(e.modelo)}
         />
       ) : (
         <EmptyState

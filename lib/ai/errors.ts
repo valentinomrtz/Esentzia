@@ -1,6 +1,7 @@
 // Traducción de errores del SDK de Anthropic a códigos propios con mensajes en español.
 // Nunca se expone el mensaje original de la API al cliente.
 import Anthropic from "@anthropic-ai/sdk";
+import { LlmError } from "./llm/types";
 import type { RecommendErrorCode } from "./schemas";
 
 export const RECOMMEND_MESSAGES: Record<RecommendErrorCode, string> = {
@@ -8,7 +9,7 @@ export const RECOMMEND_MESSAGES: Record<RecommendErrorCode, string> = {
   unauthorized: "Tu sesión ha caducado o no tienes permiso. Vuelve a iniciar sesión.",
   rate_limited: "Has hecho muchas consultas seguidas. Espera un poco y vuelve a intentarlo.",
   not_configured:
-    "El recomendador no está configurado: falta la clave de Anthropic (ANTHROPIC_API_KEY) en el servidor.",
+    "El recomendador con IA no está configurado: define AI_PROVIDER con su clave (GEMINI_API_KEY o ANTHROPIC_API_KEY) en el servidor.",
   api_rate_limited:
     "El servicio de IA ha recibido demasiadas peticiones. Inténtalo de nuevo en un minuto.",
   overloaded: "El servicio de IA está saturado ahora mismo. Inténtalo de nuevo en unos minutos.",
@@ -16,7 +17,7 @@ export const RECOMMEND_MESSAGES: Record<RecommendErrorCode, string> = {
     "No se pudo contactar con el servicio de IA. Inténtalo de nuevo en unos segundos.",
   timeout: "El servicio de IA ha tardado demasiado en responder. Inténtalo de nuevo.",
   api_auth:
-    "La clave de Anthropic no es válida o no tiene permiso. Revisa la configuración del servidor.",
+    "La clave del servicio de IA no es válida o no tiene permiso. Revisa la configuración del servidor.",
   api_error: "El servicio de IA no ha podido procesar la consulta. Inténtalo de nuevo.",
   refused:
     "El servicio de IA no ha podido responder a esta consulta. Prueba a describirla de otra forma.",
@@ -34,6 +35,7 @@ export const recommendError = (code: RecommendErrorCode, message?: string): Reco
 
 /** Error del SDK (o desconocido) → código propio. Del más específico al más general. */
 export function mapClaudeError(err: unknown): RecommendError {
+  if (err instanceof LlmError) return recommendError(err.code);
   if (err instanceof Anthropic.APIConnectionTimeoutError) return recommendError("timeout");
   if (err instanceof Anthropic.APIConnectionError) return recommendError("api_unavailable");
   if (err instanceof Anthropic.APIError) {

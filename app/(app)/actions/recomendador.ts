@@ -15,7 +15,7 @@ import {
   type DbErrorCode,
 } from "@/lib/db";
 import { HISTORY_LIMIT_DEFAULT, HISTORY_LIMIT_MAX } from "@/lib/db/core/recommendations";
-import { serverEnv } from "@/lib/env.server";
+import { getLlmProvider } from "@/lib/ai/llm";
 import { createRateLimiter } from "@/lib/providers/rate-limit";
 import { idSchema } from "@/lib/schemas/common";
 import { z } from "@/lib/schemas/zod";
@@ -23,7 +23,10 @@ import { z } from "@/lib/schemas/zod";
 // Límites por usuario (en memoria, por instancia): controlan el coste de la API.
 const porRafaga = createRateLimiter({ limit: 10, windowMs: 10 * 60_000 });
 const porDia = createRateLimiter({ limit: 50, windowMs: 24 * 60 * 60_000 });
-// Sin clave de API el recomendador por reglas no cuesta dinero: límites más laxos.
+// Con Gemini (plan gratuito): intermedios para no agotar la cuota.
+const porRafagaGemini = createRateLimiter({ limit: 20, windowMs: 10 * 60_000 });
+const porDiaGemini = createRateLimiter({ limit: 200, windowMs: 24 * 60 * 60_000 });
+// Sin IA el recomendador por reglas no cuesta dinero: límites más laxos.
 const porRafagaReglas = createRateLimiter({ limit: 60, windowMs: 10 * 60_000 });
 const porDiaReglas = createRateLimiter({ limit: 500, windowMs: 24 * 60 * 60_000 });
 
@@ -44,9 +47,13 @@ export async function pedirRecomendacion(input: unknown): Promise<PedirRecomenda
   }
 
   // Comprueba ambos límites sin gastar el diario si la ráfaga ya está agotada.
-  const [rafaga, dia] = serverEnv.anthropicApiKey
-    ? [porRafaga, porDia]
-    : [porRafagaReglas, porDiaReglas];
+  const id = getLlmProvider()?.id;
+  const [rafaga, dia] =
+    id === "claude"
+      ? [porRafaga, porDia]
+      : id === "gemini"
+        ? [porRafagaGemini, porDiaGemini]
+        : [porRafagaReglas, porDiaReglas];
   if (!rafaga.take(user.id) || !dia.take(user.id)) {
     return { ok: false, code: "rate_limited", message: RECOMMEND_MESSAGES.rate_limited };
   }

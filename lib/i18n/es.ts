@@ -50,6 +50,7 @@ export const es = {
     reintentar: "Reintentar",
     errorTitulo: "No he podido recomendarte",
     motorReglas: "Sin IA · por reglas",
+    motorGemini: "Gemini",
     resultadoListo: "Recomendación lista",
     eleccionFinal: "Mi elección",
     otrasOpciones: "Otras opciones",

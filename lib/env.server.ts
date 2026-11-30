@@ -31,6 +31,26 @@ const serverEnvSchema = z.object({
     .max(100, "ANTHROPIC_MODEL admite como máximo 100 caracteres")
     .transform((v) => (v === "" ? undefined : v))
     .optional(),
+  // Proveedor de IA: reglas (por defecto) | gemini | claude. Vacío = sin definir.
+  AI_PROVIDER: z.preprocess(
+    (v) => (typeof v === "string" ? (v.trim() === "" ? undefined : v.trim().toLowerCase()) : v),
+    z
+      .enum(["reglas", "gemini", "claude"], {
+        error: "AI_PROVIDER debe ser reglas, gemini o claude",
+      })
+      .optional(),
+  ),
+  GEMINI_API_KEY: z
+    .string()
+    .trim()
+    .transform((v) => (v === "" ? undefined : v))
+    .optional(),
+  GEMINI_MODEL: z
+    .string()
+    .trim()
+    .max(100, "GEMINI_MODEL admite como máximo 100 caracteres")
+    .transform((v) => (v === "" ? undefined : v))
+    .optional(),
 });
 
 export type ServerEnv = {
@@ -40,6 +60,10 @@ export type ServerEnv = {
   anthropicApiKey: string | undefined;
   /** Modelo de Claude configurado (`ANTHROPIC_MODEL`), o undefined para usar el de por defecto. */
   anthropicModel: string | undefined;
+  /** Proveedor de IA elegido (AI_PROVIDER), o undefined si no está definido. */
+  aiProvider: "reglas" | "gemini" | "claude" | undefined;
+  geminiApiKey: string | undefined;
+  geminiModel: string | undefined;
 };
 
 let cache: ServerEnv | undefined;
@@ -52,6 +76,9 @@ export function getServerEnv(): ServerEnv {
     ALLOWED_EMAILS: process.env.ALLOWED_EMAILS,
     ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
     ANTHROPIC_MODEL: process.env.ANTHROPIC_MODEL,
+    AI_PROVIDER: process.env.AI_PROVIDER,
+    GEMINI_API_KEY: process.env.GEMINI_API_KEY,
+    GEMINI_MODEL: process.env.GEMINI_MODEL,
   });
   if (!parsed.success) {
     // Solo nombres de variables y motivos; nunca valores.
@@ -64,6 +91,9 @@ export function getServerEnv(): ServerEnv {
     allowedEmails: Object.freeze([...parsed.data.ALLOWED_EMAILS]),
     anthropicApiKey: parsed.data.ANTHROPIC_API_KEY,
     anthropicModel: parsed.data.ANTHROPIC_MODEL,
+    aiProvider: parsed.data.AI_PROVIDER,
+    geminiApiKey: parsed.data.GEMINI_API_KEY,
+    geminiModel: parsed.data.GEMINI_MODEL,
   };
   return cache;
 }
@@ -81,6 +111,15 @@ export const serverEnv: Readonly<ServerEnv> = {
   },
   get anthropicModel() {
     return getServerEnv().anthropicModel;
+  },
+  get aiProvider() {
+    return getServerEnv().aiProvider;
+  },
+  get geminiApiKey() {
+    return getServerEnv().geminiApiKey;
+  },
+  get geminiModel() {
+    return getServerEnv().geminiModel;
   },
 };
 

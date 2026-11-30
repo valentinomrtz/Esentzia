@@ -6,21 +6,19 @@ import { withDb } from "@/lib/db/client";
 import { saveRecommendation } from "@/lib/db/core/recommendations";
 import type { ItemMinimo } from "@/lib/db/core/recommendations";
 import type { DbResult } from "@/lib/db/result";
-import { serverEnv } from "@/lib/env.server";
 import type { RecommendationHistoryInsertInput } from "@/lib/schemas/recommendation";
 import type { CollectionItemWithFragrance } from "@/lib/types";
-import { createClaudeCaller, DEFAULT_MODEL, type ClaudeCaller } from "./client";
+import type { ClaudeCaller } from "./client";
+import { getLlmProvider } from "./llm";
+import { callerFromProvider } from "./llm/caller";
+import type { Motor } from "./motor";
 import {
   buildRecommendationContext,
   loadRecommendationData,
   type RecommendationData,
 } from "./context";
 import { mapClaudeError, recommendError, type RecommendError } from "./errors";
-import {
-  MODELO_REGLAS,
-  recommendByRules,
-  REGLAS_VERSION,
-} from "@/lib/recomendador-reglas";
+import { MODELO_REGLAS, recommendByRules, REGLAS_VERSION } from "@/lib/recomendador-reglas";
 import { PROMPT_VERSION, SYSTEM_PROMPT, TAGS } from "./prompts";
 import {
   recommendInputSchema,
@@ -38,11 +36,15 @@ export type RecommendSuccess = {
   items: ItemMinimo[];
   /** Id en `recommendation_history`, o null si no se pudo guardar. */
   historyId: string | null;
-  /** Quién ha respondido: las reglas (sin IA, por defecto) o Claude (con clave de API). */
+  /** Quién ha respondido: las reglas (sin IA, por defecto), Gemini o Claude. */
   motor: Motor;
 };
 
-export type Motor = "reglas" | "claude";
+export type { Motor };
+
+/** Tope de tokens de salida y timeout por intento (ms) de las consultas del recomendador. */
+export const RECOMENDADOR_MAX_TOKENS = 16_000;
+export const RECOMENDADOR_TIMEOUT_MS = 90_000;
 
 /** Errores de la API de Claude tras los que se recurre a las reglas en vez de fallar. */
 const CODIGOS_CON_RESPALDO: ReadonlySet<RecommendErrorCode> = new Set([
@@ -61,7 +63,10 @@ export type RecommendResult =
   { ok: true; data: RecommendSuccess } | { ok: false; code: RecommendErrorCode; message: string };
 
 export type RecommendDeps = {
+  /** Marca de IA configurada (id del proveedor); undefined = sin IA, se usan las reglas. */
   apiKey: string | undefined;
+  /** Motor que se declara en la respuesta cuando responde la IA (por defecto "claude"). */
+  motor?: Motor;
   model: string;
   /** Crea el llamador de Claude (por defecto, el real del SDK). */
   createCaller: (apiKey: string) => ClaudeCaller;
@@ -237,7 +242,12 @@ export async function recommendWith(deps: RecommendDeps, input: unknown): Promis
     const historyId = await guardar(deps, situacion, { estado: "ok", respuesta }, null);
     return {
       ok: true,
-      data: { respuesta, items: [], historyId, motor: deps.apiKey ? "claude" : "reglas" },
+      data: {
+        respuesta,
+        items: [],
+        historyId,
+        motor: deps.apiKey ? (deps.motor ?? "claude") : "reglas",
+      },
     };
   }
 
@@ -314,7 +324,7 @@ export async function recommendWith(deps: RecommendDeps, input: unknown): Promis
           respuesta: v.data,
           items: itemsDe(v.data, data.data.items),
           historyId,
-          motor: "claude",
+          motor: deps.motor ?? "claude",
         },
       };
     }
@@ -333,10 +343,17 @@ export async function recommendWith(deps: RecommendDeps, input: unknown): Promis
 
 /** Dependencias reales: sesión (cookies + allowlist vía `withDb`), clave y modelo del entorno. */
 export function defaultRecommendDeps(): RecommendDeps {
+  const provider = getLlmProvider();
   return {
-    apiKey: serverEnv.anthropicApiKey,
-    model: serverEnv.anthropicModel ?? DEFAULT_MODEL,
-    createCaller: createClaudeCaller,
+    apiKey: provider ? provider.id : undefined,
+    motor: provider?.id,
+    model: provider?.model ?? "",
+    createCaller: () =>
+      callerFromProvider(provider!, {
+        schema: recomendacionRespuestaSchema,
+        maxOutputTokens: RECOMENDADOR_MAX_TOKENS,
+        timeoutMs: RECOMENDADOR_TIMEOUT_MS,
+      }),
     loadData: () => withDb((db) => loadRecommendationData(db)),
     saveHistory: (input) => withDb((db) => saveRecommendation(db, input)),
     now: () => new Date(),

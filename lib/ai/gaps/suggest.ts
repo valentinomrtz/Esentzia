@@ -7,17 +7,18 @@ import { withDb, type DbClient } from "@/lib/db/client";
 import { saveRecommendation } from "@/lib/db/core/recommendations";
 import { usageStats } from "@/lib/db/core/usage";
 import { ok, type DbResult } from "@/lib/db/result";
-import { serverEnv } from "@/lib/env.server";
 import { familiaLabel } from "@/lib/providers/families";
 import { getPrimaryProvider, getProvider } from "@/lib/providers";
 import type { RecommendationHistoryInsertInput } from "@/lib/schemas/recommendation";
 import type { CollectionItemWithFragrance } from "@/lib/types";
-import { DEFAULT_MODEL, type ClaudeCaller } from "../client";
+import type { ClaudeCaller } from "../client";
+import { getLlmProvider } from "../llm";
+import { callerFromProvider } from "../llm/caller";
 import { loadRecommendationData } from "../context";
 import { mapClaudeError, RECOMMEND_MESSAGES } from "../errors";
 import { HUECOS_PROMPT_VERSION, HUECOS_SYSTEM_PROMPT } from "../prompts";
 import { analizarColeccion, type AnalisisHuecos, type UsoAnalisis } from "./analysis";
-import { createHuecosCaller } from "./client";
+import { HUECOS_MAX_TOKENS, HUECOS_TIMEOUT_MS } from "./client";
 import { buildHuecosMessage } from "./message";
 import {
   huecosFiltrosSchema,
@@ -45,7 +46,7 @@ export const HUECOS_MESSAGES: Record<HuecosErrorCode, string> = {
   ...RECOMMEND_MESSAGES,
   invalid_input: "Revisa los filtros.",
   not_configured:
-    "Las sugerencias no están configuradas: falta la clave de Anthropic (ANTHROPIC_API_KEY) en el servidor.",
+    "Las sugerencias concretas requieren IA: define AI_PROVIDER=gemini con una clave gratuita (GEMINI_API_KEY, de aistudio.google.com) en el servidor.",
   refused: "El servicio de IA no ha podido responder a esta consulta. Prueba con otros filtros.",
   invalid_response:
     "La respuesta de las sugerencias no era válida. Inténtalo de nuevo en unos segundos.",
@@ -407,10 +408,16 @@ function verificationSearch(): SearchFn {
 }
 
 export function defaultSuggestDeps(): SuggestDeps {
+  const provider = getLlmProvider();
   return {
-    apiKey: serverEnv.anthropicApiKey,
-    model: serverEnv.anthropicModel ?? DEFAULT_MODEL,
-    createCaller: createHuecosCaller,
+    apiKey: provider ? provider.id : undefined,
+    model: provider?.model ?? "",
+    createCaller: () =>
+      callerFromProvider(provider!, {
+        schema: huecosRespuestaSchema,
+        maxOutputTokens: HUECOS_MAX_TOKENS,
+        timeoutMs: HUECOS_TIMEOUT_MS,
+      }),
     loadData: () => withDb((db) => loadGapsData(db)),
     saveHistory: (input) => withDb((db) => saveRecommendation(db, input)),
     search: verificationSearch(),

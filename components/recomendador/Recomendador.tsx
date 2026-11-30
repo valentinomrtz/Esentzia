@@ -11,6 +11,7 @@ import { Chip } from "@/components/ui/chip";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+import type { Motor } from "@/lib/ai/motor";
 import type { RecomendacionRespuesta } from "@/lib/ai/schemas";
 import { es } from "@/lib/i18n/es";
 import { rutasMiniatura, type ItemVista } from "@/lib/recomendador/resultados";
@@ -29,7 +30,7 @@ type Estado =
       respuesta: RecomendacionRespuesta;
       items: ItemVista[];
       urls: Record<string, string>;
-      motor: "reglas" | "claude";
+      motor: Motor;
     };
 
 export function Recomendador() {
@@ -133,9 +134,7 @@ export function Recomendador() {
               <TriangleAlert aria-hidden strokeWidth={1.5} className="text-brass-text size-5" />
               {t.errorTitulo}
             </p>
-            <p className="text-muted-foreground mt-2 text-sm">
-              {estado.message}
-            </p>
+            <p className="text-muted-foreground mt-2 text-sm">{estado.message}</p>
             {estado.code !== "invalid_input" && estado.code !== "unauthorized" ? (
               <Button variant="outline" className="mt-4" onClick={enviar} disabled={!valido}>
                 {t.reintentar}

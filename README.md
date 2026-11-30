@@ -67,7 +67,17 @@ Los datos de los perfumes (marca, nombre, notas, acordes, familia) se buscan en 
 
 El recomendador funciona por defecto **sin IA, sin red y sin coste**. Interpreta tu texto en español (estación o mes, momento del día, ocasión, clima, intensidad deseada) y puntúa cada perfume activo de 0 a 100 con pesos fijos: tus etiquetas de estación, momento y ocasión (35), la afinidad de su familia olfativa con el contexto (25), proyección y longevidad frente a la intensidad pedida (10), tu valoración (15) y tu historial de usos (15), con pequeños ajustes si lo usaste hace poco o queda poco en el frasco. Las explicaciones se redactan con plantillas. El código está en `lib/recomendador-reglas/` (diccionarios y tabla de afinidad ampliables a mano) y la interfaz marca estas respuestas con "Sin IA · por reglas".
 
-Si defines `ANTHROPIC_API_KEY` en el servidor, se usa Claude. Si la API falla (límite, sobrecarga, tiempo de espera, etc.), se recurre a las reglas y se indica en el comentario general. Las consultas por reglas se guardan en el historial con `modelo = "reglas"` y `version_prompt = "reglas.v1"`.
+Con un proveedor de IA configurado (ver [Proveedores de IA](#proveedores-de-ia)), si la API falla (límite, sobrecarga, tiempo de espera, etc.) se recurre a las reglas y se indica en el comentario general. Las consultas por reglas se guardan en el historial con `modelo = "reglas"` y `version_prompt = "reglas.v1"`.
+
+## Proveedores de IA
+
+`AI_PROVIDER` elige quién responde al recomendador y a las sugerencias de huecos. Ninguna clave llega al cliente.
+
+- **`reglas` (por defecto).** Sin IA, sin red y sin coste. Si no hay clave del proveedor elegido, también se usan las reglas. Las sugerencias concretas de huecos requieren IA; sin ella la app lo indica.
+- **`gemini` (gratis).** Crea una clave en https://aistudio.google.com/apikey y define `AI_PROVIDER=gemini` y `GEMINI_API_KEY`. Modelo por defecto `gemini-3.8-flash` (cambiable con `GEMINI_MODEL`, p. ej. `gemini-3.5-flash-lite`). Usa la Interactions API con salida JSON estructurada mediante `fetch` (sin dependencias; ver la cabecera de `lib/ai/llm/gemini.ts`). Límites propios de la app: 20 consultas cada 10 minutos y 200 al día. Privacidad: en el plan gratuito Google puede usar lo que envías para mejorar sus productos, salvo en el EEE, Suiza y Reino Unido, donde se aplican los términos de los servicios de pago (https://aistudio.google.com/docs/terms). No pongas datos sensibles en las consultas.
+- **`claude` (de pago).** Requiere `ANTHROPIC_API_KEY` (modelo con `ANTHROPIC_MODEL`). Si no defines `AI_PROVIDER` pero sí `ANTHROPIC_API_KEY`, se usa Claude como antes. Límites de la app: 10 consultas cada 10 minutos y 50 al día.
+
+En el historial, el motor se deduce del modelo guardado (`gemini-…` muestra «Gemini»; `reglas` muestra «Sin IA · por reglas»). El texto del usuario siempre se envía como dato delimitado, nunca como instrucciones.
 
 ## Imágenes
 

@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { FragranceImage } from "@/components/fragrance/FragranceImage";
 import { Button } from "@/components/ui/button";
+import type { Motor } from "@/lib/ai/motor";
 import type { RecomendacionRespuesta } from "@/lib/ai/schemas";
 import { es } from "@/lib/i18n/es";
 import {
@@ -22,7 +23,7 @@ type Props = {
   /** Situación original, para precargar la ocasión en "Me lo pongo". */
   situacion: string;
   /** Quién generó la respuesta; con "reglas" se muestra la etiqueta "Sin IA · por reglas". */
-  motor?: "reglas" | "claude";
+  motor?: Motor;
 };
 
 const delay = (i: number) => ({ animationDelay: `${Math.min(i, 8) * 70}ms` });
@@ -40,6 +41,8 @@ export function Resultados({ respuesta, items, urls, situacion, motor }: Props) 
     <div className="space-y-8">
       {motor === "reglas" ? (
         <p className="label-caps text-muted-foreground">{t.motorReglas}</p>
+      ) : motor === "gemini" ? (
+        <p className="label-caps text-muted-foreground">{t.motorGemini}</p>
       ) : null}
       {respuesta.sin_encaje_bueno ? (
         <div
