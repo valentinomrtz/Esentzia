@@ -284,35 +284,10 @@ export async function recommendWith(deps: RecommendDeps, input: unknown): Promis
     }
     modelo = reply.model || deps.model;
 
-    if (reply.stopReason === "refusal") {
-      const e = recommendError("refused");
-      await guardar(
-        deps,
-        situacion,
-        { estado: "error", error: { ...e, detalle: "stop_reason: refusal", intentos: intento } },
-        modelo,
-      );
-      return { ok: false, ...e };
-    }
-
-    if (reply.stopReason === "max_tokens") {
-      // Reintentar con los mismos parámetros volvería a cortarse: se corta aquí.
-      const e = recommendError("invalid_response");
-      await guardar(
-        deps,
-        situacion,
-        {
-          estado: "error",
-          error: { ...e, detalle: "Respuesta cortada por max_tokens.", intentos: intento },
-        },
-        modelo,
-      );
-      return {
-        ok: false,
-        code: e.code,
-        message:
-          "La respuesta del asistente se cortó por ser demasiado larga. Prueba con una situación más breve.",
-      };
+    // Respuesta rechazada, vacía o cortada: reintentar no ayuda, así que se responde con
+    // las reglas (siempre son el respaldo de la IA).
+    if (reply.stopReason === "refusal" || reply.stopReason === "max_tokens") {
+      return porReglas(deps, data.data, situacion, AVISO_RESPALDO);
     }
 
     const v = validarRespuesta(reply.text, ctx.ids);
@@ -331,14 +306,8 @@ export async function recommendWith(deps: RecommendDeps, input: unknown): Promis
     ultimoDetalle = v.detalle;
   }
 
-  const e = recommendError("invalid_response");
-  await guardar(
-    deps,
-    situacion,
-    { estado: "error", error: { ...e, detalle: ultimoDetalle, intentos: MAX_INTENTOS } },
-    modelo,
-  );
-  return { ok: false, ...e };
+  // Dos intentos con salida inválida: respaldo con las reglas.
+  return porReglas(deps, data.data, situacion, AVISO_RESPALDO);
 }
 
 /** Dependencias reales: sesión (cookies + allowlist vía `withDb`), clave y modelo del entorno. */

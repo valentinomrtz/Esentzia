@@ -103,7 +103,11 @@ const oficina = item({
 } as never);
 
 const coleccion = [citrico, ambar, oficina];
-const ctx = (usos = [] as ReturnType<typeof uso>[], items = coleccion) => ({ items, usos, now: NOW });
+const ctx = (usos = [] as ReturnType<typeof uso>[], items = coleccion) => ({
+  items,
+  usos,
+  now: NOW,
+});
 
 describe("puntuación y recomendación", () => {
   it("un cítrico de verano gana en una cita informal en terraza en mayo", () => {
@@ -129,9 +133,22 @@ describe("puntuación y recomendación", () => {
     const normal = puntuarColeccion([ambar], [], s, "2026-11-30")[0]!;
     const penal = puntuarColeccion([bajo], [], s, "2026-11-30")[0]!;
     expect(penal.puntuacion).toBeLessThan(normal.puntuacion);
-    const r = recommendByRules("Cena formal en otoño, noche fresca", ctx([], [bajo, citrico, oficina]));
+    const r = recommendByRules(
+      "Cena formal en otoño, noche fresca",
+      ctx([], [bajo, citrico, oficina]),
+    );
     const rec = r.recomendaciones.find((x) => x.collection_item_id === bajo.id);
     expect(rec?.advertencia).toMatch(/queda poco/i);
+  });
+
+  it("un frasco vacío no se elige aunque sea el que mejor encaja", () => {
+    const vacio = { ...ambar, nivel_restante: 0 };
+    const r = recommendByRules(
+      "Cena formal en otoño, noche fresca",
+      ctx([], [vacio, citrico, oficina]),
+    );
+    expect(r.eleccion_final?.collection_item_id).not.toBe(vacio.id);
+    expect(r.recomendaciones[0]!.collection_item_id).not.toBe(vacio.id);
   });
 
   it("el historial influye: buenos usos similares suben, mal día baja, uso reciente penaliza", () => {
@@ -183,7 +200,10 @@ describe("puntuación y recomendación", () => {
         longevidad_percibida: 1,
         fragrance: { familia_olfativa: "citricos" },
       } as never);
-    const r = recommendByRules("Cena formal en invierno, noche helada", ctx([], [malo("A"), malo("B"), malo("C")]));
+    const r = recommendByRules(
+      "Cena formal en invierno, noche helada",
+      ctx([], [malo("A"), malo("B"), malo("C")]),
+    );
     expect(r.sin_encaje_bueno).toBe(true);
     expect(r.recomendaciones.length).toBeGreaterThan(0);
     expect(r.eleccion_final).toBeNull();

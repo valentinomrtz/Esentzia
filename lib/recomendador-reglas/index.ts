@@ -35,10 +35,13 @@ export function recommendByRules(
 ): RecomendacionRespuesta {
   const senales = parseSituacion(situacion, contexto.now);
   const hoy = hoyMadrid(contexto.now);
-  const ranking = puntuarColeccion(contexto.items, contexto.usos, senales, hoy);
+  const puntuados = puntuarColeccion(contexto.items, contexto.usos, senales, hoy);
+  // Los frascos vacíos nunca se aprueban y van al final, para no recomendarlos si hay otros.
+  const vacio = (p: Puntuado) => p.item.nivel_restante <= 0;
+  const ranking = [...puntuados.filter((p) => !vacio(p)), ...puntuados.filter(vacio)];
   const seedBase = `${senales.texto}|${hoy}`;
 
-  const aprobados = ranking.filter((p) => p.puntuacion >= UMBRAL_ENCAJE);
+  const aprobados = ranking.filter((p) => p.puntuacion >= UMBRAL_ENCAJE && !vacio(p));
   const sinEncaje = contexto.items.length < 2 || aprobados.length === 0;
 
   let elegidos: Puntuado[];

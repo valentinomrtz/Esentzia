@@ -201,24 +201,22 @@ describe("recommendWith", () => {
     expect(calls.mock.calls[1]![0].user).toMatch(/intento anterior no era válido/);
   });
 
-  it("dos respuestas inválidas → invalid_response, y se guarda el error", async () => {
+  it("dos respuestas inválidas → cae a reglas", async () => {
     const { deps, calls, saved } = setup(async () =>
       reply(respuesta({ recomendaciones: [rec(INVENTADO)], eleccion_final: null })),
     );
     const r = await recommendWith(deps, { situacion: "cena formal" });
-    expect(r).toMatchObject({ ok: false, code: "invalid_response" });
     expect(calls).toHaveBeenCalledTimes(MAX_INTENTOS);
-    expect(saved[0]).toMatchObject({
-      respuesta_json: { estado: "error", error: { code: "invalid_response", intentos: 2 } },
-    });
+    expect(r.ok && r.data.motor).toBe("reglas");
+    expect(r.ok && r.data.respuesta.comentario_general).toMatch(/reglas internas/);
+    expect(saved[0]).toMatchObject({ modelo: "reglas", respuesta_json: { estado: "ok" } });
   });
 
-  it("max_tokens no se reintenta: invalid_response", async () => {
+  it("max_tokens no se reintenta y cae a reglas", async () => {
     const { deps, calls } = setup(async () => reply("{", { stopReason: "max_tokens" }));
-    expect(await recommendWith(deps, { situacion: "cena formal" })).toMatchObject({
-      ok: false,
-      code: "invalid_response",
-    });
+    const r = await recommendWith(deps, { situacion: "cena formal" });
+    expect(r.ok && r.data.motor).toBe("reglas");
+    expect(r.ok && r.data.respuesta.comentario_general).toMatch(/reglas internas/);
     expect(calls).toHaveBeenCalledTimes(1);
   });
 
@@ -230,12 +228,11 @@ describe("recommendWith", () => {
     expect(calls.mock.calls[1]![0].maxRetries).toBe(0);
   });
 
-  it("refusal → refused sin reintento", async () => {
+  it("refusal no se reintenta y cae a reglas", async () => {
     const { deps, calls } = setup(async () => reply("", { stopReason: "refusal" }));
-    expect(await recommendWith(deps, { situacion: "cena formal" })).toMatchObject({
-      ok: false,
-      code: "refused",
-    });
+    const r = await recommendWith(deps, { situacion: "cena formal" });
+    expect(r.ok && r.data.motor).toBe("reglas");
+    expect(r.ok && r.data.respuesta.comentario_general).toMatch(/reglas internas/);
     expect(calls).toHaveBeenCalledTimes(1);
   });
 
