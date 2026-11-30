@@ -76,7 +76,13 @@ async function Detalle({ params }: { params: Promise<{ id: string }> }) {
         {e.prompt}
       </blockquote>
       {e.respuesta ? (
-        <Resultados respuesta={e.respuesta} items={e.items} urls={urls} situacion={e.prompt} />
+        <Resultados
+          respuesta={e.respuesta}
+          items={e.items}
+          urls={urls}
+          situacion={e.prompt}
+          motor={e.modelo === "reglas" ? "reglas" : "claude"}
+        />
       ) : (
         <EmptyState
           icon={<TriangleAlert strokeWidth={1.25} className="size-10" />}

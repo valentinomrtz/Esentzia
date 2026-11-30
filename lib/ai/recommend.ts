@@ -16,6 +16,11 @@ import {
   type RecommendationData,
 } from "./context";
 import { mapClaudeError, recommendError, type RecommendError } from "./errors";
+import {
+  MODELO_REGLAS,
+  recommendByRules,
+  REGLAS_VERSION,
+} from "@/lib/recomendador-reglas";
 import { PROMPT_VERSION, SYSTEM_PROMPT, TAGS } from "./prompts";
 import {
   recommendInputSchema,
@@ -33,7 +38,24 @@ export type RecommendSuccess = {
   items: ItemMinimo[];
   /** Id en `recommendation_history`, o null si no se pudo guardar. */
   historyId: string | null;
+  /** Quién ha respondido: las reglas (sin IA, por defecto) o Claude (con clave de API). */
+  motor: Motor;
 };
+
+export type Motor = "reglas" | "claude";
+
+/** Errores de la API de Claude tras los que se recurre a las reglas en vez de fallar. */
+const CODIGOS_CON_RESPALDO: ReadonlySet<RecommendErrorCode> = new Set([
+  "api_rate_limited",
+  "overloaded",
+  "api_unavailable",
+  "timeout",
+  "api_auth",
+  "api_error",
+]);
+
+const AVISO_RESPALDO =
+  "El asistente de IA no ha podido responder ahora, así que te recomiendo con las reglas internas.";
 
 export type RecommendResult =
   { ok: true; data: RecommendSuccess } | { ok: false; code: RecommendErrorCode; message: string };
@@ -149,13 +171,14 @@ async function guardar(
   prompt: string,
   respuesta: HistorialRespuesta,
   modelo: string | null,
+  versionPrompt: string = PROMPT_VERSION,
 ): Promise<string | null> {
   try {
     const res = await deps.saveHistory({
       prompt,
       respuesta_json: respuesta,
       modelo,
-      version_prompt: PROMPT_VERSION,
+      version_prompt: versionPrompt,
     });
     return res.ok ? res.data.id : null;
   } catch {
@@ -165,6 +188,30 @@ async function guardar(
 
 const avisoReintento = (detalle: string) =>
   `\n\nAviso del sistema: el intento anterior no era válido (${detalle}). Devuelve solo el JSON pedido y usa exclusivamente ids que aparecen en <${TAGS.coleccion}>.`;
+
+async function porReglas(
+  deps: RecommendDeps,
+  data: RecommendationData,
+  situacion: string,
+  aviso?: string,
+): Promise<RecommendResult> {
+  const respuesta = recommendByRules(
+    situacion,
+    { items: data.items, usos: data.usos, now: deps.now() },
+    { aviso },
+  );
+  const historyId = await guardar(
+    deps,
+    situacion,
+    { estado: "ok", respuesta },
+    MODELO_REGLAS,
+    REGLAS_VERSION,
+  );
+  return {
+    ok: true,
+    data: { respuesta, items: itemsDe(respuesta, data.items), historyId, motor: "reglas" },
+  };
+}
 
 // --- recommend ----------------------------------------------------------------------------
 
@@ -179,8 +226,6 @@ export async function recommendWith(deps: RecommendDeps, input: unknown): Promis
   }
   const situacion = parsedInput.data.situacion;
 
-  if (!deps.apiKey) return { ok: false, ...recommendError("not_configured") };
-
   const data = await deps.loadData();
   if (!data.ok) {
     if (data.code === "unauthorized") return { ok: false, ...recommendError("unauthorized") };
@@ -190,8 +235,14 @@ export async function recommendWith(deps: RecommendDeps, input: unknown): Promis
   if (data.data.items.length === 0) {
     const respuesta = RESPUESTA_COLECCION_VACIA;
     const historyId = await guardar(deps, situacion, { estado: "ok", respuesta }, null);
-    return { ok: true, data: { respuesta, items: [], historyId } };
+    return {
+      ok: true,
+      data: { respuesta, items: [], historyId, motor: deps.apiKey ? "claude" : "reglas" },
+    };
   }
+
+  // Sin clave de API, el modo por defecto son las reglas (gratis y sin red).
+  if (!deps.apiKey) return porReglas(deps, data.data, situacion);
 
   const ctx = buildRecommendationContext(data.data, situacion, deps.now());
   const caller = deps.createCaller(deps.apiKey);
@@ -210,6 +261,9 @@ export async function recommendWith(deps: RecommendDeps, input: unknown): Promis
       });
     } catch (err) {
       const e: RecommendError = mapClaudeError(err);
+      if (CODIGOS_CON_RESPALDO.has(e.code)) {
+        return porReglas(deps, data.data, situacion, AVISO_RESPALDO);
+      }
       await guardar(
         deps,
         situacion,
@@ -256,7 +310,12 @@ export async function recommendWith(deps: RecommendDeps, input: unknown): Promis
       const historyId = await guardar(deps, situacion, { estado: "ok", respuesta: v.data }, modelo);
       return {
         ok: true,
-        data: { respuesta: v.data, items: itemsDe(v.data, data.data.items), historyId },
+        data: {
+          respuesta: v.data,
+          items: itemsDe(v.data, data.data.items),
+          historyId,
+          motor: "claude",
+        },
       };
     }
     ultimoDetalle = v.detalle;

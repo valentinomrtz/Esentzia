@@ -29,6 +29,7 @@ type Estado =
       respuesta: RecomendacionRespuesta;
       items: ItemVista[];
       urls: Record<string, string>;
+      motor: "reglas" | "claude";
     };
 
 export function Recomendador() {
@@ -56,6 +57,7 @@ export function Recomendador() {
           respuesta: r.data.respuesta,
           items: r.data.items,
           urls,
+          motor: r.data.motor,
         });
       } catch {
         setEstado({ tipo: "error", code: "api_error", message: es.comun.error });
@@ -132,7 +134,7 @@ export function Recomendador() {
               {t.errorTitulo}
             </p>
             <p className="text-muted-foreground mt-2 text-sm">
-              {estado.code === "not_configured" ? t.noConfigurado : estado.message}
+              {estado.message}
             </p>
             {estado.code !== "invalid_input" && estado.code !== "unauthorized" ? (
               <Button variant="outline" className="mt-4" onClick={enviar} disabled={!valido}>
@@ -149,6 +151,7 @@ export function Recomendador() {
               items={estado.items}
               urls={estado.urls}
               situacion={estado.situacion}
+              motor={estado.motor}
             />
           </>
         ) : null}

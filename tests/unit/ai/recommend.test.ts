@@ -149,12 +149,13 @@ describe("recommendWith", () => {
     expect(calls).not.toHaveBeenCalled();
   });
 
-  it("sin clave → not_configured", async () => {
-    const { deps, calls } = setup(async () => reply(respuesta()), { apiKey: undefined });
+  it("sin clave → recomienda por reglas (sin llamar a Claude) y lo guarda como reglas", async () => {
+    const { deps, calls, saved } = setup(async () => reply(respuesta()), { apiKey: undefined });
     const r = await recommendWith(deps, { situacion: "cena formal" });
-    expect(r).toMatchObject({ ok: false, code: "not_configured" });
-    expect(!r.ok && r.message).toMatch(/ANTHROPIC_API_KEY/);
     expect(calls).not.toHaveBeenCalled();
+    expect(r.ok && r.data.motor).toBe("reglas");
+    expect(r.ok && r.data.respuesta.comentario_general).toMatch(/sin IA/);
+    expect(saved[0]).toMatchObject({ modelo: "reglas", version_prompt: "reglas.v1" });
   });
 
   it("colección vacía → respuesta honesta sin llamar a la API (y se guarda)", async () => {
@@ -238,15 +239,22 @@ describe("recommendWith", () => {
     expect(calls).toHaveBeenCalledTimes(1);
   });
 
-  it("error de la API → código propio, sin reintento propio, y se guarda", async () => {
+  it("error de la API (límite/sobrecarga/timeout) → cae a reglas e indica el motivo", async () => {
     const { deps, calls, saved } = setup(async () => {
       throw new Anthropic.RateLimitError(429, undefined, "rate", new Headers());
     });
     const r = await recommendWith(deps, { situacion: "cena formal" });
-    expect(r).toMatchObject({ ok: false, code: "api_rate_limited" });
-    expect(!r.ok && r.message).not.toMatch(/rate/);
     expect(calls).toHaveBeenCalledTimes(1);
-    expect(saved[0]).toMatchObject({ respuesta_json: { estado: "error" } });
+    expect(r.ok && r.data.motor).toBe("reglas");
+    expect(r.ok && r.data.respuesta.comentario_general).toMatch(/reglas internas/);
+    expect(saved).toHaveLength(1);
+    expect(saved[0]).toMatchObject({ modelo: "reglas", respuesta_json: { estado: "ok" } });
+  });
+
+  it("éxito con Claude marca motor claude", async () => {
+    const { deps } = setup(async () => reply(respuesta()));
+    const r = await recommendWith(deps, { situacion: "cena formal" });
+    expect(r.ok && r.data.motor).toBe("claude");
   });
 
   it("error de BD al cargar → db_error; sin sesión → unauthorized", async () => {

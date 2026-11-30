@@ -21,12 +21,14 @@ type Props = {
   urls: Record<string, string>;
   /** Situación original, para precargar la ocasión en "Me lo pongo". */
   situacion: string;
+  /** Quién generó la respuesta; con "reglas" se muestra la etiqueta "Sin IA · por reglas". */
+  motor?: "reglas" | "claude";
 };
 
 const delay = (i: number) => ({ animationDelay: `${Math.min(i, 8) * 70}ms` });
 
 /** Resultado completo: elección final, recomendaciones, aviso de "sin encaje" y comentario. */
-export function Resultados({ respuesta, items, urls, situacion }: Props) {
+export function Resultados({ respuesta, items, urls, situacion, motor }: Props) {
   const porId = itemsPorId(items);
   const urlDe = (it: ItemVista) => (it.imagen_thumb_path ? urls[it.imagen_thumb_path] : null);
   const recs = ordenarRecomendaciones(respuesta).filter((r) => porId.has(r.collection_item_id));
@@ -36,6 +38,9 @@ export function Resultados({ respuesta, items, urls, situacion }: Props) {
 
   return (
     <div className="space-y-8">
+      {motor === "reglas" ? (
+        <p className="label-caps text-muted-foreground">{t.motorReglas}</p>
+      ) : null}
       {respuesta.sin_encaje_bueno ? (
         <div
           className="animate-enter border-brass bg-accent rounded-xl border p-5"

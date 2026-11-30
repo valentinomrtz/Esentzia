@@ -49,8 +49,7 @@ export const es = {
     ],
     reintentar: "Reintentar",
     errorTitulo: "No he podido recomendarte",
-    noConfigurado:
-      "El recomendador aún no está configurado: falta ANTHROPIC_API_KEY en el servidor.",
+    motorReglas: "Sin IA · por reglas",
     resultadoListo: "Recomendación lista",
     eleccionFinal: "Mi elección",
     otrasOpciones: "Otras opciones",

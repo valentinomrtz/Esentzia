@@ -63,6 +63,12 @@ Los datos de los perfumes (marca, nombre, notas, acordes, familia) se buscan en 
 
 **Cómo cambiar de proveedor.** Por defecto `FRAGRANCE_PROVIDER` vale `scento`. Con `FRAGRANCE_PROVIDER=fragella` Fragella pasa a ser el proveedor principal, y entonces no hay respaldo. Las notas y los acordes se traducen al español al guardar la ficha, usando el diccionario de `lib/providers/i18n/notes-es.ts`. Lo que no está en el diccionario se guarda tal cual.
 
+## Recomendador sin IA
+
+El recomendador funciona por defecto **sin IA, sin red y sin coste**. Interpreta tu texto en español (estación o mes, momento del día, ocasión, clima, intensidad deseada) y puntúa cada perfume activo de 0 a 100 con pesos fijos: tus etiquetas de estación, momento y ocasión (35), la afinidad de su familia olfativa con el contexto (25), proyección y longevidad frente a la intensidad pedida (10), tu valoración (15) y tu historial de usos (15), con pequeños ajustes si lo usaste hace poco o queda poco en el frasco. Las explicaciones se redactan con plantillas. El código está en `lib/recomendador-reglas/` (diccionarios y tabla de afinidad ampliables a mano) y la interfaz marca estas respuestas con "Sin IA · por reglas".
+
+Si defines `ANTHROPIC_API_KEY` en el servidor, se usa Claude. Si la API falla (límite, sobrecarga, tiempo de espera, etc.), se recurre a las reglas y se indica en el comentario general. Las consultas por reglas se guardan en el historial con `modelo = "reglas"` y `version_prompt = "reglas.v1"`.
+
 ## Imágenes
 
 - Puedes subir una foto desde el móvil (cámara o galería) o pegar la URL de una imagen.
