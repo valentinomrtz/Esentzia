@@ -1,9 +1,10 @@
 "use client";
 
-import { ChevronRight, LoaderCircle, Search, SearchX, TriangleAlert } from "lucide-react";
+import { ChevronRight, Heart, LoaderCircle, Search, SearchX, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { anadirDeseoDesdeBusquedaAction } from "@/app/(app)/deseos/actions";
 import {
   saveProviderFragrance,
   searchFallback,
@@ -38,11 +39,15 @@ function ResultRow({
   busy,
   disabled,
   onPick,
+  wishState,
+  onWish,
 }: {
   result: ProviderSearchResult;
   busy: boolean;
   disabled: boolean;
   onPick: () => void;
+  wishState?: "busy" | "done";
+  onWish?: () => void;
 }) {
   const familia = familiaLabel(result.familia);
   const notas = result.notas_principales.slice(0, 4);
@@ -79,6 +84,30 @@ function ResultRow({
           />
         )}
       </button>
+      {onWish && result.fuente !== "perfume_picks" ? (
+        <Button
+          type="button"
+          variant="ghost"
+          className="mt-1"
+          disabled={wishState !== undefined}
+          onClick={onWish}
+        >
+          {wishState === "busy" ? (
+            <LoaderCircle aria-hidden className="animate-spin" />
+          ) : (
+            <Heart aria-hidden strokeWidth={1.5} />
+          )}
+          {wishState === "done"
+            ? es.lista.anadidoDeseo
+            : wishState === "busy"
+              ? es.lista.anadiendoDeseo
+              : es.lista.anadirDeseo}
+          <span className="sr-only">
+            {" "}
+            {result.marca} {result.nombre}
+          </span>
+        </Button>
+      ) : null}
     </li>
   );
 }
@@ -105,6 +134,7 @@ export function BuscadorPerfumes({ initialQuery = "" }: { initialQuery?: string 
   }));
   const [saving, setSaving] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [wish, setWish] = useState<Record<string, "busy" | "done">>({});
   const [confirming, setConfirming] = useState(false);
   const [retry, setRetry] = useState(0);
   const stateRef = useRef(state);
@@ -203,6 +233,27 @@ export function BuscadorPerfumes({ initialQuery = "" }: { initialQuery?: string 
     );
   }
 
+  async function addWish(r: ProviderSearchResult) {
+    const key = `${r.fuente}:${r.id_externo}`;
+    if (r.fuente === "perfume_picks") return;
+    setSaveError(null);
+    setWish((w) => ({ ...w, [key]: "busy" }));
+    const res = await anadirDeseoDesdeBusquedaAction({
+      marca: r.marca,
+      nombre: r.nombre,
+      fuente: r.fuente,
+      idExterno: r.id_externo,
+      urlFuente: r.url_fuente,
+      familia: r.familia,
+    });
+    if (res.ok) {
+      setWish((w) => ({ ...w, [key]: "done" }));
+    } else {
+      setWish((w) => Object.fromEntries(Object.entries(w).filter(([k]) => k !== key)));
+      setSaveError(res.message || es.lista.errorDeseo);
+    }
+  }
+
   const view = searchView(state);
   const atribucion = state.fuente
     ? `${t.datosDe} ${state.fuente === "fragella" ? "Fragella" : "Scento"}`
@@ -296,6 +347,8 @@ export function BuscadorPerfumes({ initialQuery = "" }: { initialQuery?: string 
                     busy={saving === key}
                     disabled={saving !== null}
                     onPick={() => pick(r)}
+                    wishState={wish[key]}
+                    onWish={() => addWish(r)}
                   />
                 );
               })}

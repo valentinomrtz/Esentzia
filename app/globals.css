@@ -2,13 +2,14 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* Modo oscuro: automático (prefers-color-scheme) o forzado con la clase .dark.
-   La clase .light fuerza el claro. Los componentes usan tokens, no `dark:`. */
+
+/* Tema único: oscuro y dorado (identidad del logotipo). Sin modo claro.
+   --font-serif apunta a Jost (se mantiene el nombre del token por compatibilidad con los componentes). */
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-cormorant), ui-serif, Georgia, serif;
+  --font-serif: var(--font-jost), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-serif);
 
   --color-background: var(--background);
@@ -35,6 +36,8 @@
   --color-brass: var(--brass);
   --color-brass-text: var(--brass-text);
   --color-burgundy: var(--burgundy);
+  --color-brass-light: var(--brass-light);
+  --color-brass-deep: var(--brass-deep);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-border: var(--sidebar-border);
@@ -50,12 +53,13 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
-  --shadow-soft: 0 1px 2px rgb(28 26 23 / 0.04), 0 4px 16px rgb(28 26 23 / 0.04);
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.28);
 
   --animate-enter: enter 240ms ease-out both;
   @keyframes enter {
     from {
-      opacity: 0;
+      /* 0,01 y no 0: con opacity 0 Chrome no registra First Contentful Paint (Lighthouse NO_FCP). */
+      opacity: 0.01;
       transform: translateY(8px);
     }
     to {
@@ -66,114 +70,42 @@
 }
 
 :root {
-  color-scheme: light;
-  --radius: 0.5rem;
-  --background: #faf7f2;
-  --foreground: #1c1a17;
-  --surface: #fffdf9;
-  --card: #fffdf9;
-  --card-foreground: #1c1a17;
-  --popover: #fffdf9;
-  --popover-foreground: #1c1a17;
-  --primary: #1c1a17;
-  --primary-foreground: #faf7f2;
-  --secondary: #f1ece3;
-  --secondary-foreground: #1c1a17;
-  --muted: #f1ece3;
-  --muted-foreground: #6b6259;
-  --accent: #efe6d4;
-  --accent-foreground: #1c1a17;
-  --destructive: #6e1f2b;
-  --destructive-foreground: #faf7f2;
-  --destructive-text: #8a2433;
-  --border: #e3dccf;
-  --input: #9a907d;
-  --ring: #7a5a2b;
-  --brass: #b08d57;
-  --brass-text: #7a5a2b;
-  --burgundy: #6e1f2b;
-  --sidebar: #faf7f2;
-  --sidebar-foreground: #1c1a17;
-  --sidebar-primary: #1c1a17;
-  --sidebar-primary-foreground: #faf7f2;
-  --sidebar-accent: #efe6d4;
-  --sidebar-accent-foreground: #1c1a17;
-  --sidebar-border: #e3dccf;
-  --sidebar-ring: #7a5a2b;
-}
-
-.dark {
   color-scheme: dark;
-  --background: #141210;
+  --radius: 0.5rem;
+  --background: #0f0d0b;
   --foreground: #f3eee4;
-  --surface: #1d1a17;
-  --card: #1d1a17;
+  --surface: #171411;
+  --card: #171411;
   --card-foreground: #f3eee4;
-  --popover: #1d1a17;
+  --popover: #1c1915;
   --popover-foreground: #f3eee4;
-  --primary: #f3eee4;
-  --primary-foreground: #141210;
-  --secondary: #26221e;
+  --primary: #c9a66b;
+  --primary-foreground: #14110d;
+  --secondary: #211d18;
   --secondary-foreground: #f3eee4;
-  --muted: #26221e;
-  --muted-foreground: #a39a8d;
-  --accent: #2e271d;
+  --muted: #211d18;
+  --muted-foreground: #a69d8f;
+  --accent: #2a2319;
   --accent-foreground: #f3eee4;
-  --destructive: #8e2d3c;
+  --destructive: #7d2434;
   --destructive-foreground: #f3eee4;
-  --destructive-text: #d4707f;
-  --border: #302b25;
-  --input: #766c5a;
-  --ring: #c9a66b;
+  --destructive-text: #e08493;
+  --border: #2c2721;
+  --input: #7f7563;
+  --ring: #d9bb82;
   --brass: #c9a66b;
   --brass-text: #c9a66b;
-  --burgundy: #d4707f;
-  --sidebar: #141210;
+  --brass-light: #e1c98f;
+  --brass-deep: #8a7243;
+  --burgundy: #e08493;
+  --sidebar: #0f0d0b;
   --sidebar-foreground: #f3eee4;
-  --sidebar-primary: #f3eee4;
-  --sidebar-primary-foreground: #141210;
-  --sidebar-accent: #2e271d;
+  --sidebar-primary: #c9a66b;
+  --sidebar-primary-foreground: #14110d;
+  --sidebar-accent: #2a2319;
   --sidebar-accent-foreground: #f3eee4;
-  --sidebar-border: #302b25;
-  --sidebar-ring: #c9a66b;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not(.light):not(.dark) {
-    color-scheme: dark;
-    --background: #141210;
-    --foreground: #f3eee4;
-    --surface: #1d1a17;
-    --card: #1d1a17;
-    --card-foreground: #f3eee4;
-    --popover: #1d1a17;
-    --popover-foreground: #f3eee4;
-    --primary: #f3eee4;
-    --primary-foreground: #141210;
-    --secondary: #26221e;
-    --secondary-foreground: #f3eee4;
-    --muted: #26221e;
-    --muted-foreground: #a39a8d;
-    --accent: #2e271d;
-    --accent-foreground: #f3eee4;
-    --destructive: #8e2d3c;
-    --destructive-foreground: #f3eee4;
-    --destructive-text: #d4707f;
-    --border: #302b25;
-    --input: #766c5a;
-    --ring: #c9a66b;
-    --brass: #c9a66b;
-    --brass-text: #c9a66b;
-    --burgundy: #d4707f;
-    --sidebar: #141210;
-    --sidebar-foreground: #f3eee4;
-    --sidebar-primary: #f3eee4;
-    --sidebar-primary-foreground: #141210;
-    --sidebar-accent: #2e271d;
-    --sidebar-accent-foreground: #f3eee4;
-    --sidebar-border: #302b25;
-    --sidebar-ring: #c9a66b;
-  }
+  --sidebar-border: #2c2721;
+  --sidebar-ring: #d9bb82;
 }
 
 @layer base {
@@ -206,7 +138,7 @@
     font-size: 0.6875rem;
     line-height: 1rem;
     font-weight: 500;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.22em;
     text-transform: uppercase;
   }
   /* Entrada con fade y ligero desplazamiento (recomendaciones). */
@@ -224,4 +156,20 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Titulares de página en Jost light con tracking amplio, como el logotipo.
+   Sin capa: gana a las utilidades font-medium/tracking-tight de los componentes. */
+h1.font-serif,
+h2.font-serif {
+  font-weight: 300;
+  letter-spacing: 0.06em;
+}
+h1.font-serif {
+  font-size: clamp(1.625rem, 7vw, 2.375rem);
+  line-height: 1.2;
+}
+h3.font-serif,
+.font-serif {
+  letter-spacing: 0.02em;
 }

@@ -19,6 +19,7 @@
     "db:types": "node --env-file=.env.local scripts/supabase-db.mjs gen types --lang typescript --out lib/types/database.ts && prettier --write lib/types/database.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.2",
     "class-variance-authority": "^0.7.1",

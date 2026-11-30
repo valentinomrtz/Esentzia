@@ -71,6 +71,25 @@ Los datos de los perfumes (marca, nombre, notas, acordes, familia) se buscan en 
 - El bucket de Storage es privado. Las imágenes se sirven con URLs firmadas que caducan a la hora.
 - Al importar desde una URL hay protección SSRF: solo `https`, sin direcciones IP privadas, DNS fijado a la dirección validada, máximo 3 redirecciones y 10 s de tiempo límite.
 
+## PWA
+
+Esentzia es instalable y consultable sin conexión.
+
+**Instalar**
+
+- iOS (Safari): Compartir, "Añadir a pantalla de inicio". Se abre a pantalla completa con barra de estado translúcida. iOS no usa el manifest para la pantalla de arranque: se usa una imagen básica para iPhone de 390x844 (`public/icons/splash-1170x2532.png`) y, en otros tamaños, el color de fondo.
+- Android (Chrome): menú, "Instalar aplicación".
+
+**Sin conexión**
+
+- Las páginas ya visitadas (por ejemplo `/coleccion` y las fichas abiertas) se muestran desde la última copia guardada; las no visitadas muestran `/offline`.
+- Las miniaturas se guardan en caché (máx. 200, 30 días). La clave de caché ignora el `?token=` de las URLs firmadas de Supabase Storage, así se ven aunque el token cambie.
+- Registrar usos, pedir recomendaciones o editar requieren conexión. Los Server Actions (POST), `/auth/*` y las respuestas que no son 200 nunca se cachean. Al cerrar sesión se borran las páginas guardadas.
+
+**Iconos**: `node scripts/generate-icons.mjs` regenera `public/icons/*` (monograma dorado sobre negro; el maskable deja margen seguro) con `sharp`.
+
+**Decisión: service worker manual** (`public/sw.js`, ~250 líneas, sin dependencias) en lugar de Serwist: la app solo necesita cuatro estrategias simples, Serwist añadiría una dependencia y configuración con Turbopack, y el SW manual es el camino documentado por Next. Se registra solo en producción (`components/pwa/ServiceWorkerRegister.tsx`). Para invalidar cachés, subir `VERSION` en `sw.js`; el `activate` borra las versiones antiguas.
+
 ## Scripts
 
 | Comando                                  | Qué hace                                                  |
@@ -126,6 +145,8 @@ Pendiente de la Fase 6: desplegar en Vercel, configurar las variables de entorno
 
 ## Decisiones
 
+- Identidad: tema oscuro único (negro cálido, marfil, dorado), tipografía Jost (token `--font-serif`) + Inter, y logotipo ESENTZIA como SVG inline (`components/brand/Wordmark.tsx`); el JPEG original queda en `public/brand/` solo como referencia.
+
 - **npm** como gestor de paquetes.
 - **Supabase en la nube.** La CLI se usa como devDependency `supabase`. `scripts/supabase-db.mjs` conecta por el Session pooler (`SUPABASE_POOLER_HOST`), pasa la contraseña por `PGPASSWORD` (nunca por argv) y la oculta en la salida. Si la contraseña contiene `#`, va entre comillas simples en `.env.local`.
 - **Nombres:** las tablas van en inglés (según la spec) y las columnas en español, en snake_case y sin tildes ni `ñ`. Los valores cerrados son enums de Postgres sin tildes (`otono`, `dia`); la UI los traduce. Las ocasiones son un `text[]` libre validado con Zod.
@@ -153,6 +174,8 @@ Pendiente de la Fase 6: desplegar en Vercel, configurar las variables de entorno
 - **Nombres de imagen versionados.** Cada imagen nueva lleva una versión en el nombre del archivo, para que el navegador no muestre una imagen obsoleta en caché.
 - **Alta manual en dos pasos.** Primero se guarda la ficha del perfume y luego tus datos de colección. «Cancelar» borra la ficha si todavía no tiene ítems asociados.
 - **Dependencias de la Fase 2.** La única dependencia nueva es `sharp`, para procesar las imágenes.
+- **Límites del recomendador.** los contadores de uso se guardan en memoria por instancia (se reinician al reiniciar y no se comparten entre instancias de Vercel); suficiente para un usuario único.
+- **Coste del recomendador.** Llamadas facturables máximas por consulta al recomendador: 3 (1 intento + 1 reintento de validación, y el primero con 1 reintento del SDK por error transitorio); `max_tokens` no se reintenta.
 
 ## Cómo empezar el desarrollo con Claude Code
 

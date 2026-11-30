@@ -27,6 +27,18 @@ const nextConfig: NextConfig = {
     // las imágenes grandes antes de enviarlas (ImagePicker); por defecto Next admite solo 1 MB.
     serverActions: { bodySizeLimit: "4.5mb" },
   },
+  async headers() {
+    return [
+      {
+        // El SW no debe quedar en la caché HTTP del navegador: así las versiones nuevas se detectan.
+        source: "/sw.js",
+        headers: [
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Service-Worker-Allowed", value: "/" },
+        ],
+      },
+    ];
+  },
   images: {
     // URLs firmadas del bucket privado (llevan ?token=..., por eso no se fija `search`).
     remotePatterns: [

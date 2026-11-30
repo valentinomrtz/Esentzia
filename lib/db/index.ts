@@ -4,3 +4,6 @@ export * from "./result";
 export type { DbClient } from "./client";
 export * from "./fragrances";
 export * from "./collection";
+export * from "./recommendations";
+export * from "./usage";
+export * from "./wishlist";

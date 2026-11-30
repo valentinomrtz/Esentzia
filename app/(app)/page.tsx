@@ -1,9 +1,10 @@
-import { Sparkles } from "lucide-react";
+import { ChartNoAxesColumn, History } from "lucide-react";
+import Link from "next/link";
+import { Suspense } from "react";
 
 import { PageHeader } from "@/components/layout/PageHeader";
-import { Chip } from "@/components/ui/chip";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { Recomendador } from "@/components/recomendador/Recomendador";
+import { AvisoNivelBajo } from "@/components/uso/AvisoNivelBajo";
 import { es } from "@/lib/i18n/es";
 
 export default function InicioPage() {
@@ -11,34 +12,28 @@ export default function InicioPage() {
     <>
       <PageHeader title={es.inicio.titulo} subtitle={es.inicio.subtitulo} />
 
-      <section className="animate-enter space-y-3">
-        <Label htmlFor="ocasion" className="label-caps text-brass-text">
-          {es.inicio.etiquetaCampo}
-        </Label>
-        <Textarea
-          id="ocasion"
-          disabled
-          placeholder={es.inicio.placeholder}
-          className="min-h-40 resize-none font-serif text-xl leading-relaxed md:text-xl"
-        />
-        <p className="text-muted-foreground flex items-center gap-2 text-sm">
-          <Sparkles strokeWidth={1.5} className="text-brass-text size-4" aria-hidden="true" />
-          {es.inicio.proximamente}
-        </p>
-      </section>
+      <Recomendador />
 
-      <section className="mt-10" aria-labelledby="ejemplos">
-        <h2 id="ejemplos" className="label-caps text-muted-foreground mb-4">
-          {es.inicio.ejemplosTitulo}
-        </h2>
-        <ul className="flex flex-wrap gap-2">
-          {es.inicio.ejemplos.map((texto) => (
-            <li key={texto}>
-              <Chip>{texto}</Chip>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <Suspense fallback={null}>
+        <AvisoNivelBajo />
+      </Suspense>
+
+      <p className="mt-10 flex flex-col gap-1">
+        <Link
+          href="/recomendaciones"
+          className="text-muted-foreground hover:text-foreground inline-flex items-center gap-2 text-sm underline-offset-4 hover:underline"
+        >
+          <History aria-hidden strokeWidth={1.5} className="size-4" />
+          {es.recomendador.consultasAnteriores}
+        </Link>
+        <Link
+          href="/estadisticas"
+          className="text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-2 text-sm underline-offset-4 hover:underline"
+        >
+          <ChartNoAxesColumn aria-hidden strokeWidth={1.5} className="size-4" />
+          {es.estadisticas.enlace}
+        </Link>
+      </p>
     </>
   );
 }

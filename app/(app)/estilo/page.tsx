@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Layers } from "lucide-react";
 
+import { Monogram } from "@/components/brand/Monogram";
+import { Wordmark } from "@/components/brand/Wordmark";
 import { StyleDialog } from "@/components/estilo/StyleDialog";
 import { StyleChips } from "@/components/estilo/StyleChips";
 import { Badge } from "@/components/ui/badge";
@@ -25,7 +27,8 @@ const swatches = [
   { name: "muted", cls: "bg-muted" },
   { name: "muted-foreground", cls: "bg-muted-foreground" },
   { name: "brass", cls: "bg-brass" },
-  { name: "brass-text", cls: "bg-brass-text" },
+  { name: "brass-light", cls: "bg-brass-light" },
+  { name: "brass-deep", cls: "bg-brass-deep" },
   { name: "burgundy", cls: "bg-burgundy" },
   { name: "accent", cls: "bg-accent" },
   { name: "border", cls: "bg-border" },
@@ -44,12 +47,24 @@ export default function EstiloPage() {
   return (
     <div className="space-y-10">
       <header>
-        <h1 className="font-serif text-5xl font-medium tracking-tight">{es.estilo.titulo}</h1>
+        <h1 className="font-serif text-4xl">{es.estilo.titulo}</h1>
         <p className="text-muted-foreground mt-2">{es.estilo.subtitulo}</p>
       </header>
 
+      <Section title={es.marca.identidad}>
+        <div className="border-border bg-background flex flex-col items-center gap-8 rounded-xl border px-6 py-10">
+          <Wordmark size={28} className="text-foreground max-w-full" />
+          <Wordmark size={18} className="text-brass max-w-full" />
+          <div className="flex items-center gap-6">
+            <Monogram size={36} className="text-brass" />
+            <Monogram size={20} className="text-foreground" />
+          </div>
+        </div>
+        <p className="text-muted-foreground text-sm">{es.marca.tema}</p>
+      </Section>
+
       <Section title={es.estilo.paleta}>
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {swatches.map((s) => (
             <li key={s.name} className="space-y-1.5">
               <div className={`border-border h-16 rounded-lg border ${s.cls}`} />
@@ -60,8 +75,8 @@ export default function EstiloPage() {
       </Section>
 
       <Section title={es.estilo.tipografia}>
-        <p className="font-serif text-6xl leading-none font-medium">Aa</p>
-        <p className="font-serif text-3xl font-semibold italic">
+        <p className="font-serif text-6xl leading-none font-light">Aa</p>
+        <p className="font-serif text-2xl font-light tracking-wide">
           {es.estilo.fuenteSerif}, {es.estilo.muestraTitulo}
         </p>
         <p className="font-sans text-base">

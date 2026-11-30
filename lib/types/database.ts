@@ -248,6 +248,7 @@ export type Database = {
         Row: {
           acordes: string[];
           actualizado_en: string;
+          collection_item_id: string | null;
           concentracion: Database["public"]["Enums"]["concentracion"] | null;
           creado_en: string;
           estado: Database["public"]["Enums"]["estado_deseo"];
@@ -274,6 +275,7 @@ export type Database = {
         Insert: {
           acordes?: string[];
           actualizado_en?: string;
+          collection_item_id?: string | null;
           concentracion?: Database["public"]["Enums"]["concentracion"] | null;
           creado_en?: string;
           estado?: Database["public"]["Enums"]["estado_deseo"];
@@ -299,6 +301,7 @@ export type Database = {
         Update: {
           acordes?: string[];
           actualizado_en?: string;
+          collection_item_id?: string | null;
           concentracion?: Database["public"]["Enums"]["concentracion"] | null;
           creado_en?: string;
           estado?: Database["public"]["Enums"]["estado_deseo"];
@@ -321,7 +324,15 @@ export type Database = {
           url_fuente?: string | null;
           user_id?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "wishlist_collection_item_fk";
+            columns: ["collection_item_id", "user_id"];
+            isOneToOne: false;
+            referencedRelation: "collection_items";
+            referencedColumns: ["id", "user_id"];
+          },
+        ];
       };
     };
     Views: {

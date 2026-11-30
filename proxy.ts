@@ -8,6 +8,7 @@ import { updateSession } from "@/lib/supabase/proxy";
 /** Rutas accesibles sin sesión. `/estilo` queda PROTEGIDA (decisión T4). */
 function isPublicPath(pathname: string): boolean {
   return (
+    pathname === "/offline" ||
     pathname === "/login" ||
     pathname.startsWith("/login/") ||
     pathname === "/auth" ||

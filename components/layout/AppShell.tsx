@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { Wordmark } from "@/components/brand/Wordmark";
 import { NavLinks } from "@/components/layout/NavLinks";
 import { es } from "@/lib/i18n/es";
 import { cn } from "@/lib/utils";
@@ -23,8 +24,8 @@ export function AppShell({ children, footerSlot }: AppShellProps) {
 
       {/* Navegación lateral (md+) */}
       <aside className="border-border sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r px-4 py-8 md:flex">
-        <Link href="/" className="mb-10 px-3 font-serif text-3xl font-medium tracking-tight">
-          {es.app.nombre}
+        <Link href="/" className="text-brass-light mb-10 block px-3">
+          <Wordmark size={16} />
         </Link>
         <nav aria-label={es.nav.principal}>
           {/* NavLinks usa usePathname: con Cache Components debe ir en Suspense. */}
@@ -38,8 +39,8 @@ export function AppShell({ children, footerSlot }: AppShellProps) {
       {/* Cabecera móvil fina: nombre y zona de sesión */}
       {footerSlot ? (
         <header className="border-border bg-background/95 fixed inset-x-0 top-0 z-30 flex h-[calc(3rem+env(safe-area-inset-top))] items-center justify-between border-b px-4 pt-[env(safe-area-inset-top)] backdrop-blur md:hidden">
-          <Link href="/" className="font-serif text-xl font-medium tracking-tight">
-            {es.app.nombre}
+          <Link href="/" className="text-brass-light">
+            <Wordmark size={13} />
           </Link>
           {footerSlot}
         </header>

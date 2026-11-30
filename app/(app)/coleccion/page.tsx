@@ -68,7 +68,13 @@ async function Coleccion({ searchParams }: { searchParams: SearchParams }) {
   );
 
   const footer = (
-    <p className="mt-12 text-center">
+    <p className="mt-12 flex flex-col items-center gap-1 text-center">
+      <Link
+        href="/estadisticas"
+        className="text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center text-xs underline-offset-4 hover:underline"
+      >
+        {es.estadisticas.enlace}
+      </Link>
       <Link
         href="/creditos"
         className="text-muted-foreground hover:text-foreground text-xs underline-offset-4 hover:underline"

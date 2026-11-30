@@ -28,11 +28,13 @@ import {
 import { safeHostname } from "@/lib/coleccion/url";
 import { ocasionesVisibles } from "@/lib/coleccion/ocasiones";
 import { getCollectionItem } from "@/lib/db/collection";
+import { listUsage } from "@/lib/db/usage";
 import { es } from "@/lib/i18n/es";
 import { getSignedImageUrls } from "@/lib/images/storage";
 import { familiaLabel } from "@/lib/providers/families";
 import { ATRIBUCION_PROVEEDOR } from "@/lib/providers/types";
 import { ESTACIONES, MOMENTOS } from "@/lib/schemas/enums";
+import { historialHref } from "@/lib/uso/filters";
 
 export const metadata: Metadata = { title: es.ficha.tituloMeta };
 
@@ -75,6 +77,51 @@ function Dato({ label, children }: { label: string; children: React.ReactNode })
 }
 
 const SinDato = () => <span className="text-muted-foreground">{es.ficha.sinDato}</span>;
+
+const USOS_FICHA = 10;
+
+async function UsosRecientes({ itemId }: { itemId: string }) {
+  const res = await listUsage({ collectionItemId: itemId, limit: USOS_FICHA + 1 });
+  if (!res.ok) {
+    return <p className="text-muted-foreground text-sm">{es.uso.historialError}</p>;
+  }
+  if (res.data.length === 0) {
+    return (
+      <EmptyState
+        icon={<History strokeWidth={1.25} className="size-9" />}
+        title={es.uso.historialVacioTitulo}
+        description={es.uso.historialVacioTexto}
+        action={
+          <Button asChild variant="outline">
+            <Link href={`/registrar?item=${itemId}`}>{es.uso.historialVacioAccion}</Link>
+          </Button>
+        }
+      />
+    );
+  }
+  const usos = res.data.slice(0, USOS_FICHA);
+  return (
+    <div className="space-y-4">
+      <ul className="divide-border divide-y">
+        {usos.map((u) => (
+          <li key={u.id} className="space-y-1 py-3">
+            <p className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+              <span className="font-serif text-xl">{formatFecha(u.fecha)}</span>
+              <RatingStars value={u.valoracion_del_dia} />
+            </p>
+            <p className="text-muted-foreground text-sm">
+              {u.ocasion_texto ? ocasionLabel(u.ocasion_texto) : es.uso.sinOcasion}
+            </p>
+            {u.nota ? <p className="text-sm whitespace-pre-line">{u.nota}</p> : null}
+          </li>
+        ))}
+      </ul>
+      <Button asChild variant="outline">
+        <Link href={historialHref({ collectionItemId: itemId })}>{es.uso.verTodos}</Link>
+      </Button>
+    </div>
+  );
+}
 
 async function Ficha({ params }: { params: Params }) {
   const { id } = await params;
@@ -182,7 +229,7 @@ async function Ficha({ params }: { params: Params }) {
               </Link>
             </Button>
             <Button asChild variant="outline">
-              <Link href="/registrar">
+              <Link href={`/registrar?item=${item.id}`}>
                 <History aria-hidden strokeWidth={1.5} />
                 {es.ficha.registrarUso}
               </Link>
@@ -276,11 +323,7 @@ async function Ficha({ params }: { params: Params }) {
       </Seccion>
 
       <Seccion id="historial" titulo={es.ficha.historial}>
-        <EmptyState
-          icon={<History strokeWidth={1.25} className="size-9" />}
-          title={es.ficha.historialVacioTitulo}
-          description={es.ficha.historialVacioTexto}
-        />
+        <UsosRecientes itemId={item.id} />
       </Seccion>
 
       <footer className="border-border text-muted-foreground space-y-1 border-t pt-6 text-xs">

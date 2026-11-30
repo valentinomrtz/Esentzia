@@ -24,6 +24,13 @@ const serverEnvSchema = z.object({
     .trim()
     .transform((v) => (v === "" ? undefined : v))
     .optional(),
+  // Modelo del recomendador (opcional; por defecto el de lib/ai/client.ts).
+  ANTHROPIC_MODEL: z
+    .string()
+    .trim()
+    .max(100, "ANTHROPIC_MODEL admite como máximo 100 caracteres")
+    .transform((v) => (v === "" ? undefined : v))
+    .optional(),
 });
 
 export type ServerEnv = {
@@ -31,6 +38,8 @@ export type ServerEnv = {
   /** Correos autorizados a iniciar sesión, en minúsculas. */
   allowedEmails: readonly string[];
   anthropicApiKey: string | undefined;
+  /** Modelo de Claude configurado (`ANTHROPIC_MODEL`), o undefined para usar el de por defecto. */
+  anthropicModel: string | undefined;
 };
 
 let cache: ServerEnv | undefined;
@@ -42,6 +51,7 @@ export function getServerEnv(): ServerEnv {
     SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
     ALLOWED_EMAILS: process.env.ALLOWED_EMAILS,
     ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
+    ANTHROPIC_MODEL: process.env.ANTHROPIC_MODEL,
   });
   if (!parsed.success) {
     // Solo nombres de variables y motivos; nunca valores.
@@ -53,6 +63,7 @@ export function getServerEnv(): ServerEnv {
     supabaseServiceRoleKey: parsed.data.SUPABASE_SERVICE_ROLE_KEY,
     allowedEmails: Object.freeze([...parsed.data.ALLOWED_EMAILS]),
     anthropicApiKey: parsed.data.ANTHROPIC_API_KEY,
+    anthropicModel: parsed.data.ANTHROPIC_MODEL,
   };
   return cache;
 }
@@ -67,6 +78,9 @@ export const serverEnv: Readonly<ServerEnv> = {
   },
   get anthropicApiKey() {
     return getServerEnv().anthropicApiKey;
+  },
+  get anthropicModel() {
+    return getServerEnv().anthropicModel;
   },
 };
 
