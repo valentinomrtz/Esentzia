@@ -5,7 +5,10 @@ import { describe, expect, it } from "vitest";
 const require = createRequire(import.meta.url);
 const { normalizeCacheKey, isCacheablePage } = require("../../../public/sw.js") as {
   normalizeCacheKey: (url: string, origin?: string) => string | null;
-  isCacheablePage: (url: URL, r: { status: number; redirected: boolean }) => boolean;
+  isCacheablePage: (
+    url: URL,
+    r: { status: number; redirected: boolean; headers?: Headers },
+  ) => boolean;
 };
 
 const O = "https://esentzia.app";
@@ -60,5 +63,14 @@ describe("isCacheablePage", () => {
     expect(isCacheablePage(new URL(`${O}/login`), ok)).toBe(false);
     expect(isCacheablePage(new URL(`${O}/auth/callback`), ok)).toBe(false);
     expect(isCacheablePage(new URL(`${O}/offline`), ok)).toBe(false);
+  });
+});
+
+describe("isCacheablePage (datos compartidos)", () => {
+  it("no cachea /compartido/ ni respuestas no-store", () => {
+    const ok = { status: 200, redirected: false };
+    expect(isCacheablePage(new URL(`${O}/compartido/abc`), ok)).toBe(false);
+    const ns = { ...ok, headers: new Headers({ "Cache-Control": "private, no-store" }) };
+    expect(isCacheablePage(new URL(`${O}/coleccion`), ns)).toBe(false);
   });
 });

@@ -52,6 +52,16 @@ export function PhotoSuggestions({ candidatas, disabled, onElegir, onNinguna }: 
                 {t.verOrigen}
                 <span className="sr-only"> {t.abreNuevaPestana}</span>
               </a>
+              {" · "}
+              <a
+                href={c.licencia_url}
+                target="_blank"
+                rel="noopener noreferrer license"
+                className="hover:text-foreground underline underline-offset-2"
+              >
+                {c.licencia}
+                <span className="sr-only"> {t.abreNuevaPestana}</span>
+              </a>
             </p>
             <Button
               onClick={() => onElegir(c)}

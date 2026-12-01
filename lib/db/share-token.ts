@@ -1,6 +1,7 @@
 // Token del enlace público de la lista de deseos (B3). Sin `server-only`: lo importa también
 // `proxy.ts`, que no se compila con la condición react-server. Solo usa node:crypto, así que
-// nunca puede ejecutarse en el navegador (el token se genera SIEMPRE en el servidor).
+// nunca puede ejecutarse en el navegador (el token se genera SIEMPRE en la BD: ver
+// rotate_wishlist_share en la migración 20261202000003).
 import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
 
@@ -15,6 +16,10 @@ export const shareTokenSchema = z.string().regex(SHARE_TOKEN_REGEX);
 export const SHARE_IMAGE_KEY_REGEX = /^[A-Za-z0-9_-]{22}$/;
 export const shareImageKeySchema = z.string().regex(SHARE_IMAGE_KEY_REGEX);
 
+/**
+ * Token con el mismo formato que el de la BD. En producción los tokens los genera SOLO
+ * `rotate_wishlist_share()` en Postgres; esto queda para pruebas y utilidades de servidor.
+ */
 export function generateShareToken(): string {
   return randomBytes(SHARE_TOKEN_BYTES).toString("base64url");
 }

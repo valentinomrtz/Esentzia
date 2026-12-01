@@ -18,9 +18,10 @@ const SHARE_HEADERS: Record<string, string> = {
 };
 
 // Límite por IP en memoria (por instancia; ver lib/providers/rate-limit.ts). Las imágenes van
-// aparte: una lista con muchos deseos pide una miniatura por deseo.
+// aparte: una lista con muchos deseos pide una miniatura por deseo (como mucho
+// PUBLIC_WISH_LIMIT = 200 por carga; el navegador las carga en diferido según se ven).
 const sharePageLimiter = createRateLimiter({ limit: 30, windowMs: 10 * 60_000 });
-const shareImageLimiter = createRateLimiter({ limit: 600, windowMs: 10 * 60_000 });
+const shareImageLimiter = createRateLimiter({ limit: 200, windowMs: 10 * 60_000 });
 
 /** Rutas accesibles sin sesión. `/estilo` queda PROTEGIDA (decisión T4). */
 function isPublicPath(pathname: string): boolean {

@@ -234,6 +234,7 @@ En el historial, el motor se deduce del modelo guardado (`gemini-…` muestra «
 - Se guardan `imagen_origen = 'proveedor'`, el texto «Foto: autor, licencia, fuente» en `imagen_atribucion` y los enlaces en `imagen_fuente_url` (página de origen) e `imagen_licencia_url`. La ficha los muestra bajo la imagen, como exigen CC BY, CC BY-SA y OBF.
 - Las miniaturas de las candidatas se cargan en el navegador desde OBF y desde el proxy de miniaturas de Openverse, sin referer. La imagen guardada vive en el bucket privado.
 - `IMAGE_PROVIDER` desactiva o limita las fuentes: `obf,openverse` (por defecto) o `none`.
+- `IMAGE_PROVIDER_CONTACT` (opcional, solo servidor, sin valor por defecto): contacto (p. ej. una URL) que se añade al User-Agent de las búsquedas. Si no se define, el User-Agent es genérico y sin datos personales.
 
 ## PWA
 
@@ -253,6 +254,28 @@ Esentzia es instalable y consultable sin conexión.
 **Iconos**: `node scripts/generate-icons.mjs` regenera `public/icons/*` (monograma dorado sobre negro; el maskable deja margen seguro) con `sharp`.
 
 **Decisión: service worker manual** (`public/sw.js`, ~250 líneas, sin dependencias) en lugar de Serwist: la app solo necesita cuatro estrategias simples, Serwist añadiría una dependencia y configuración con Turbopack, y el SW manual es el camino documentado por Next. Se registra solo en producción (`components/pwa/ServiceWorkerRegister.tsx`). Para invalidar cachés, subir `VERSION` en `sw.js`; el `activate` borra las versiones antiguas.
+
+## Exportar la colección (CSV y PDF)
+
+Desde `/exportar` se descarga la colección en CSV para Excel o se guarda como PDF con el cuadro de impresión del navegador («Guardar como PDF»).
+
+- **CSV para Excel en español** (`lib/export/csv.ts`): BOM UTF-8 al inicio (para que Excel respete las tildes), separador `;`, saltos de línea CRLF y comillas duplicadas en las celdas que lo necesiten.
+- **Neutralización de fórmulas** (CSV injection, OWASP): si una celda empieza por `=`, `+`, `-`, `@` (también tras espacios o en sus variantes de ancho completo) o por tabulador, retorno o salto de línea, se le antepone un apóstrofo para que Excel no la ejecute. Cubierto por `tests/unit/export`.
+- **PDF:** no se genera en el servidor; se usa la impresión del navegador sobre una vista preparada, sin dependencias nuevas.
+
+## Compartir la lista de deseos
+
+Desde la lista de deseos se crea un enlace público de solo lectura (`/compartido/<token>`) con marca, nombre y miniatura de los deseos pendientes. No se muestran motivo, precio objetivo, notas, estado ni ningún identificador. El enlace se puede copiar, revocar y regenerar (el enlace anterior deja de funcionar al instante).
+
+Decisiones de seguridad:
+
+- **Token de 256 bits**: 32 bytes aleatorios en base64url (43 caracteres), generados por Postgres (`gen_random_bytes`) en las funciones `security definer` `rotate_wishlist_share()` y `revoke_wishlist_share()`; el usuario no tiene permiso de escritura directa sobre la tabla. Se guarda en claro, no como hash, para poder volver a mostrar y copiar el mismo enlace; a cambio es revocable y regenerable.
+- **404 genérico desde el proxy** (`proxy.ts`): token mal formado, inexistente o revocado devuelven el mismo 404 real, sin distinguir. Se comprueba antes de renderizar, porque con Cache Components un `notFound()` dentro de la página llegaría con estado 200.
+- **Cabeceras** en toda respuesta de `/compartido/`: `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer` (el token va en la URL) y `X-Robots-Tag: noindex, nofollow`. El service worker tampoco cachea estas rutas.
+- **Miniaturas por un handler propio** (`app/compartido/[token]/imagen/[clave]`), sin `/_next/image`: sirve los bytes desde el bucket privado con una clave opaca derivada del token, así la URL no expone la ruta de Storage ni una URL firmada reutilizable, y revocar el enlace corta también las imágenes.
+- **Rate limit por IP y por instancia** (en memoria, ver `lib/providers/rate-limit.ts`): 30 peticiones cada 10 min a la página y 200 a las imágenes. No se comparte entre instancias de Vercel; basta para un usuario único.
+- **Limitación conocida:** el token forma parte de la URL, así que puede aparecer en los logs de acceso de Vercel. Si se filtra, regenera el enlace.
+- La lectura pública usa la clave de servicio, pero solo selecciona una lista blanca de columnas (`marca`, `nombre`, ruta de la miniatura).
 
 ## Recordatorio semanal (Web Push)
 

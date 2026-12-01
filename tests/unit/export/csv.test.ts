@@ -24,6 +24,15 @@ describe("csvCell", () => {
   it.each(["=1+1", "+34", "-2", "@SUM(A1)", "\tx", "\rx"])("neutraliza fórmula %j", (v) => {
     expect(csvCell(v).startsWith("'") || csvCell(v).startsWith("\"'")).toBe(true);
   });
+  it.each([" =1+1", "  @SUM(A1)", "\n=1+1", "＝1+1", "＋1", "－1", "＠SUM(A1)"])(
+    "neutraliza variantes %j",
+    (v) => {
+      expect(csvCell(v)).toMatch(/^"?'/);
+    },
+  );
+  it("no neutraliza texto normal con espacios", () => {
+    expect(csvCell(" Dior")).toBe(" Dior");
+  });
   it("antepone apóstrofo y además entrecomilla si hace falta", () => {
     expect(csvCell('=HYPERLINK("x";"y")')).toBe('"\'=HYPERLINK(""x"";""y"")"');
     expect(csvCell("-5")).toBe("'-5");

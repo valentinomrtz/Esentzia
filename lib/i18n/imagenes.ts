@@ -43,4 +43,5 @@ export const esImagenes = {
   verOrigen: "ver origen",
   abreNuevaPestana: "(se abre en una pestaña nueva)",
   licencia: "Licencia",
+  adaptada: "(adaptada)",
 } as const;

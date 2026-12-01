@@ -3,6 +3,7 @@
 import "server-only";
 import { sendNotification, WebPushError } from "web-push";
 import type { PushEnv } from "@/lib/env.server";
+import { isAllowedPushEndpoint } from "./schema";
 import type { PushPayload } from "./semana";
 
 export type StoredSubscription = { endpoint: string; p256dh: string; auth: string };
@@ -19,6 +20,10 @@ export async function sendPush(
   payload: PushPayload,
   vapid: PushEnv,
 ): Promise<SendOutcome> {
+  // Defensa anti-SSRF en la salida: el endpoint se validó al guardarlo, pero se vuelve a
+  // comprobar antes de hacer el POST por si la fila llegó por otra vía. Si no es un servicio
+  // de push permitido no se envía nada y se trata como «gone» (el llamante la borra).
+  if (!isAllowedPushEndpoint(sub.endpoint)) return "gone";
   try {
     await sendNotification(
       { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },

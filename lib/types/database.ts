@@ -410,6 +410,15 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      revoke_wishlist_share: { Args: Record<PropertyKey, never>; Returns: undefined };
+      rotate_wishlist_share: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          created_at: string;
+          revoked_at: string;
+          token: string;
+        }[];
+      };
       text_array_valid: {
         Args: { arr: string[]; max_items: number; max_len: number };
         Returns: boolean;

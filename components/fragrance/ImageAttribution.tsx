@@ -23,9 +23,12 @@ const linkCls = "hover:text-foreground underline underline-offset-2";
 export function ImageAttribution({ texto, fuenteUrl, licenciaUrl, className }: Props) {
   if (!texto) return null;
   const t = esImagenes;
+  // Foto de un proveedor con licencia (lleva enlace de origen o de licencia): se recorta y se convierte.
+  const esProveedor = esHttps(fuenteUrl) || esHttps(licenciaUrl);
   return (
     <p className={cn("text-muted-foreground text-center text-xs", className)}>
       {texto}
+      {esProveedor ? ` ${t.adaptada}` : null}
       {esHttps(fuenteUrl) ? (
         <>
           {" · "}

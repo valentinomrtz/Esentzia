@@ -3,6 +3,7 @@ import "server-only";
 import {
   createShareLookupClient,
   findActiveShareOwner,
+  listPublicImagePaths,
   listPublicWishRows,
   toPublicWish,
   type PublicWish,
@@ -27,7 +28,13 @@ export async function getSharedWishlist(token: unknown): Promise<SharedWishlistR
   return { status: "ok", items: rows.map((r) => toPublicWish(t, r)) };
 }
 
-/** Bytes de la miniatura identificada por `key` dentro del enlace; `null` = 404 genérico. */
+/**
+ * Bytes de la miniatura identificada por `key` dentro del enlace; `null` = 404 genérico.
+ * La clave es un hash (token + ruta) que no se puede buscar en la BD, así que se leen solo las
+ * rutas de miniatura no nulas (una columna, ≤ PUBLIC_WISH_LIMIT filas) y se comparan en memoria
+ * (un SHA-256 por ruta, con salida en cuanto coincide). El límite por IP de proxy.ts acota el
+ * número de peticiones.
+ */
 export async function getSharedImage(
   token: unknown,
   key: unknown,
@@ -37,10 +44,8 @@ export async function getSharedImage(
   const db = createShareLookupClient();
   const owner = await findActiveShareOwner(db, token);
   if (!owner.ok || !owner.userId) return null;
-  const rows = await listPublicWishRows(db, owner.userId);
-  const path = rows?.find(
-    (r) => r.imagen_thumb_path && shareImageKey(token as string, r.imagen_thumb_path) === k.data,
-  )?.imagen_thumb_path;
+  const paths = await listPublicImagePaths(db, owner.userId);
+  const path = paths?.find((p) => shareImageKey(token as string, p) === k.data);
   if (!path) return null;
   const { data, error } = await db.storage.from(IMAGE_BUCKET_NAME).download(path);
   if (error || !data) return null;

@@ -1,14 +1,16 @@
 import Image from "next/image";
 
 import { BrandPlaceholder } from "@/components/fragrance/BrandPlaceholder";
+import { ImageAttribution } from "@/components/fragrance/ImageAttribution";
 import { ShopButtons } from "@/components/deseos/ShopButtons";
 import { Card, CardContent } from "@/components/ui/card";
 import type { PublicWish } from "@/lib/db/share-public";
 import { esImagenes } from "@/lib/i18n/imagenes";
 
 /**
- * Tarjeta de un deseo en la página pública. Recibe SOLO `PublicWish` (marca, nombre, imagen):
- * no puede mostrar nada más aunque quisiera.
+ * Tarjeta de un deseo en la página pública. Recibe SOLO `PublicWish` (marca, nombre, imagen y
+ * atribución de la imagen): no puede mostrar nada más aunque quisiera. Los enlaces de la
+ * atribución ya llegan validados como https (toPublicWish); ImageAttribution vuelve a exigirlo.
  */
 export function SharedWishCard({ wish }: { wish: PublicWish }) {
   return (
@@ -38,6 +40,14 @@ export function SharedWishCard({ wish }: { wish: PublicWish }) {
             <h2 className="font-serif text-2xl leading-tight font-medium">{wish.nombre}</h2>
           </div>
         </div>
+        {wish.imagen && wish.atribucion ? (
+          <ImageAttribution
+            texto={wish.atribucion.texto}
+            fuenteUrl={wish.atribucion.fuenteUrl}
+            licenciaUrl={wish.atribucion.licenciaUrl}
+            className="text-left"
+          />
+        ) : null}
         <ShopButtons marca={wish.marca} nombre={wish.nombre} />
       </CardContent>
     </Card>

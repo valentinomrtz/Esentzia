@@ -14,6 +14,11 @@ export type SubscriptionRow = StoredSubscription & {
 
 export type RecordatorioRepo = {
   listSubscriptions(): Promise<SubscriptionRow[]>;
+  /**
+   * true si el correo del usuario sigue en ALLOWED_EMAILS; false si no (o si el usuario ya no
+   * existe); null si no se pudo comprobar (error transitorio: no se envía ni se borra nada).
+   */
+  isUserAllowed(userId: string): Promise<boolean | null>;
   /** Colección (con producto) y usos recientes de un usuario; null si falla la lectura. */
   loadUserData(
     userId: string,
@@ -70,6 +75,19 @@ export async function runRecordatorio({
   }
 
   for (const [userId, lista] of porUsuario) {
+    // Solo usuarios de la allowlist: si un correo deja de estar autorizado, sus suscripciones
+    // se borran y no recibe nada. Se comprueba antes de leer sus datos.
+    const permitido = await repo.isUserAllowed(userId);
+    if (permitido === null) {
+      r.fallidas += lista.length;
+      continue;
+    }
+    if (!permitido) {
+      for (const s of lista) await repo.deleteSubscription(s.id);
+      r.borradas += lista.length;
+      continue;
+    }
+
     const pendientes = lista.filter(
       (s) => !s.last_sent_at || now.getTime() - Date.parse(s.last_sent_at) >= MARGEN_REENVIO_MS,
     );

@@ -131,7 +131,7 @@ export function CollectionItemForm({
             name="tamano_ml"
             type="number"
             inputMode="decimal"
-            min={0}
+            min="0.01"
             max={LIMITS.tamanoMl.max}
             step="any"
             placeholder={t.tamanoPlaceholder}

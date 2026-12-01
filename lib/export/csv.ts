@@ -4,7 +4,7 @@ export const CSV_SEPARATOR = ";";
 export const CSV_EOL = "\r\n";
 
 /** Caracteres que Excel interpreta como inicio de fórmula (OWASP: CSV injection). */
-const FORMULA_START = /^[=+\-@\t\r]/;
+const FORMULA_START = /^\s*[=+\-@＝＋－＠]|^[\t\r\n]/;
 
 /**
  * Convierte un valor en una celda CSV segura: neutraliza fórmulas anteponiendo un apóstrofo

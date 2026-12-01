@@ -9,7 +9,7 @@ import { candidataSchema } from "@/lib/providers/images/schema";
 
 vi.mock("server-only", () => ({}));
 
-const { createImageProvider, parseImageProviders, IMAGE_USER_AGENT } =
+const { createImageProvider, parseImageProviders, IMAGE_USER_AGENT, buildImageUserAgent } =
   await import("@/lib/providers/images");
 
 const json = (body: unknown, status = 200) =>
@@ -220,5 +220,18 @@ describe("IMAGE_PROVIDER", () => {
     ["foo", []],
   ])("%s", (raw, esperado) => {
     expect(parseImageProviders(raw)).toEqual(esperado);
+  });
+});
+
+describe("buildImageUserAgent", () => {
+  it("sin contacto devuelve el genérico", () => {
+    expect(buildImageUserAgent(undefined)).toBe(IMAGE_USER_AGENT);
+    expect(buildImageUserAgent("  ")).toBe(IMAGE_USER_AGENT);
+  });
+  it("añade el contacto y limpia saltos y paréntesis", () => {
+    const ua = buildImageUserAgent("https://ejemplo.org/\r\nx");
+    expect(ua).toContain("; https://ejemplo.org/");
+    expect(ua).not.toMatch(/[\r\n]/);
+    expect(ua.endsWith(")")).toBe(true);
   });
 });

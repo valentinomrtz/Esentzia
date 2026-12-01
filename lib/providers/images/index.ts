@@ -12,6 +12,15 @@ import { FUENTES_IMAGEN, MAX_CANDIDATAS, type Candidata, type FuenteImagen } fro
 
 /** User-Agent genérico de la app, sin datos personales. */
 export const IMAGE_USER_AGENT = "Esentzia/1.0 (app personal de coleccion de perfumes)";
+
+/** User-Agent con contacto opcional (`IMAGE_PROVIDER_CONTACT`, p. ej. una URL); sin valor por defecto. */
+export function buildImageUserAgent(contact: string | undefined): string {
+  const c = (contact ?? "")
+    .replace(/[\r\n()]/g, " ")
+    .trim()
+    .slice(0, 200);
+  return c ? `${IMAGE_USER_AGENT.slice(0, -1)}; ${c})` : IMAGE_USER_AGENT;
+}
 export const IMAGE_TIMEOUT_MS = 6_000;
 const MAX_BODY_CHARS = 2_000_000;
 const TTL_OK_MS = 24 * 60 * 60 * 1000;
@@ -46,6 +55,8 @@ type Options = {
   fuentes?: FuenteImagen[];
   fetch?: typeof fetch;
   now?: () => number;
+  /** Contacto opcional para el User-Agent (IMAGE_PROVIDER_CONTACT). */
+  contacto?: string;
 };
 
 export type ImageProvider = {
@@ -60,6 +71,7 @@ export function createImageProvider(opts: Options = {}): ImageProvider {
   const fuentes = opts.fuentes ?? [...FUENTES_IMAGEN];
   const doFetch = opts.fetch ?? ((...a: Parameters<typeof fetch>) => fetch(...a));
   const now = opts.now ?? Date.now;
+  const userAgent = buildImageUserAgent(opts.contacto);
   const resultados = new TtlCache<Candidata[]>({ ttlMs: TTL_OK_MS, maxEntries: 300, now });
   const porId = new TtlCache<Candidata>({ ttlMs: TTL_OK_MS, maxEntries: 1000, now });
   const limites: Record<FuenteImagen, RateLimiter[]> = {
@@ -76,7 +88,7 @@ export function createImageProvider(opts: Options = {}): ImageProvider {
     try {
       res = await doFetch(url, {
         method: "GET",
-        headers: { accept: "application/json", "user-agent": IMAGE_USER_AGENT },
+        headers: { accept: "application/json", "user-agent": userAgent },
         signal: AbortSignal.timeout(IMAGE_TIMEOUT_MS),
         credentials: "omit",
         redirect: "error",
@@ -146,6 +158,9 @@ let singleton: ImageProvider | null = null;
 
 /** Proveedor configurado por `IMAGE_PROVIDER` (una instancia por proceso, con su caché). */
 export function getImageProvider(): ImageProvider {
-  singleton ??= createImageProvider({ fuentes: parseImageProviders(process.env.IMAGE_PROVIDER) });
+  singleton ??= createImageProvider({
+    fuentes: parseImageProviders(process.env.IMAGE_PROVIDER),
+    contacto: process.env.IMAGE_PROVIDER_CONTACT,
+  });
   return singleton;
 }

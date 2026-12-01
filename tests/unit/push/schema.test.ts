@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { base64UrlToUint8Array, soportePush, type EntornoNavegador } from "@/lib/push/client";
-import { isPushHost, pushEndpointSchema, pushSubscriptionSchema } from "@/lib/push/schema";
+import {
+  isAllowedPushEndpoint,
+  isPushHost,
+  PUSH_ENDPOINT_REGEX,
+  PUSH_HOSTS,
+  pushEndpointSchema,
+  pushSubscriptionSchema,
+} from "@/lib/push/schema";
 
 const valida = {
   endpoint: "https://fcm.googleapis.com/fcm/send/abc123:APA91b",
@@ -60,6 +67,33 @@ describe("pushSubscriptionSchema", () => {
 
   it("isPushHost no distingue mayúsculas", () => {
     expect(isPushHost("FCM.GoogleApis.com")).toBe(true);
+  });
+});
+
+describe("isAllowedPushEndpoint (misma regla que el CHECK de la BD)", () => {
+  it.each(PUSH_HOSTS.map((h) => `https://${h}/x`))("acepta %s", (u) => {
+    expect(isAllowedPushEndpoint(u)).toBe(true);
+    expect(PUSH_ENDPOINT_REGEX.test(u)).toBe(true);
+  });
+
+  it.each([
+    "https://fcm.googleapis.com\\@evil.com/x",
+    "https://fcm.googleapis.com/a b",
+    "https://fcm.googleapis.com/a\nb",
+    "https://fcm.googleapis.com/a\\b",
+    "https://fcm.googleapis.com:443/x",
+    "https://u@fcm.googleapis.com/x",
+    "https://fcm.googleapis.com@evil.com/x",
+    "https://fcmXgoogleapis.com/x",
+    "https://169.254.169.254/latest",
+    "https://localhost/x",
+  ])("rechaza %s", (u) => {
+    expect(isAllowedPushEndpoint(u)).toBe(false);
+  });
+
+  it("rechaza lo que no es texto", () => {
+    expect(isAllowedPushEndpoint(null)).toBe(false);
+    expect(isAllowedPushEndpoint(42)).toBe(false);
   });
 });
 

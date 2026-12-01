@@ -12,7 +12,7 @@
  *   enfoca la app en la URL del mensaje (solo rutas del propio origen). No toca las cachés. */
 "use strict";
 
-var VERSION = "v2";
+var VERSION = "v3";
 var CACHE_SHELL = "esentzia-shell-" + VERSION;
 var CACHE_PAGES = "esentzia-pages-" + VERSION;
 var CACHE_STATIC = "esentzia-static-" + VERSION;
@@ -65,11 +65,23 @@ function normalizeCacheKey(rawUrl, origin) {
   return null;
 }
 
+/**
+ * `Cache-Control: no-store` explícito (p. ej. el de /compartido). Next envía en sus páginas
+ * dinámicas `private, no-cache, no-store, ...`: esas siguen siendo cacheables (privadas, las
+ * borra el cliente al cerrar sesión) para que funcione el modo sin conexión.
+ */
+function isExplicitNoStore(response) {
+  var cc = (response.headers && response.headers.get("Cache-Control")) || "";
+  return /no-store/i.test(cc) && !/no-cache/i.test(cc);
+}
+
 function isCacheablePage(url, response) {
   return (
     response.status === 200 &&
     !response.redirected &&
     url.pathname !== "/login" &&
+    url.pathname.indexOf("/compartido/") !== 0 &&
+    !isExplicitNoStore(response) &&
     url.pathname.indexOf("/auth/") !== 0 &&
     url.pathname !== "/offline"
   );

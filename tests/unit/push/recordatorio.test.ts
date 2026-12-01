@@ -18,6 +18,7 @@ vi.mock("web-push", () => ({ sendNotification, WebPushError }));
 const { sendPush } = await import("@/lib/push/send");
 const { elegirPerfumeSemana, payloadSemana, situacionSemana } = await import("@/lib/push/semana");
 const { runRecordatorio, MAX_FALLOS, MARGEN_REENVIO_MS } = await import("@/lib/push/recordatorio");
+const { createRecordatorioRepo } = await import("@/lib/push/repo");
 type Repo = import("@/lib/push/recordatorio").RecordatorioRepo;
 type Row = import("@/lib/push/recordatorio").SubscriptionRow;
 
@@ -39,6 +40,7 @@ const sub = (over: Partial<Row> = {}): Row => ({
 function fakeRepo(subs: Row[], data = { items: [item(), item()], usos: [] }): Repo {
   return {
     listSubscriptions: vi.fn(async () => subs),
+    isUserAllowed: vi.fn(async () => true),
     loadUserData: vi.fn(async () => data),
     deleteSubscription: vi.fn(async () => {}),
     markSent: vi.fn(async () => {}),
@@ -128,6 +130,16 @@ describe("sendPush (web-push mockeado)", () => {
     expect(await sendPush(sub(), payload, VAPID)).toBe("gone");
   });
 
+  it.each([
+    "https://169.254.169.254/latest/meta-data",
+    "https://localhost:8443/x",
+    "https://fcm.googleapis.com.evil.com/x",
+    "http://fcm.googleapis.com/fcm/send/abc",
+  ])("endpoint fuera de la lista (%s): no hace la petición y devuelve gone", async (endpoint) => {
+    expect(await sendPush(sub({ endpoint }), payload, VAPID)).toBe("gone");
+    expect(sendNotification).not.toHaveBeenCalled();
+  });
+
   it("otros errores → error", async () => {
     rechaza(new WebPushError("boom", 500));
     expect(await sendPush(sub(), payload, VAPID)).toBe("error");
@@ -201,5 +213,66 @@ describe("runRecordatorio", () => {
     const r = await runRecordatorio({ repo, send: realSend, now: NOW });
     expect(r.enviadas).toBe(2);
     expect(repo.loadUserData).toHaveBeenCalledTimes(1);
+  });
+
+  it("usuario fuera de ALLOWED_EMAILS: borra sus suscripciones y no envía nada", async () => {
+    const repo = fakeRepo([sub({ id: uuid(101) }), sub({ id: uuid(102) })]);
+    repo.isUserAllowed = vi.fn(async () => false);
+    const r = await runRecordatorio({ repo, send: realSend, now: NOW });
+    expect(r).toMatchObject({ enviadas: 0, borradas: 2 });
+    expect(repo.deleteSubscription).toHaveBeenCalledWith(uuid(101));
+    expect(repo.deleteSubscription).toHaveBeenCalledWith(uuid(102));
+    expect(repo.loadUserData).not.toHaveBeenCalled();
+    expect(sendNotification).not.toHaveBeenCalled();
+  });
+
+  it("si no se puede comprobar la allowlist, no envía ni borra", async () => {
+    const repo = fakeRepo([sub()]);
+    repo.isUserAllowed = vi.fn(async () => null);
+    const r = await runRecordatorio({ repo, send: realSend, now: NOW });
+    expect(r).toMatchObject({ enviadas: 0, borradas: 0, fallidas: 1 });
+    expect(repo.deleteSubscription).not.toHaveBeenCalled();
+    expect(sendNotification).not.toHaveBeenCalled();
+  });
+
+  it("endpoint manipulado en la BD: no se envía y se borra la fila", async () => {
+    const repo = fakeRepo([sub({ endpoint: "https://10.0.0.1/x" })]);
+    const r = await runRecordatorio({ repo, send: realSend, now: NOW });
+    expect(r).toMatchObject({ enviadas: 0, borradas: 1 });
+    expect(repo.deleteSubscription).toHaveBeenCalledWith(uuid(100));
+    expect(sendNotification).not.toHaveBeenCalled();
+  });
+});
+
+describe("createRecordatorioRepo.isUserAllowed", () => {
+  function fakeAdmin(users: Record<string, string | { status: number }>) {
+    const getUserById = vi.fn(async (id: string) => {
+      const u = users[id];
+      if (u === undefined) return { data: { user: null }, error: { status: 404 } };
+      if (typeof u !== "string") return { data: { user: null }, error: u };
+      return { data: { user: { id, email: u } }, error: null };
+    });
+    return { admin: { auth: { admin: { getUserById } } } as never, getUserById };
+  }
+
+  it("comprueba el correo con la allowlist y cachea por usuario", async () => {
+    const { admin, getUserById } = fakeAdmin({
+      [uuid(1)]: "Dueño@Example.com",
+      [uuid(2)]: "otro@example.com",
+    });
+    const repo = createRecordatorioRepo(admin, () => ["dueño@example.com"]);
+    expect(await repo.isUserAllowed(uuid(1))).toBe(true);
+    expect(await repo.isUserAllowed(uuid(1))).toBe(true);
+    expect(await repo.isUserAllowed(uuid(2))).toBe(false);
+    expect(await repo.isUserAllowed(uuid(3))).toBe(false); // ya no existe
+    expect(getUserById).toHaveBeenCalledTimes(3);
+  });
+
+  it("error transitorio de Auth: null (no se decide ni se cachea)", async () => {
+    const { admin, getUserById } = fakeAdmin({ [uuid(1)]: { status: 500 } });
+    const repo = createRecordatorioRepo(admin, () => ["a@example.com"]);
+    expect(await repo.isUserAllowed(uuid(1))).toBeNull();
+    expect(await repo.isUserAllowed(uuid(1))).toBeNull();
+    expect(getUserById).toHaveBeenCalledTimes(2);
   });
 });

@@ -30,6 +30,40 @@ export function isPushHost(hostname: string): boolean {
   return PUSH_HOSTS.some((base) => h === base || h.endsWith(`.${base}`));
 }
 
+/**
+ * Forma literal exigida al endpoint, equivalente al CHECK `push_subscription_endpoint_host`
+ * (migración 20261202000003): https, host = uno de PUSH_HOSTS o un subdominio suyo, sin puerto
+ * ni credenciales, y ruta sin espacios, caracteres de control ni barras invertidas (así ningún
+ * parser de URL puede interpretar otro host distinto del que se ha validado).
+ */
+export const PUSH_ENDPOINT_REGEX = new RegExp(
+  String.raw`^https://([a-z0-9-]+\.)*(` +
+    PUSH_HOSTS.map((h) => h.replaceAll(".", String.raw`\.`)).join("|") +
+    String.raw`)([/?#][^\s\x00-\x1f\x7f-\x9f\\]*)?$`,
+  "i",
+);
+
+/**
+ * true si `v` es un endpoint de un servicio de push permitido. La usan el esquema Zod (entrada)
+ * y `sendPush` (salida: se revalida antes de cada envío por si la fila se escribió por otra vía).
+ */
+export function isAllowedPushEndpoint(v: unknown): v is string {
+  if (typeof v !== "string" || v.length > PUSH_LIMITS.endpointMax) return false;
+  if (!PUSH_ENDPOINT_REGEX.test(v)) return false;
+  try {
+    const u = new URL(v);
+    return (
+      u.protocol === "https:" &&
+      u.username === "" &&
+      u.password === "" &&
+      u.port === "" &&
+      isPushHost(u.hostname)
+    );
+  } catch {
+    return false;
+  }
+}
+
 const base64url = (min: number, max: number, campo: string) =>
   z
     .string({ error: `Falta ${campo}` })
@@ -41,20 +75,7 @@ export const pushSubscriptionSchema = z.object({
   endpoint: z
     .string({ error: "Falta el endpoint" })
     .max(PUSH_LIMITS.endpointMax, "El endpoint es demasiado largo")
-    .refine((v) => {
-      try {
-        const u = new URL(v);
-        return (
-          u.protocol === "https:" &&
-          u.username === "" &&
-          u.password === "" &&
-          u.port === "" &&
-          isPushHost(u.hostname)
-        );
-      } catch {
-        return false;
-      }
-    }, "El endpoint no es un servicio de push conocido"),
+    .refine(isAllowedPushEndpoint, "El endpoint no es un servicio de push conocido"),
   // El navegador puede incluirlo; no se guarda.
   expirationTime: z.number().nullish(),
   keys: z.object({

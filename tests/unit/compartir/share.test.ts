@@ -13,8 +13,15 @@ import {
   PUBLIC_WISH_COLUMNS,
   PUBLIC_WISH_FIELDS,
   PUBLIC_WISH_SELECT,
+  safeHttpsUrl,
   toPublicWish,
 } from "@/lib/db/share-public";
+
+const SIN_ATRIBUCION = {
+  imagen_atribucion: null,
+  imagen_fuente_url: null,
+  imagen_licencia_url: null,
+};
 
 describe("token del enlace", () => {
   it("son 32 bytes aleatorios en base64url (43 caracteres) y no se repiten", () => {
@@ -53,8 +60,15 @@ describe("token del enlace", () => {
 });
 
 describe("lista blanca de campos públicos", () => {
-  it("solo se leen marca, nombre y la miniatura", () => {
-    expect(PUBLIC_WISH_COLUMNS).toEqual(["marca", "nombre", "imagen_thumb_path"]);
+  it("solo se leen marca, nombre, la miniatura y su atribución", () => {
+    expect(PUBLIC_WISH_COLUMNS).toEqual([
+      "marca",
+      "nombre",
+      "imagen_thumb_path",
+      "imagen_atribucion",
+      "imagen_fuente_url",
+      "imagen_licencia_url",
+    ]);
     expect(PUBLIC_WISH_SELECT.split(",").map((c) => c.trim())).toEqual([...PUBLIC_WISH_COLUMNS]);
   });
 
@@ -64,6 +78,7 @@ describe("lista blanca de campos públicos", () => {
       marca: "Dior",
       nombre: "Sauvage",
       imagen_thumb_path: "11111111-2222-3333-4444-555555555555/abc-1_thumb.webp",
+      ...SIN_ATRIBUCION,
       // Campos privados que NUNCA deben salir:
       id: "id-interno",
       user_id: "11111111-2222-3333-4444-555555555555",
@@ -88,8 +103,54 @@ describe("lista blanca de campos públicos", () => {
       marca: "A",
       nombre: "B",
       imagen_thumb_path: null,
+      ...SIN_ATRIBUCION,
+      imagen_atribucion: "Foto: alguien, CC BY",
     });
     expect(pub.imagen).toBeNull();
+    expect(pub.atribucion).toBeNull(); // sin imagen no hay nada que atribuir
+  });
+
+  it("con imagen y atribución: texto y enlaces https", () => {
+    const pub = toPublicWish(generateShareToken(), {
+      marca: "A",
+      nombre: "B",
+      imagen_thumb_path: "u/x_thumb.webp",
+      imagen_atribucion: "  Foto: Ana, CC BY 4.0, Wikimedia Commons ",
+      imagen_fuente_url: "https://commons.wikimedia.org/wiki/File:X.jpg",
+      imagen_licencia_url: "https://creativecommons.org/licenses/by/4.0/",
+    });
+    expect(pub.atribucion).toEqual({
+      texto: "Foto: Ana, CC BY 4.0, Wikimedia Commons",
+      fuenteUrl: "https://commons.wikimedia.org/wiki/File:X.jpg",
+      licenciaUrl: "https://creativecommons.org/licenses/by/4.0/",
+    });
+  });
+
+  it("enlaces de atribución no https se descartan (el texto se mantiene)", () => {
+    const pub = toPublicWish(generateShareToken(), {
+      marca: "A",
+      nombre: "B",
+      imagen_thumb_path: "u/x_thumb.webp",
+      imagen_atribucion: "Foto: Ana",
+      imagen_fuente_url: "javascript:alert(1)",
+      imagen_licencia_url: "http://creativecommons.org/licenses/by/4.0/",
+    });
+    expect(pub.atribucion).toEqual({ texto: "Foto: Ana", fuenteUrl: null, licenciaUrl: null });
+  });
+
+  it.each([
+    "javascript:alert(1)",
+    "data:text/html,x",
+    "http://example.com",
+    "https://user:pw@example.com/",
+    "https://example.com/a b",
+    "//example.com/x",
+    "https://example.com/" + "a".repeat(600),
+    "",
+    null,
+    undefined,
+  ])("safeHttpsUrl rechaza %s", (u) => {
+    expect(safeHttpsUrl(u)).toBeNull();
   });
 });
 
