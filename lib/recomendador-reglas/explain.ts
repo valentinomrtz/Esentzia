@@ -24,19 +24,65 @@ const num = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1).repla
 const unir = (partes: readonly string[]) =>
   partes.length <= 1 ? (partes[0] ?? "") : `${partes.slice(0, -1).join(", ")} y ${partes.at(-1)}`;
 const mayus = (s: string) => (s ? s[0]!.toUpperCase() + s.slice(1) : s);
-const recortar = (s: string, max: number) => (s.length <= max ? s : `${s.slice(0, max - 1).trimEnd()}…`);
+const recortar = (s: string, max: number) =>
+  s.length <= max ? s : `${s.slice(0, max - 1).trimEnd()}…`;
 
 // --- Notas ------------------------------------------------------------------------------
 
 const NOTAS_CALIDAS = [
-  "vainilla", "ambar", "canela", "haba tonka", "tonka", "incienso", "oud", "cuero", "benjui",
-  "pachuli", "clavo", "cardamomo", "azafran", "tabaco", "cacao", "caramelo", "miel", "resina",
-  "mirra", "sandalo", "cedro", "vetiver", "labdano", "ron", "pimienta",
+  "vainilla",
+  "ambar",
+  "canela",
+  "haba tonka",
+  "tonka",
+  "incienso",
+  "oud",
+  "cuero",
+  "benjui",
+  "pachuli",
+  "clavo",
+  "cardamomo",
+  "azafran",
+  "tabaco",
+  "cacao",
+  "caramelo",
+  "miel",
+  "resina",
+  "mirra",
+  "sandalo",
+  "cedro",
+  "vetiver",
+  "labdano",
+  "ron",
+  "pimienta",
 ];
 const NOTAS_FRESCAS = [
-  "bergamota", "limon", "naranja", "mandarina", "pomelo", "lima", "neroli", "menta", "lavanda",
-  "romero", "albahaca", "te verde", "te", "jengibre", "manzana", "pepino", "marina", "sal",
-  "hierba", "hojas verdes", "petitgrain", "cidra", "yuzu", "mineral", "ozonico", "salvia",
+  "bergamota",
+  "limon",
+  "naranja",
+  "mandarina",
+  "pomelo",
+  "lima",
+  "neroli",
+  "menta",
+  "lavanda",
+  "romero",
+  "albahaca",
+  "te verde",
+  "te",
+  "jengibre",
+  "manzana",
+  "pepino",
+  "marina",
+  "sal",
+  "hierba",
+  "hojas verdes",
+  "petitgrain",
+  "cidra",
+  "yuzu",
+  "mineral",
+  "ozonico",
+  "salvia",
 ];
 
 function esDe(lista: readonly string[], nota: string): boolean {
@@ -83,20 +129,45 @@ function pideFrescura(s: Senales): boolean {
 
 // --- Descripción de la situación -------------------------------------------------------
 
-const ESTACION_TXT = { primavera: "primavera", verano: "verano", otono: "otoño", invierno: "invierno" } as const;
-const OCASION_TXT = {
-  trabajo: "trabajo", cita: "cita", formal: "plan formal", informal: "plan informal",
-  deporte: "deporte", fiesta: "fiesta", viaje: "viaje", diario: "uso diario",
+const ESTACION_TXT = {
+  primavera: "primavera",
+  verano: "verano",
+  otono: "otoño",
+  invierno: "invierno",
 } as const;
-const TEMP_TXT = { calor: "calor", templado: "temperatura agradable", fresco: "fresco", frio: "frío" } as const;
-const INTENSIDAD_TXT = { discreto: "algo discreto", notable: "que se note", intenso: "algo intenso" } as const;
+const OCASION_TXT = {
+  trabajo: "trabajo",
+  cita: "cita",
+  formal: "plan formal",
+  informal: "plan informal",
+  deporte: "deporte",
+  fiesta: "fiesta",
+  viaje: "viaje",
+  diario: "uso diario",
+} as const;
+const TEMP_TXT = {
+  calor: "calor",
+  templado: "temperatura agradable",
+  fresco: "fresco",
+  frio: "frío",
+} as const;
+const INTENSIDAD_TXT = {
+  discreto: "algo discreto",
+  notable: "que se note",
+  intenso: "algo intenso",
+} as const;
 
 /** "plan formal, noche, otoño, fresco": lo que se ha entendido de la situación. */
 export function describirSenales(s: Senales): string {
   const partes: string[] = [];
   for (const o of s.ocasiones) partes.push(OCASION_TXT[o]);
-  if (s.momento) partes.push(s.momento === "mixto" ? "tarde-noche" : s.momento === "dia" ? "de día" : "de noche");
-  partes.push(s.estacionExplicita ? ESTACION_TXT[s.estacion] : `${ESTACION_TXT[s.estacion]} (por la fecha)`);
+  if (s.momento)
+    partes.push(
+      s.momento === "mixto" ? "tarde-noche" : s.momento === "dia" ? "de día" : "de noche",
+    );
+  partes.push(
+    s.estacionExplicita ? ESTACION_TXT[s.estacion] : `${ESTACION_TXT[s.estacion]} (por la fecha)`,
+  );
   if (s.temperatura) partes.push(TEMP_TXT[s.temperatura]);
   if (s.lluvia) partes.push("lluvia");
   if (s.humedo) partes.push("humedad");
@@ -145,8 +216,10 @@ export function justificacionNotas(p: Puntuado, s: Senales, seed: string): strin
   const intro = variante(
     [
       (f: string, n: string) => `${f || "Perfil propio"}${n ? ` con ${n}` : ""}.`,
-      (f: string, n: string) => `${f ? `Familia ${f.toLowerCase()}` : "Perfil propio"}${n ? ` con ${n}` : ""}.`,
-      (f: string, n: string) => `${n ? `Lleva ${n}` : "Su perfil es sobrio"}${f ? `, de familia ${f.toLowerCase()}` : ""}.`,
+      (f: string, n: string) =>
+        `${f ? `Familia ${f.toLowerCase()}` : "Perfil propio"}${n ? ` con ${n}` : ""}.`,
+      (f: string, n: string) =>
+        `${n ? `Lleva ${n}` : "Su perfil es sobrio"}${f ? `, de familia ${f.toLowerCase()}` : ""}.`,
     ],
     seed,
     "notas",
@@ -189,13 +262,17 @@ export function justificacionPersonal(p: Puntuado, s: Senales, seed: string): st
   const partes: string[] = [];
 
   const etiquetas: string[] = [];
-  if (detalle.coincide.ocasiones.length > 0) etiquetas.push(`la ocasión («${detalle.coincide.ocasiones[0]}»)`);
+  if (detalle.coincide.ocasiones.length > 0)
+    etiquetas.push(`la ocasión («${detalle.coincide.ocasiones[0]}»)`);
   if (detalle.coincide.estacion) etiquetas.push(`la estación (${ESTACION_TXT[s.estacion]})`);
   if (detalle.coincide.momento) etiquetas.push("el momento del día");
   let inicio = "";
   if (etiquetas.length > 0) {
     inicio = `${variante(
-      [`Lo tienes etiquetado para ${unir(etiquetas)}`, `Tus etiquetas lo sitúan en ${unir(etiquetas)}`],
+      [
+        `Lo tienes etiquetado para ${unir(etiquetas)}`,
+        `Tus etiquetas lo sitúan en ${unir(etiquetas)}`,
+      ],
       seed,
       "etq",
     )}. `;
@@ -219,10 +296,17 @@ export function justificacionPersonal(p: Puntuado, s: Senales, seed: string): st
     );
   }
 
-  if (detalle.intensidad === "bien" && s.intensidad === "discreto") partes.push("proyecta con la discreción que buscas");
-  else if (detalle.intensidad === "bien" && (s.intensidad === "notable" || s.intensidad === "intenso")) partes.push("tiene la presencia que pides");
-  else if (detalle.intensidad === "mal" && s.intensidad === "discreto") partes.push("ojo, proyecta más de lo que querrías");
-  else if (detalle.intensidad === "mal" && s.intensidad) partes.push("quizá proyecte menos de lo que buscas");
+  if (detalle.intensidad === "bien" && s.intensidad === "discreto")
+    partes.push("proyecta con la discreción que buscas");
+  else if (
+    detalle.intensidad === "bien" &&
+    (s.intensidad === "notable" || s.intensidad === "intenso")
+  )
+    partes.push("tiene la presencia que pides");
+  else if (detalle.intensidad === "mal" && s.intensidad === "discreto")
+    partes.push("ojo, proyecta más de lo que querrías");
+  else if (detalle.intensidad === "mal" && s.intensidad)
+    partes.push("quizá proyecte menos de lo que buscas");
 
   partes.push(
     detalle.usosTotal === 0
@@ -238,10 +322,13 @@ export function advertencia(p: Puntuado): string | null {
   const avisos: string[] = [];
   const nivel = p.item.nivel_restante;
   if (nivel <= 0) avisos.push("Parece que ya no te queda nada en el frasco.");
-  else if (nivel <= NIVEL_BAJO) avisos.push(`Te queda poco (${nivel} %): gástalo en una ocasión que lo merezca.`);
+  else if (nivel <= NIVEL_BAJO)
+    avisos.push(`Te queda poco (${nivel} %): gástalo en una ocasión que lo merezca.`);
   const d = p.detalle.diasDesdeUltimo;
   if (d != null && d <= 2) {
-    avisos.push(d === 0 ? "Lo has usado hoy." : d === 1 ? "Lo usaste ayer." : "Lo usaste hace dos días.");
+    avisos.push(
+      d === 0 ? "Lo has usado hoy." : d === 1 ? "Lo usaste ayer." : "Lo usaste hace dos días.",
+    );
   }
   return avisos.length > 0 ? recortar(avisos.join(" "), 290) : null;
 }
