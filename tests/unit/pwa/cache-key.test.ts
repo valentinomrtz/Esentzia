@@ -74,3 +74,24 @@ describe("isCacheablePage (datos compartidos)", () => {
     expect(isCacheablePage(new URL(`${O}/coleccion`), ns)).toBe(false);
   });
 });
+
+describe("isImageResponse (miniaturas del SW)", () => {
+  const { isImageResponse } = require("../../../public/sw.js") as {
+    isImageResponse: (r: { status: number; headers: Headers }) => boolean;
+  };
+  const res = (status: number, type?: string) => ({
+    status,
+    headers: new Headers(type ? { "Content-Type": type } : {}),
+  });
+
+  it("acepta un 200 con image/*", () => {
+    expect(isImageResponse(res(200, "image/webp"))).toBe(true);
+  });
+
+  it("rechaza HTML, JSON, respuestas sin tipo y errores", () => {
+    expect(isImageResponse(res(200, "text/html; charset=utf-8"))).toBe(false);
+    expect(isImageResponse(res(200, "application/json"))).toBe(false);
+    expect(isImageResponse(res(200))).toBe(false);
+    expect(isImageResponse(res(400, "image/webp"))).toBe(false);
+  });
+});
