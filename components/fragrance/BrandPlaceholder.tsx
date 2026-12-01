@@ -11,7 +11,7 @@ type Props = {
   className?: string;
 };
 
-/** Perfume sin imagen: inicial de la marca en Jost light dorado sobre fondo oscuro texturizado. */
+/** Perfume sin imagen: inicial de la marca en serif dorada sobre fondo texturizado (marfil o carbón según el tema). */
 export function BrandPlaceholder({ marca, nombre, className }: Props) {
   const inicial = (marca.trim().match(/\p{L}|\p{N}/u)?.[0] ?? "·").toUpperCase();
   const etiqueta = `${esImagenes.inicialDe} ${marca}${nombre ? ` ${nombre}` : ""}`;
@@ -21,7 +21,7 @@ export function BrandPlaceholder({ marca, nombre, className }: Props) {
       role="img"
       aria-label={etiqueta}
       className={cn(
-        "border-border relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg border bg-[radial-gradient(ellipse_at_30%_20%,#241f18,#14110e_70%)]",
+        "border-border relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg border bg-[radial-gradient(ellipse_at_30%_20%,var(--placeholder-from),var(--placeholder-to)_70%)]",
         className,
       )}
     >
@@ -32,7 +32,7 @@ export function BrandPlaceholder({ marca, nombre, className }: Props) {
       />
       <span
         aria-hidden
-        className="text-brass-text relative font-serif text-[min(34vw,7rem)] leading-none font-light select-none"
+        className="text-brass-text relative font-serif text-[min(34vw,7rem)] leading-none font-medium select-none"
       >
         {inicial}
       </span>

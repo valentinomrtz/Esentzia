@@ -3,16 +3,43 @@
 import { familiaFromText, type FamiliaSlug } from "@/lib/providers/families";
 
 export type ClaveContexto =
-  | "primavera" | "verano" | "otono" | "invierno"
-  | "calor" | "templado" | "fresco" | "frio" | "lluvia" | "humedo"
-  | "dia" | "noche"
-  | "trabajo" | "cita" | "formal" | "informal" | "deporte" | "fiesta" | "viaje" | "diario";
+  | "primavera"
+  | "verano"
+  | "otono"
+  | "invierno"
+  | "calor"
+  | "templado"
+  | "fresco"
+  | "frio"
+  | "lluvia"
+  | "humedo"
+  | "dia"
+  | "noche"
+  | "trabajo"
+  | "cita"
+  | "formal"
+  | "informal"
+  | "deporte"
+  | "fiesta"
+  | "viaje"
+  | "diario";
 
 type Afinidad = { bueno: readonly ClaveContexto[]; malo: readonly ClaveContexto[] };
 
 export const AFINIDAD_FAMILIA: Record<FamiliaSlug, Afinidad> = {
   citricos: {
-    bueno: ["verano", "primavera", "calor", "humedo", "dia", "deporte", "trabajo", "informal", "diario", "viaje"],
+    bueno: [
+      "verano",
+      "primavera",
+      "calor",
+      "humedo",
+      "dia",
+      "deporte",
+      "trabajo",
+      "informal",
+      "diario",
+      "viaje",
+    ],
     malo: ["invierno", "frio", "noche", "formal"],
   },
   frutales: {
@@ -20,7 +47,19 @@ export const AFINIDAD_FAMILIA: Record<FamiliaSlug, Afinidad> = {
     malo: ["invierno", "frio", "formal"],
   },
   "verdes-aromaticos": {
-    bueno: ["primavera", "verano", "calor", "templado", "dia", "trabajo", "deporte", "informal", "diario", "viaje", "lluvia"],
+    bueno: [
+      "primavera",
+      "verano",
+      "calor",
+      "templado",
+      "dia",
+      "trabajo",
+      "deporte",
+      "informal",
+      "diario",
+      "viaje",
+      "lluvia",
+    ],
     malo: ["invierno", "frio", "noche"],
   },
   florales: {
@@ -32,7 +71,17 @@ export const AFINIDAD_FAMILIA: Record<FamiliaSlug, Afinidad> = {
     malo: ["deporte", "trabajo", "fresco"],
   },
   atalcados: {
-    bueno: ["primavera", "otono", "templado", "dia", "trabajo", "formal", "cita", "diario", "lluvia"],
+    bueno: [
+      "primavera",
+      "otono",
+      "templado",
+      "dia",
+      "trabajo",
+      "formal",
+      "cita",
+      "diario",
+      "lluvia",
+    ],
     malo: ["deporte", "calor", "humedo"],
   },
   especiados: {
@@ -40,7 +89,18 @@ export const AFINIDAD_FAMILIA: Record<FamiliaSlug, Afinidad> = {
     malo: ["verano", "calor", "humedo", "deporte"],
   },
   amaderados: {
-    bueno: ["otono", "invierno", "fresco", "templado", "frio", "trabajo", "formal", "diario", "cita", "lluvia"],
+    bueno: [
+      "otono",
+      "invierno",
+      "fresco",
+      "templado",
+      "frio",
+      "trabajo",
+      "formal",
+      "diario",
+      "cita",
+      "lluvia",
+    ],
     malo: ["calor", "deporte"],
   },
   "cuero-ahumados": {
@@ -56,11 +116,33 @@ export const AFINIDAD_FAMILIA: Record<FamiliaSlug, Afinidad> = {
     malo: ["verano", "calor", "humedo", "deporte", "trabajo", "formal"],
   },
   almizclados: {
-    bueno: ["primavera", "otono", "templado", "dia", "trabajo", "diario", "cita", "viaje", "formal", "lluvia"],
+    bueno: [
+      "primavera",
+      "otono",
+      "templado",
+      "dia",
+      "trabajo",
+      "diario",
+      "cita",
+      "viaje",
+      "formal",
+      "lluvia",
+    ],
     malo: ["fiesta"],
   },
   "acuaticos-minerales": {
-    bueno: ["verano", "primavera", "calor", "humedo", "dia", "deporte", "trabajo", "informal", "diario", "viaje"],
+    bueno: [
+      "verano",
+      "primavera",
+      "calor",
+      "humedo",
+      "dia",
+      "deporte",
+      "trabajo",
+      "informal",
+      "diario",
+      "viaje",
+    ],
     malo: ["invierno", "frio", "noche"],
   },
   oud: {

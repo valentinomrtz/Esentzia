@@ -1,15 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Jost } from "next/font/google";
+import { Cormorant_Garamond, Inter } from "next/font/google";
 
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import { es } from "@/lib/i18n/es";
+import { COLOR_BARRA, SCRIPT_TEMA } from "@/lib/theme/theme";
 
 import "./globals.css";
 
-const jost = Jost({
-  variable: "--font-jost",
+// Serif editorial para títulos y nombres de perfume. Solo dos pesos para no penalizar la carga.
+const cormorant = Cormorant_Garamond({
+  variable: "--font-cormorant",
   subsets: ["latin"],
-  weight: ["300", "400", "500"],
+  weight: ["500", "600"],
   display: "swap",
 });
 
@@ -46,17 +48,21 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0f0d0b",
-  colorScheme: "dark",
+  // Sigue al SO; el script de tema y ThemeToggle lo ajustan si el usuario elige un modo.
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: COLOR_BARRA.claro },
+    { media: "(prefers-color-scheme: dark)", color: COLOR_BARRA.oscuro },
+  ],
+  colorScheme: "light dark",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="es"
-      style={{ colorScheme: "dark" }}
-      className={`${jost.variable} ${inter.variable}`}
-    >
+    <html lang="es" className={`${cormorant.variable} ${inter.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Aplica el tema antes del primer pintado (evita el parpadeo). Cadena constante: estático. */}
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
+      </head>
       <body className="min-h-dvh">
         {children}
         <ServiceWorkerRegister />

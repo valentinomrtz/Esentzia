@@ -2,14 +2,14 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-
-/* Tema único: oscuro y dorado (identidad del logotipo). Sin modo claro.
-   --font-serif apunta a Jost (se mantiene el nombre del token por compatibilidad con los componentes). */
+/* Dos temas conmutables: claro (marfil, tinta carbón, latón, burdeos) y oscuro (identidad del logotipo).
+   El oscuro se activa con la clase `.dark` en <html> (la pone un script inline antes del primer pintado).
+   --font-serif apunta a Cormorant Garamond (títulos); el cuerpo usa Inter. */
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-jost), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-cormorant), Georgia, "Times New Roman", serif;
   --font-heading: var(--font-serif);
 
   --color-background: var(--background);
@@ -53,7 +53,7 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
-  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.28);
+  --shadow-soft: var(--shadow-card);
 
   --animate-enter: enter 240ms ease-out both;
   @keyframes enter {
@@ -70,8 +70,51 @@
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   --radius: 0.5rem;
+  --shadow-card: 0 1px 2px rgb(60 40 10 / 0.06), 0 8px 24px rgb(60 40 10 / 0.07);
+  --background: #faf7f2;
+  --foreground: #1c1916;
+  --surface: #f4efe6;
+  --card: #fffdf9;
+  --card-foreground: #1c1916;
+  --popover: #fffdf9;
+  --popover-foreground: #1c1916;
+  --primary: #7a5a26;
+  --primary-foreground: #fffdf9;
+  --secondary: #f1ebe0;
+  --secondary-foreground: #1c1916;
+  --muted: #f1ebe0;
+  --muted-foreground: #645c4e;
+  --accent: #ece3d2;
+  --accent-foreground: #1c1916;
+  --destructive: #8a2234;
+  --destructive-foreground: #fffdf9;
+  --destructive-text: #8a2234;
+  --border: #e0d7c6;
+  --input: #857b69;
+  --ring: #7a5a26;
+  --brass: #a8844a;
+  --brass-text: #7a5a26;
+  --brass-light: #7a5a26;
+  --brass-deep: #cdb98f;
+  --burgundy: #7d2434;
+  --sidebar: #faf7f2;
+  --sidebar-foreground: #1c1916;
+  --sidebar-primary: #7a5a26;
+  --sidebar-primary-foreground: #fffdf9;
+  --sidebar-accent: #ece3d2;
+  --sidebar-accent-foreground: #1c1916;
+  --sidebar-border: #e0d7c6;
+  --sidebar-ring: #7a5a26;
+  /* Placeholder de frasco sin imagen */
+  --placeholder-from: #f3ebdb;
+  --placeholder-to: #e6dac2;
+}
+
+.dark {
+  color-scheme: dark;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.28);
   --background: #0f0d0b;
   --foreground: #f3eee4;
   --surface: #171411;
@@ -97,7 +140,7 @@
   --brass-text: #c9a66b;
   --brass-light: #e1c98f;
   --brass-deep: #8a7243;
-  --burgundy: #e08493;
+  --burgundy: #d0556c;
   --sidebar: #0f0d0b;
   --sidebar-foreground: #f3eee4;
   --sidebar-primary: #c9a66b;
@@ -106,6 +149,8 @@
   --sidebar-accent-foreground: #f3eee4;
   --sidebar-border: #2c2721;
   --sidebar-ring: #d9bb82;
+  --placeholder-from: #241f18;
+  --placeholder-to: #14110e;
 }
 
 @layer base {
@@ -158,18 +203,18 @@
   }
 }
 
-/* Titulares de página en Jost light con tracking amplio, como el logotipo.
-   Sin capa: gana a las utilidades font-medium/tracking-tight de los componentes. */
+/* Titulares en Cormorant Garamond (serif editorial). Su x-height es baja: se sube el tamaño
+   y el peso respecto a una sans. Sin capa: gana a las utilidades font-medium/tracking-tight de los componentes. */
 h1.font-serif,
 h2.font-serif {
-  font-weight: 300;
-  letter-spacing: 0.06em;
+  font-weight: 500;
+  letter-spacing: 0.01em;
 }
 h1.font-serif {
-  font-size: clamp(1.625rem, 7vw, 2.375rem);
-  line-height: 1.2;
+  font-size: clamp(2rem, 8.5vw, 2.875rem);
+  line-height: 1.12;
 }
 h3.font-serif,
 .font-serif {
-  letter-spacing: 0.02em;
+  letter-spacing: 0.005em;
 }

@@ -124,3 +124,13 @@ que reducir el coste de hidratación del runtime (fuera del alcance de la app) o
 Brotli) y en un dispositivo real.
 
 > Nota del orquestador: se mantiene `robots: noindex` en `/login` porque la app es privada (un solo usuario). La puntuación SEO de esa página baja por ello, y es intencionado.
+
+## Medición en producción (Vercel, 01/12/2026)
+
+Lighthouse móvil sobre `https://esentzia.vercel.app`, 3 ejecuciones.
+
+| Página | Rendimiento | Accesibilidad | Buenas prácticas | SEO | LCP | TBT |
+|---|---|---|---|---|---|---|
+| `/login` | 93 (91–94) | 100 | 100 | 60 (noindex intencionado) | ~1,2 s | 290–390 ms |
+
+Las páginas privadas (`/coleccion`, ficha, `/huecos`) solo se pueden medir con la sesión del propietario: un usuario temporal no está en `ALLOWED_EMAILS` de producción. Para medirlas, entra en la app desde Chrome y usa DevTools → Lighthouse → Mobile en cada página.

@@ -27,8 +27,15 @@ export const PESOS = {
 export const NIVEL_BAJO = 15;
 
 export type ClaveRazon =
-  | "estacion" | "momento" | "ocasion" | "familia" | "intensidad"
-  | "valoracion" | "historial" | "reciente" | "nivel";
+  | "estacion"
+  | "momento"
+  | "ocasion"
+  | "familia"
+  | "intensidad"
+  | "valoracion"
+  | "historial"
+  | "reciente"
+  | "nivel";
 
 export type Razon = { clave: ClaveRazon; puntos: number; maximo: number };
 
@@ -165,7 +172,12 @@ export function puntuarItem(
   const pideOcasion = s.ocasiones.length > 0 || tagsOca.some((t) => contienePalabra(s.texto, t));
   add(
     "ocasion",
-    puntosEtiqueta(ocasionesCoinciden.length > 0, tagsOca.length > 0, PESOS.ocasion, pideOcasion ? 1 : 0),
+    puntosEtiqueta(
+      ocasionesCoinciden.length > 0,
+      tagsOca.length > 0,
+      PESOS.ocasion,
+      pideOcasion ? 1 : 0,
+    ),
     PESOS.ocasion,
   );
 
@@ -207,7 +219,8 @@ export function puntuarItem(
   const propios = usos.filter((u) => u.collection_item_id === item.id);
   const similares = propios.filter(
     (u) =>
-      s.ocasiones.length > 0 && ocasionesDeTexto(u.ocasion_texto).some((o) => s.ocasiones.includes(o)),
+      s.ocasiones.length > 0 &&
+      ocasionesDeTexto(u.ocasion_texto).some((o) => s.ocasiones.includes(o)),
   );
   const valorados = similares.filter((u) => u.valoracion_del_dia != null);
   const media =
@@ -221,7 +234,10 @@ export function puntuarItem(
   );
 
   // 6) Ajustes.
-  const ultimo = propios.reduce<string | null>((m, u) => (m == null || u.fecha > m ? u.fecha : m), null);
+  const ultimo = propios.reduce<string | null>(
+    (m, u) => (m == null || u.fecha > m ? u.fecha : m),
+    null,
+  );
   const dias = ultimo ? Math.max(0, diasEntre(ultimo, hoyIso)) : null;
   if (dias != null && dias <= 1) add("reciente", -8, 8);
   else if (dias === 2) add("reciente", -4, 8);
@@ -261,7 +277,9 @@ export function puntuarColeccion(
       (a, b) =>
         b.puntuacion - a.puntuacion ||
         (b.item.valoracion_personal ?? 0) - (a.item.valoracion_personal ?? 0) ||
-        normalizeKey(a.item.fragrance.nombre).localeCompare(normalizeKey(b.item.fragrance.nombre)) ||
+        normalizeKey(a.item.fragrance.nombre).localeCompare(
+          normalizeKey(b.item.fragrance.nombre),
+        ) ||
         (a.item.id < b.item.id ? -1 : 1),
     );
 }

@@ -4,6 +4,7 @@ import "./globals.css";
 
 import { Wordmark } from "@/components/brand/Wordmark";
 import { esEstados } from "@/lib/i18n/estados";
+import { SCRIPT_TEMA } from "@/lib/theme/theme";
 
 /** Último recurso: sustituye al layout raíz, así que define html y body. */
 export default function GlobalError({
@@ -13,7 +14,10 @@ export default function GlobalError({
   reset: () => void;
 }) {
   return (
-    <html lang="es" style={{ colorScheme: "dark" }}>
+    <html lang="es" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
+      </head>
       <body className="min-h-dvh">
         <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center justify-center px-6 py-12 text-center">
           <p className="text-brass-light">

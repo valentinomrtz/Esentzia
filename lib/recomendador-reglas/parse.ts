@@ -91,7 +91,8 @@ export function parseSituacion(situacion: string, now: Date = new Date()): Senal
   const mesFecha = Number(hoyMadrid(now).slice(5, 7));
   const estacionExplicita = estaciones.length > 0 || meses.length > 0;
   const estacion: Estacion =
-    estaciones[0] ?? (meses.length > 0 ? estacionPorMes(Number(meses[0])) : estacionPorMes(mesFecha));
+    estaciones[0] ??
+    (meses.length > 0 ? estacionPorMes(Number(meses[0])) : estacionPorMes(mesFecha));
 
   const momentos = buscar(texto, MOMENTOS_DICC);
   const momento: MomentoClave | null = momentos.includes("mixto")
@@ -103,7 +104,10 @@ export function parseSituacion(situacion: string, now: Date = new Date()): Senal
   const ocasiones = buscar(texto, OCASIONES_DICC);
 
   // "no tan frío": el frío negado no cuenta.
-  const sinNegar = texto.replace(/\b(?:no|sin|poco|nada)\s+(?:tan\s+|muy\s+)?(?:frio|calor)\b/g, " ");
+  const sinNegar = texto.replace(
+    /\b(?:no|sin|poco|nada)\s+(?:tan\s+|muy\s+)?(?:frio|calor)\b/g,
+    " ",
+  );
   const temps = buscar(sinNegar, TEMPERATURAS_DICC);
   // Con varias, manda la más extrema (calor/frío) y, si no, la primera.
   const temperatura: TemperaturaClave | null =
@@ -115,7 +119,10 @@ export function parseSituacion(situacion: string, now: Date = new Date()): Senal
   if (aparece(texto, discreto.terminos)) intensidad = "discreto";
   else {
     const resto = quitar(texto, discreto.terminos);
-    const otras = buscar(resto, INTENSIDAD_DICC.filter((e) => e.clave !== "discreto"));
+    const otras = buscar(
+      resto,
+      INTENSIDAD_DICC.filter((e) => e.clave !== "discreto"),
+    );
     intensidad = otras.includes("intenso") ? "intenso" : (otras[0] ?? null);
   }
 
@@ -136,9 +143,7 @@ export function parseSituacion(situacion: string, now: Date = new Date()): Senal
 export function contienePalabra(textoNormalizado: string, buscado: string): boolean {
   const b = normalizarTexto(buscado);
   if (b.length < 3) return false;
-  return new RegExp(`(?<![a-z0-9])${b.replace(/ /g, "\\s+")}(?![a-z0-9])`).test(
-    textoNormalizado,
-  );
+  return new RegExp(`(?<![a-z0-9])${b.replace(/ /g, "\\s+")}(?![a-z0-9])`).test(textoNormalizado);
 }
 
 /** Ocasiones canónicas que describe un texto libre (etiqueta de ocasión, "ocasión" de un uso…). */
