@@ -1,0 +1,175 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+
+/* Tema único: oscuro y dorado (identidad del logotipo). Sin modo claro.
+   --font-serif apunta a Jost (se mantiene el nombre del token por compatibilidad con los componentes). */
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-jost), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-serif);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-text: var(--destructive-text);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-brass: var(--brass);
+  --color-brass-text: var(--brass-text);
+  --color-burgundy: var(--burgundy);
+  --color-brass-light: var(--brass-light);
+  --color-brass-deep: var(--brass-deep);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.28);
+
+  --animate-enter: enter 240ms ease-out both;
+  @keyframes enter {
+    from {
+      /* 0,01 y no 0: con opacity 0 Chrome no registra First Contentful Paint (Lighthouse NO_FCP). */
+      opacity: 0.01;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+:root {
+  color-scheme: dark;
+  --radius: 0.5rem;
+  --background: #0f0d0b;
+  --foreground: #f3eee4;
+  --surface: #171411;
+  --card: #171411;
+  --card-foreground: #f3eee4;
+  --popover: #1c1915;
+  --popover-foreground: #f3eee4;
+  --primary: #c9a66b;
+  --primary-foreground: #14110d;
+  --secondary: #211d18;
+  --secondary-foreground: #f3eee4;
+  --muted: #211d18;
+  --muted-foreground: #a69d8f;
+  --accent: #2a2319;
+  --accent-foreground: #f3eee4;
+  --destructive: #7d2434;
+  --destructive-foreground: #f3eee4;
+  --destructive-text: #e08493;
+  --border: #2c2721;
+  --input: #7f7563;
+  --ring: #d9bb82;
+  --brass: #c9a66b;
+  --brass-text: #c9a66b;
+  --brass-light: #e1c98f;
+  --brass-deep: #8a7243;
+  --burgundy: #e08493;
+  --sidebar: #0f0d0b;
+  --sidebar-foreground: #f3eee4;
+  --sidebar-primary: #c9a66b;
+  --sidebar-primary-foreground: #14110d;
+  --sidebar-accent: #2a2319;
+  --sidebar-accent-foreground: #f3eee4;
+  --sidebar-border: #2c2721;
+  --sidebar-ring: #d9bb82;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /* Transiciones por defecto de 200 ms en elementos interactivos. */
+  a,
+  button,
+  input,
+  textarea {
+    transition-duration: 200ms;
+  }
+}
+
+@layer utilities {
+  /* Etiqueta de perfumería: mayúsculas pequeñas, tracking amplio. */
+  .label-caps {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    line-height: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+  /* Entrada con fade y ligero desplazamiento (recomendaciones). */
+  .animate-enter {
+    animation: var(--animate-enter);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Titulares de página en Jost light con tracking amplio, como el logotipo.
+   Sin capa: gana a las utilidades font-medium/tracking-tight de los componentes. */
+h1.font-serif,
+h2.font-serif {
+  font-weight: 300;
+  letter-spacing: 0.06em;
+}
+h1.font-serif {
+  font-size: clamp(1.625rem, 7vw, 2.375rem);
+  line-height: 1.2;
+}
+h3.font-serif,
+.font-serif {
+  letter-spacing: 0.02em;
+}

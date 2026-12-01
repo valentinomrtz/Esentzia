@@ -1,0 +1,20 @@
+export const esAuth = {
+  titulo: "Entrar",
+  presentacion: "Tu colección de perfumes y qué ponerte según la ocasión.",
+  etiquetaCorreo: "Correo electrónico",
+  placeholderCorreo: "tu@correo.com",
+  enviar: "Enviarme el enlace",
+  enviando: "Enviando…",
+  ayuda: "Te enviaremos un enlace para entrar, sin contraseña.",
+  enviadoTitulo: "Revisa tu correo",
+  enviadoTexto: "Te hemos enviado un enlace para entrar. Puede tardar un minuto en llegar.",
+  otroCorreo: "Usar otro correo",
+  cerrarSesion: "Cerrar sesión",
+  errores: {
+    invalid_email: "Escribe un correo electrónico válido.",
+    not_allowed: "Este correo no tiene acceso a Esentzia.",
+    rate_limited: "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
+    unknown: "No hemos podido enviar el enlace. Inténtalo de nuevo.",
+    link_invalid: "El enlace ha caducado o ya se usó. Pide uno nuevo.",
+  },
+} as const;

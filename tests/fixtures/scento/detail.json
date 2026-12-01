@@ -1,0 +1,37 @@
+{
+  "folio": "perfume-portrait",
+  "lede": "Layton by Parfums de Marly belongs to Scento’s Wood & Root family: apple, bergamot and cardamom open onto lavender, violet and geranium, settling on patchouli, vanilla, guaiac wood and praline.",
+  "detail": {
+    "name": "Layton",
+    "house": "Parfums de Marly",
+    "year": null,
+    "perfumer": null,
+    "concentration": "eau de parfum",
+    "family": "Wood & Root",
+    "subfamily": "Velvet Sweet",
+    "pyramid": {
+      "top": ["Apple", "Bergamot", "Cardamom"],
+      "heart": ["Lavender", "Violet", "Geranium"],
+      "base": ["Patchouli", "Vanilla", "Guaiac Wood", "Praline"]
+    },
+    "notes": null,
+    "character": "An apple-and-lavender blend: bergamot and cardamom up top, violet and geranium in the middle, patchouli, vanilla and praline below.",
+    "character_words": ["sweet", "warm", "fresh", "herbal"],
+    "wears": { "seasons": ["spring", "summer", "autumn"], "hours": ["day", "evening"] },
+    "signature_materials": ["Patchouli", "Guaiac Wood"]
+  },
+  "scento_page": {
+    "label": "Layton on Scento",
+    "url": "https://www.scento.com/perfumes/layton-parfums-de-marly"
+  },
+  "further_reading": [
+    {
+      "label": "Parfums de Marly on Scento",
+      "url": "https://www.scento.com/brand/parfums-de-marly"
+    },
+    { "label": "Patchouli, the note", "url": "https://www.scento.com/note/patchouli" },
+    { "label": "Guaiac Wood, the note", "url": "https://www.scento.com/note/guaiac-wood" }
+  ],
+  "cite": "Scento Perfume API, scento.com",
+  "continuation": null
+}
