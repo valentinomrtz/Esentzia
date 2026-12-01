@@ -1,10 +1,10 @@
 import { ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { buildShopLinks } from "@/lib/config/shops";
-import { es } from "@/lib/i18n/es";
 import { cn } from "@/lib/utils";
+import { esLista } from "@/lib/i18n/lista";
 
-const t = es.lista;
+const t = esLista;
 
 /**
  * Botones "Buscar en tiendas" (§5.6): enlaces de búsqueda a Amazon, Notino y Sephora en

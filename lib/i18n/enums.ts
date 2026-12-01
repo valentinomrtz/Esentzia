@@ -1,0 +1,43 @@
+export const esEnums = {
+  concentracion: {
+    edc: "Eau de Cologne",
+    edt: "Eau de Toilette",
+    edp: "Eau de Parfum",
+    parfum: "Parfum",
+    extrait: "Extrait de Parfum",
+    otro: "Otra",
+  },
+  estacion: {
+    primavera: "Primavera",
+    verano: "Verano",
+    otono: "Otoño",
+    invierno: "Invierno",
+  },
+  momento: { dia: "Día", noche: "Noche" },
+  longevidad: [
+    "Muy corta (menos de 2 h)",
+    "Corta (2 a 4 h)",
+    "Moderada (4 a 6 h)",
+    "Larga (6 a 10 h)",
+    "Muy larga (más de 10 h)",
+  ],
+  proyeccion: [
+    "Íntima (pegada a la piel)",
+    "Suave",
+    "Moderada",
+    "Fuerte",
+    "Enorme (llena la habitación)",
+  ],
+  ocasion: {
+    diario: "Diario",
+    trabajo: "Trabajo",
+    cita: "Cita",
+    formal: "Formal",
+    informal: "Informal",
+    fiesta: "Fiesta",
+    deporte: "Deporte",
+    viaje: "Viaje",
+    evento: "Evento",
+    casa: "Casa",
+  },
+} as const;

@@ -1,22 +1,22 @@
 import { LayoutGrid, List } from "lucide-react";
 import Link from "next/link";
 import { buildCollectionHref, type Vista } from "@/lib/coleccion/filters";
-import { es } from "@/lib/i18n/es";
 import type { CollectionFilters } from "@/lib/schemas/collection-filters";
 import { cn } from "@/lib/utils";
+import { esColeccion } from "@/lib/i18n/coleccion";
 
 type Props = { filters: CollectionFilters; vista: Vista };
 
 const OPCIONES = [
-  { vista: "grid", label: es.coleccion.vistaGrid, Icon: LayoutGrid },
-  { vista: "lista", label: es.coleccion.vistaLista, Icon: List },
+  { vista: "grid", label: esColeccion.vistaGrid, Icon: LayoutGrid },
+  { vista: "lista", label: esColeccion.vistaLista, Icon: List },
 ] as const;
 
 /** Conmutador cuadrícula/lista: enlaces que cambian `vista` en la URL (funciona sin JS). */
 export function ViewToggle({ filters, vista }: Props) {
   return (
     <nav
-      aria-label={es.coleccion.vista}
+      aria-label={esColeccion.vista}
       className="border-border inline-flex rounded-lg border p-0.5"
     >
       {OPCIONES.map(({ vista: v, label, Icon }) => {

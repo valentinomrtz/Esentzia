@@ -1,23 +1,15 @@
 "use client";
 
 import { Archive, ArchiveRestore, Trash2 } from "lucide-react";
-import { useActionState, useState } from "react";
-import { deleteItemAction, setArchivedAction } from "@/app/(app)/coleccion/[id]/actions";
+import dynamic from "next/dynamic";
+import { useActionState } from "react";
+import { setArchivedAction } from "@/app/(app)/coleccion/[id]/actions";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { useLazyDialog } from "@/components/ui/lazy-dialog";
 import { initialFormState } from "@/lib/coleccion/action-state";
-import { es } from "@/lib/i18n/es";
+import { esFicha } from "@/lib/i18n/ficha";
 
-const t = es.ficha;
+const t = esFicha;
 
 /** Archivar o restaurar el frasco. */
 export function ArchiveButton({ itemId, archived }: { itemId: string; archived: boolean }) {
@@ -44,44 +36,37 @@ export function ArchiveButton({ itemId, archived }: { itemId: string; archived: 
   );
 }
 
-/** Eliminar con confirmación que nombra el perfume. */
+const loadDeleteDialog = () => import("@/components/coleccion/DeleteDialogContent");
+const DeleteDialog = dynamic(loadDeleteDialog, { ssr: false });
+
+/** Eliminar con confirmación que nombra el perfume (el diálogo se carga al pulsar). */
 export function DeleteButton({ itemId, nombre }: { itemId: string; nombre: string }) {
-  const [open, setOpen] = useState(false);
-  const [state, action, pending] = useActionState(
-    deleteItemAction.bind(null, itemId),
-    initialFormState,
-  );
+  const { open, setOpen, mounted, triggerRef, openDialog, restoreFocus } = useLazyDialog();
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button variant="ghost" className="text-destructive-text">
-          <Trash2 aria-hidden strokeWidth={1.5} />
-          {t.eliminar}
-        </Button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle className="font-serif text-2xl">{t.eliminarTitulo}</DialogTitle>
-          <DialogDescription>{t.eliminarTexto(nombre)}</DialogDescription>
-        </DialogHeader>
-        {state.status === "error" ? (
-          <p role="alert" className="text-destructive-text text-sm">
-            {state.message}
-          </p>
-        ) : null}
-        <form action={action}>
-          <DialogFooter className="gap-2">
-            <DialogClose asChild>
-              <Button type="button" variant="ghost" disabled={pending}>
-                {es.comun.cancelar}
-              </Button>
-            </DialogClose>
-            <Button type="submit" variant="destructive" disabled={pending}>
-              {pending ? t.eliminando : t.eliminarConfirmar}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+    <>
+      <Button
+        ref={triggerRef}
+        type="button"
+        variant="ghost"
+        className="text-destructive-text"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={openDialog}
+        onPointerEnter={loadDeleteDialog}
+        onFocus={loadDeleteDialog}
+      >
+        <Trash2 aria-hidden strokeWidth={1.5} />
+        {t.eliminar}
+      </Button>
+      {mounted ? (
+        <DeleteDialog
+          open={open}
+          onOpenChange={setOpen}
+          onCloseAutoFocus={restoreFocus}
+          itemId={itemId}
+          nombre={nombre}
+        />
+      ) : null}
+    </>
   );
 }

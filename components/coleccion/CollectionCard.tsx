@@ -2,10 +2,10 @@ import Link from "next/link";
 import { FragranceImage } from "@/components/fragrance/FragranceImage";
 import { RatingStars } from "@/components/coleccion/RatingStars";
 import { isNivelBajo } from "@/lib/coleccion/labels";
-import { es } from "@/lib/i18n/es";
 import { familiaLabel } from "@/lib/providers/families";
 import type { CollectionItemWithFragrance } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { esColeccion } from "@/lib/i18n/coleccion";
 
 type Props = {
   item: CollectionItemWithFragrance;
@@ -21,14 +21,14 @@ function Avisos({ item, className }: { item: CollectionItemWithFragrance; classN
   return (
     <span className={cn("flex flex-wrap items-center gap-x-2 gap-y-1", className)}>
       {!item.activo ? (
-        <span className="label-caps text-muted-foreground">{es.coleccion.archivado}</span>
+        <span className="label-caps text-muted-foreground">{esColeccion.archivado}</span>
       ) : null}
       {bajo ? (
         <span
           className="label-caps text-destructive-text"
-          aria-label={es.coleccion.nivelBajoAria(item.nivel_restante)}
+          aria-label={esColeccion.nivelBajoAria(item.nivel_restante)}
         >
-          {es.coleccion.nivelBajo}
+          {esColeccion.nivelBajo}
         </span>
       ) : null}
     </span>

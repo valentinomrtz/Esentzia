@@ -2,6 +2,9 @@
 
 import { Sparkles, TriangleAlert } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
+import { esRecomendador } from "@/lib/i18n/recomendador";
+import { esComun } from "@/lib/i18n/comun";
+import { esInicio } from "@/lib/i18n/inicio";
 
 import { pedirRecomendacion } from "@/app/(app)/actions/recomendador";
 import { firmarMiniaturas } from "@/app/(app)/recomendaciones/actions";
@@ -13,10 +16,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import type { Motor } from "@/lib/ai/motor";
 import type { RecomendacionRespuesta } from "@/lib/ai/schemas";
-import { es } from "@/lib/i18n/es";
 import { rutasMiniatura, type ItemVista } from "@/lib/recomendador/resultados";
 
-const t = es.recomendador;
+const t = esRecomendador;
 const MAX = 600;
 const MIN = 3;
 
@@ -61,7 +63,7 @@ export function Recomendador() {
           motor: r.data.motor,
         });
       } catch {
-        setEstado({ tipo: "error", code: "api_error", message: es.comun.error });
+        setEstado({ tipo: "error", code: "api_error", message: esComun.error });
       }
     });
   }
@@ -76,7 +78,7 @@ export function Recomendador() {
         }}
       >
         <Label htmlFor="ocasion" className="label-caps text-brass-text">
-          {es.inicio.etiquetaCampo}
+          {esInicio.etiquetaCampo}
         </Label>
         <Textarea
           ref={campo}
@@ -90,7 +92,7 @@ export function Recomendador() {
               enviar();
             }
           }}
-          placeholder={es.inicio.placeholder}
+          placeholder={esInicio.placeholder}
           aria-describedby="ocasion-ayuda"
           className="min-h-40 resize-none font-serif text-xl leading-relaxed md:text-xl"
         />
@@ -108,7 +110,7 @@ export function Recomendador() {
 
       <section aria-labelledby="ejemplos">
         <h2 id="ejemplos" className="label-caps text-muted-foreground mb-3">
-          {es.inicio.ejemplosTitulo}
+          {esInicio.ejemplosTitulo}
         </h2>
         <ul className="flex flex-wrap gap-2">
           {t.ejemplos.map((ej) => (

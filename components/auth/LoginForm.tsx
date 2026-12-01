@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { esAuth } from "@/lib/i18n/auth";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,7 +9,6 @@ import { Label } from "@/components/ui/label";
 import { sendMagicLink } from "@/lib/auth/actions";
 import type { LoginErrorCode } from "@/lib/auth/errors";
 import { initialSendMagicLinkState } from "@/lib/auth/state";
-import { es } from "@/lib/i18n/es";
 
 type Props = { next: string; urlError: LoginErrorCode | null };
 
@@ -19,10 +19,10 @@ export function LoginForm({ next, urlError }: Props) {
   if (state.status === "sent" && !dismissed) {
     return (
       <div role="status" aria-live="polite" className="animate-enter text-center">
-        <h2 className="font-serif text-3xl font-medium">{es.auth.enviadoTitulo}</h2>
-        <p className="text-muted-foreground mt-3 text-pretty">{es.auth.enviadoTexto}</p>
+        <h2 className="font-serif text-3xl font-medium">{esAuth.enviadoTitulo}</h2>
+        <p className="text-muted-foreground mt-3 text-pretty">{esAuth.enviadoTexto}</p>
         <Button variant="ghost" className="mt-6" onClick={() => setDismissed(true)}>
-          {es.auth.otroCorreo}
+          {esAuth.otroCorreo}
         </Button>
       </div>
     );
@@ -30,9 +30,9 @@ export function LoginForm({ next, urlError }: Props) {
 
   const errorMessage =
     state.status === "error"
-      ? es.auth.errores[state.code]
+      ? esAuth.errores[state.code]
       : urlError
-        ? es.auth.errores[urlError]
+        ? esAuth.errores[urlError]
         : null;
 
   return (
@@ -46,7 +46,7 @@ export function LoginForm({ next, urlError }: Props) {
     >
       <input type="hidden" name="next" value={next} />
       <div className="space-y-2">
-        <Label htmlFor="email">{es.auth.etiquetaCorreo}</Label>
+        <Label htmlFor="email">{esAuth.etiquetaCorreo}</Label>
         <Input
           id="email"
           name="email"
@@ -54,12 +54,12 @@ export function LoginForm({ next, urlError }: Props) {
           required
           autoComplete="email"
           inputMode="email"
-          placeholder={es.auth.placeholderCorreo}
+          placeholder={esAuth.placeholderCorreo}
           aria-invalid={errorMessage ? true : undefined}
           aria-describedby="login-ayuda login-error"
         />
         <p id="login-ayuda" className="text-muted-foreground text-sm">
-          {es.auth.ayuda}
+          {esAuth.ayuda}
         </p>
       </div>
       <div id="login-error" aria-live="polite">
@@ -70,7 +70,7 @@ export function LoginForm({ next, urlError }: Props) {
         ) : null}
       </div>
       <Button type="submit" size="lg" className="w-full" disabled={pending} aria-busy={pending}>
-        {pending ? es.auth.enviando : es.auth.enviar}
+        {pending ? esAuth.enviando : esAuth.enviar}
       </Button>
     </form>
   );

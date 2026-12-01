@@ -1,6 +1,6 @@
 import { Star } from "lucide-react";
-import { es } from "@/lib/i18n/es";
 import { cn } from "@/lib/utils";
+import { esColeccion } from "@/lib/i18n/coleccion";
 
 type Props = { value: number | null | undefined; size?: "sm" | "md"; className?: string };
 
@@ -9,14 +9,14 @@ export function RatingStars({ value, size = "sm", className }: Props) {
   if (!value) {
     return (
       <span className={cn("text-muted-foreground text-xs", className)}>
-        {es.coleccion.sinValorar}
+        {esColeccion.sinValorar}
       </span>
     );
   }
   return (
     <span
       role="img"
-      aria-label={es.coleccion.valoracionAria(value)}
+      aria-label={esColeccion.valoracionAria(value)}
       className={cn("inline-flex items-center gap-0.5", className)}
     >
       {[1, 2, 3, 4, 5].map((n) => (

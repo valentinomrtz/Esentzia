@@ -1,5 +1,5 @@
-import { es } from "@/lib/i18n/es";
 import { cn } from "@/lib/utils";
+import { esImagenes } from "@/lib/i18n/imagenes";
 
 // Ruido SVG muy suave (feTurbulence) como textura; se superpone con opacidad baja.
 const NOISE =
@@ -14,14 +14,14 @@ type Props = {
 /** Perfume sin imagen: inicial de la marca en Jost light dorado sobre fondo oscuro texturizado. */
 export function BrandPlaceholder({ marca, nombre, className }: Props) {
   const inicial = (marca.trim().match(/\p{L}|\p{N}/u)?.[0] ?? "·").toUpperCase();
-  const etiqueta = `${es.imagenes.inicialDe} ${marca}${nombre ? ` ${nombre}` : ""}`;
+  const etiqueta = `${esImagenes.inicialDe} ${marca}${nombre ? ` ${nombre}` : ""}`;
 
   return (
     <div
       role="img"
       aria-label={etiqueta}
       className={cn(
-        "border-border bg-[radial-gradient(ellipse_at_30%_20%,#241f18,#14110e_70%)] relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg border",
+        "border-border relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg border bg-[radial-gradient(ellipse_at_30%_20%,#241f18,#14110e_70%)]",
         className,
       )}
     >

@@ -19,9 +19,10 @@ import {
 } from "@/components/ui/dialog";
 import { initialFormState } from "@/lib/coleccion/action-state";
 import { formatFecha, ocasionLabel } from "@/lib/coleccion/labels";
-import { es } from "@/lib/i18n/es";
+import { esUso } from "@/lib/i18n/uso";
+import { esComun } from "@/lib/i18n/comun";
 
-const t = es.uso;
+const t = esUso;
 
 export type UsoEntradaData = {
   id: string;
@@ -73,11 +74,11 @@ function EditarDialog({ uso, onClose }: { uso: UsoEntradaData; onClose: () => vo
           <DialogFooter className="gap-2">
             <DialogClose asChild>
               <Button type="button" variant="ghost" disabled={pending}>
-                {es.comun.cancelar}
+                {esComun.cancelar}
               </Button>
             </DialogClose>
             <Button type="submit" disabled={pending}>
-              {pending ? t.guardando : es.comun.guardar}
+              {pending ? t.guardando : esComun.guardar}
             </Button>
           </DialogFooter>
         </form>
@@ -109,7 +110,7 @@ function EliminarDialog({ uso, onClose }: { uso: UsoEntradaData; onClose: () => 
           <DialogFooter className="gap-2">
             <DialogClose asChild>
               <Button type="button" variant="ghost" disabled={pending}>
-                {es.comun.cancelar}
+                {esComun.cancelar}
               </Button>
             </DialogClose>
             <Button type="submit" variant="destructive" disabled={pending}>

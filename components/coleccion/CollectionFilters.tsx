@@ -1,37 +1,24 @@
 "use client";
 
 import { Search, SlidersHorizontal } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { useId, useState, useTransition, type FormEvent } from "react";
-import { NativeSelect } from "@/components/coleccion/NativeSelect";
+import { useId, useTransition, type FormEvent } from "react";
+import { PanelFields } from "@/components/coleccion/FilterFields";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useLazyDialog } from "@/components/ui/lazy-dialog";
 import { buildCollectionHref, filtersFromForm, type Vista } from "@/lib/coleccion/filters";
-import { estacionLabel, momentoLabel, ocasionLabel } from "@/lib/coleccion/labels";
-import { es } from "@/lib/i18n/es";
-import { FAMILIAS } from "@/lib/providers/families";
+import { esColeccion } from "@/lib/i18n/coleccion";
 import type { CollectionFilters } from "@/lib/schemas/collection-filters";
-import {
-  ESTACIONES,
-  ESTADOS_COLECCION,
-  FILTRO_TEXTO_MAX,
-  MOMENTOS,
-  OCASIONES_SUGERIDAS,
-  ORDENES_COLECCION,
-} from "@/lib/schemas/constants";
+import { FILTRO_TEXTO_MAX } from "@/lib/schemas/constants";
 
-const c = es.coleccion;
+// La hoja de filtros (Radix Dialog) no hace falta para el primer pintado: se carga al abrirla.
+const loadFiltersDialog = () => import("@/components/coleccion/FiltersDialog");
+const FiltersDialog = dynamic(loadFiltersDialog, { ssr: false });
+
+const c = esColeccion;
 
 type Props = {
   filters: CollectionFilters;
@@ -40,134 +27,6 @@ type Props = {
   activeCount: number;
 };
 
-/** Campos del panel de filtros (selects nativos: cómodos en móvil y accesibles). */
-function PanelFields({
-  idPrefix,
-  filters,
-  onChange,
-}: {
-  idPrefix: string;
-  filters: CollectionFilters;
-  onChange?: (e: React.ChangeEvent<HTMLSelectElement>) => void;
-}) {
-  const f = filters;
-  // Ocasiones: las sugeridas más la que esté activa si es libre.
-  const ocasiones: string[] = [...OCASIONES_SUGERIDAS];
-  if (f.ocasion && !ocasiones.includes(f.ocasion)) ocasiones.push(f.ocasion);
-  const field = (name: string, label: string, children: React.ReactNode, value: string) => (
-    <div className="grid min-w-0 gap-1.5">
-      <Label htmlFor={`${idPrefix}-${name}`} className="text-muted-foreground text-xs">
-        {label}
-      </Label>
-      <NativeSelect
-        id={`${idPrefix}-${name}`}
-        name={name}
-        defaultValue={value}
-        onChange={onChange}
-        className="h-10"
-      >
-        {children}
-      </NativeSelect>
-    </div>
-  );
-  return (
-    <>
-      {field(
-        "familia",
-        c.familia,
-        <>
-          <option value="">{c.todas}</option>
-          {FAMILIAS.map((x) => (
-            <option key={x.slug} value={x.slug}>
-              {x.label}
-            </option>
-          ))}
-          {f.familia && !FAMILIAS.some((x) => x.slug === f.familia) ? (
-            <option value={f.familia}>{f.familia}</option>
-          ) : null}
-        </>,
-        f.familia ?? "",
-      )}
-      {field(
-        "estacion",
-        c.estacion,
-        <>
-          <option value="">{c.todas}</option>
-          {ESTACIONES.map((x) => (
-            <option key={x} value={x}>
-              {estacionLabel(x)}
-            </option>
-          ))}
-        </>,
-        f.estacion ?? "",
-      )}
-      {field(
-        "momento",
-        c.momento,
-        <>
-          <option value="">{c.todos}</option>
-          {MOMENTOS.map((x) => (
-            <option key={x} value={x}>
-              {momentoLabel(x)}
-            </option>
-          ))}
-        </>,
-        f.momento ?? "",
-      )}
-      {field(
-        "ocasion",
-        c.ocasion,
-        <>
-          <option value="">{c.todas}</option>
-          {ocasiones.map((x) => (
-            <option key={x} value={x}>
-              {ocasionLabel(x)}
-            </option>
-          ))}
-        </>,
-        f.ocasion ?? "",
-      )}
-      {field(
-        "valoracion",
-        c.valoracion,
-        <>
-          <option value="">{c.cualquiera}</option>
-          {[1, 2, 3, 4, 5].map((n) => (
-            <option key={n} value={n}>
-              {c.valoracionDesde(n)}
-            </option>
-          ))}
-        </>,
-        f.valoracion ? String(f.valoracion) : "",
-      )}
-      {field(
-        "estado",
-        c.estado,
-        <>
-          {ESTADOS_COLECCION.map((x) => (
-            <option key={x} value={x}>
-              {c.estados[x]}
-            </option>
-          ))}
-        </>,
-        f.estado,
-      )}
-      {field(
-        "orden",
-        c.orden,
-        <>
-          {ORDENES_COLECCION.map((x) => (
-            <option key={x} value={x}>
-              {c.ordenes[x]}
-            </option>
-          ))}
-        </>,
-        f.orden,
-      )}
-    </>
-  );
-}
-
 /**
  * Búsqueda y filtros. Todo vive en la URL: cada cambio navega a `/coleccion?...`.
  * Escritorio: fila con selects que aplican al cambiar. Móvil: botón "Filtros (n)" con hoja.
@@ -175,7 +34,7 @@ function PanelFields({
 export function CollectionFilters({ filters, vista, activeCount }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const [open, setOpen] = useState(false);
+  const { open, setOpen, mounted, triggerRef, openDialog, restoreFocus } = useLazyDialog();
   const uid = useId();
 
   function go(next: Partial<CollectionFilters>) {
@@ -271,37 +130,31 @@ export function CollectionFilters({ filters, vista, activeCount }: Props) {
         >
           {searchField}
         </form>
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <Button variant="outline" className="shrink-0">
-              <SlidersHorizontal aria-hidden strokeWidth={1.5} />
-              {activeCount > 0 ? `${c.filtros} (${activeCount})` : c.filtros}
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-h-[90dvh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle className="font-serif text-2xl">{c.filtrosTitulo}</DialogTitle>
-              <DialogDescription>{c.filtrosDescripcion}</DialogDescription>
-            </DialogHeader>
-            <form onSubmit={(e) => submit(e, current)} className="grid gap-4">
-              <div className="grid grid-cols-2 gap-3">
-                <PanelFields idPrefix={`${uid}-m`} filters={filters} />
-              </div>
-              <DialogFooter className="gap-2">
-                <DialogClose asChild>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => go({ q: filters.q, orden: filters.orden })}
-                  >
-                    {c.limpiarFiltros}
-                  </Button>
-                </DialogClose>
-                <Button type="submit">{c.aplicar}</Button>
-              </DialogFooter>
-            </form>
-          </DialogContent>
-        </Dialog>
+        <Button
+          ref={triggerRef}
+          type="button"
+          variant="outline"
+          className="shrink-0"
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          onClick={openDialog}
+          onPointerEnter={loadFiltersDialog}
+          onFocus={loadFiltersDialog}
+        >
+          <SlidersHorizontal aria-hidden strokeWidth={1.5} />
+          {activeCount > 0 ? `${c.filtros} (${activeCount})` : c.filtros}
+        </Button>
+        {mounted ? (
+          <FiltersDialog
+            open={open}
+            onOpenChange={setOpen}
+            onCloseAutoFocus={restoreFocus}
+            idPrefix={`${uid}-m`}
+            filters={filters}
+            onSubmit={(e) => submit(e, current)}
+            onClear={() => go({ q: filters.q, orden: filters.orden })}
+          />
+        ) : null}
       </div>
     </div>
   );

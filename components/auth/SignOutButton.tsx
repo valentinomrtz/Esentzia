@@ -4,7 +4,7 @@ import { LogOut } from "lucide-react";
 
 import { signOut } from "@/lib/auth/actions";
 import { clearPrivateCaches } from "@/lib/auth/clear-caches";
-import { es } from "@/lib/i18n/es";
+import { esAuth } from "@/lib/i18n/auth";
 
 /** Antes de la Server Action borra las cachés privadas del service worker (es un POST y el SW no lo ve). */
 async function cerrarSesion() {
@@ -20,7 +20,7 @@ export function SignOutButton() {
         className="text-muted-foreground hover:text-foreground flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm transition-colors"
       >
         <LogOut strokeWidth={1.5} className="size-5" aria-hidden="true" />
-        <span>{es.auth.cerrarSesion}</span>
+        <span>{esAuth.cerrarSesion}</span>
       </button>
     </form>
   );

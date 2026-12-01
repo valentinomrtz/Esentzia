@@ -1,18 +1,14 @@
 "use client";
 
 import { ImageIcon } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { ImagePicker } from "@/components/fragrance/ImagePicker";
+import dynamic from "next/dynamic";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { es } from "@/lib/i18n/es";
+import { useLazyDialog } from "@/components/ui/lazy-dialog";
+import { esFicha } from "@/lib/i18n/ficha";
+
+// El diálogo y el selector de imagen (Radix, canvas, subida) se cargan al pulsar el botón.
+const loadContent = () => import("@/components/coleccion/ChangeImageDialogContent");
+const Content = dynamic(loadContent, { ssr: false });
 
 type Props = {
   fragranceId: string;
@@ -24,38 +20,27 @@ type Props = {
 };
 
 /** "Cambiar imagen": abre el selector de imagen (P3) en un diálogo y refresca la ficha al guardar. */
-export function ChangeImageDialog({
-  fragranceId,
-  marca,
-  nombre,
-  currentUrl,
-  currentBlur,
-  currentAtribucion,
-}: Props) {
-  const router = useRouter();
+export function ChangeImageDialog(props: Props) {
+  const { open, setOpen, mounted, triggerRef, openDialog, restoreFocus } = useLazyDialog();
   return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button variant="outline" className="w-full">
-          <ImageIcon aria-hidden strokeWidth={1.5} />
-          {es.ficha.cambiarImagen}
-        </Button>
-      </DialogTrigger>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="font-serif text-2xl">{es.ficha.cambiarImagen}</DialogTitle>
-          <DialogDescription>{es.ficha.cambiarImagenDescripcion}</DialogDescription>
-        </DialogHeader>
-        <ImagePicker
-          fragranceId={fragranceId}
-          marca={marca}
-          nombre={nombre}
-          currentUrl={currentUrl}
-          currentBlur={currentBlur}
-          currentAtribucion={currentAtribucion}
-          onChange={() => router.refresh()}
-        />
-      </DialogContent>
-    </Dialog>
+    <>
+      <Button
+        ref={triggerRef}
+        type="button"
+        variant="outline"
+        className="w-full"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={openDialog}
+        onPointerEnter={loadContent}
+        onFocus={loadContent}
+      >
+        <ImageIcon aria-hidden strokeWidth={1.5} />
+        {esFicha.cambiarImagen}
+      </Button>
+      {mounted ? (
+        <Content open={open} onOpenChange={setOpen} onCloseAutoFocus={restoreFocus} {...props} />
+      ) : null}
+    </>
   );
 }

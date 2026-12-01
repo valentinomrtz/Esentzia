@@ -1,5 +1,5 @@
-import { es } from "@/lib/i18n/es";
 import { cn } from "@/lib/utils";
+import { esFicha } from "@/lib/i18n/ficha";
 
 type Props = {
   salida: readonly string[];
@@ -22,10 +22,10 @@ export function OlfactoryPyramid({ salida, corazon, fondo }: Props) {
   const notas = { salida, corazon, fondo };
   const niveles = NIVELES.filter((n) => notas[n.key].length > 0);
   if (niveles.length === 0) {
-    return <p className="text-muted-foreground text-sm">{es.ficha.piramideVacia}</p>;
+    return <p className="text-muted-foreground text-sm">{esFicha.piramideVacia}</p>;
   }
   return (
-    <ol aria-label={es.ficha.piramide} className="flex flex-col items-center gap-1.5">
+    <ol aria-label={esFicha.piramide} className="flex flex-col items-center gap-1.5">
       {niveles.map((n) => (
         <li
           key={n.key}
@@ -35,8 +35,8 @@ export function OlfactoryPyramid({ salida, corazon, fondo }: Props) {
             n.width,
           )}
         >
-          <h3 className="label-caps text-brass-text">{es.ficha[n.key]}</h3>
-          <p className="text-foreground/80 mt-0.5 text-xs">{es.ficha[`${n.key}Ayuda`]}</p>
+          <h3 className="label-caps text-brass-text">{esFicha[n.key]}</h3>
+          <p className="text-foreground/80 mt-0.5 text-xs">{esFicha[`${n.key}Ayuda`]}</p>
           <ul className="mt-3 flex flex-wrap justify-center gap-1.5">
             {notas[n.key].map((nota) => (
               <li

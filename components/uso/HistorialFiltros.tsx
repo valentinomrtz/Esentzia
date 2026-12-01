@@ -3,10 +3,10 @@ import { NativeSelect } from "@/components/coleccion/NativeSelect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { es } from "@/lib/i18n/es";
 import { hayFiltros, type UsageFilters } from "@/lib/uso/filters";
+import { esUso } from "@/lib/i18n/uso";
 
-const t = es.uso;
+const t = esUso;
 
 /** Filtros por URL (formulario GET: funciona sin JavaScript). */
 export function HistorialFiltros({

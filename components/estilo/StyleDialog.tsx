@@ -11,25 +11,26 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { es } from "@/lib/i18n/es";
+import { esEstilo } from "@/lib/i18n/estilo";
+import { esComun } from "@/lib/i18n/comun";
 
 /** Demo del diálogo para la guía de estilo. */
 export function StyleDialog() {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="outline">{es.estilo.abrirDialogo}</Button>
+        <Button variant="outline">{esEstilo.abrirDialogo}</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{es.estilo.dialogoTitulo}</DialogTitle>
-          <DialogDescription>{es.estilo.dialogoTexto}</DialogDescription>
+          <DialogTitle>{esEstilo.dialogoTitulo}</DialogTitle>
+          <DialogDescription>{esEstilo.dialogoTexto}</DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <DialogClose asChild>
-            <Button variant="outline">{es.comun.cancelar}</Button>
+            <Button variant="outline">{esComun.cancelar}</Button>
           </DialogClose>
-          <Button variant="destructive">{es.estilo.eliminar}</Button>
+          <Button variant="destructive">{esEstilo.eliminar}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

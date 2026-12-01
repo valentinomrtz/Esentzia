@@ -1,10 +1,10 @@
 import { Skeleton } from "@/components/ui/skeleton";
-import { es } from "@/lib/i18n/es";
+import { esEstados } from "@/lib/i18n/estados";
 
 /** Esqueleto de página: cabecera y bloques de contenido. */
 export function PageSkeleton() {
   return (
-    <div role="status" aria-label={es.estados.cargandoPagina} className="space-y-8">
+    <div role="status" aria-label={esEstados.cargandoPagina} className="space-y-8">
       <div className="space-y-3">
         <Skeleton className="h-10 w-2/3" />
         <Skeleton className="h-4 w-1/2" />

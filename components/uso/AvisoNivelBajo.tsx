@@ -2,9 +2,9 @@ import { TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { isNivelBajo } from "@/lib/coleccion/labels";
 import { listCollection } from "@/lib/db/collection";
-import { es } from "@/lib/i18n/es";
+import { esUso } from "@/lib/i18n/uso";
 
-const t = es.uso;
+const t = esUso;
 
 /** Aviso discreto en Inicio (§5.8): perfumes activos con nivel restante <= 15 %. Sin avisos, no pinta nada. */
 export async function AvisoNivelBajo() {

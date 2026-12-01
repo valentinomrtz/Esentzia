@@ -80,8 +80,10 @@ const SinDato = () => <span className="text-muted-foreground">{es.ficha.sinDato}
 
 const USOS_FICHA = 10;
 
-async function UsosRecientes({ itemId }: { itemId: string }) {
-  const res = await listUsage({ collectionItemId: itemId, limit: USOS_FICHA + 1 });
+type UsosResult = ReturnType<typeof listUsage>;
+
+async function UsosRecientes({ itemId, usos: usosPromise }: { itemId: string; usos: UsosResult }) {
+  const res = await usosPromise;
   if (!res.ok) {
     return <p className="text-muted-foreground text-sm">{es.uso.historialError}</p>;
   }
@@ -125,6 +127,9 @@ async function UsosRecientes({ itemId }: { itemId: string }) {
 
 async function Ficha({ params }: { params: Params }) {
   const { id } = await params;
+  // Los usos recientes no dependen de la ficha: se piden a la vez (el id se valida en la consulta).
+  const usos = listUsage({ collectionItemId: id, limit: USOS_FICHA + 1 });
+  usos.catch(() => undefined); // si la ficha no existe, evita un rechazo sin atender
   const res = await getCollectionItem(id);
   if (!res.ok) {
     if (res.code === "not_found") notFound();
@@ -165,7 +170,7 @@ async function Ficha({ params }: { params: Params }) {
         {es.ficha.volver}
       </Link>
 
-      <div className="animate-enter -mt-6 grid gap-8 md:grid-cols-[minmax(0,22rem)_1fr] md:gap-12">
+      <div className="-mt-6 grid gap-8 md:grid-cols-[minmax(0,22rem)_1fr] md:gap-12">
         <div className="mx-auto w-full max-w-sm space-y-3 md:mx-0 md:max-w-none">
           <FragranceImage
             src={imageUrl}
@@ -323,7 +328,7 @@ async function Ficha({ params }: { params: Params }) {
       </Seccion>
 
       <Seccion id="historial" titulo={es.ficha.historial}>
-        <UsosRecientes itemId={item.id} />
+        <UsosRecientes itemId={item.id} usos={usos} />
       </Seccion>
 
       <footer className="border-border text-muted-foreground space-y-1 border-t pt-6 text-xs">

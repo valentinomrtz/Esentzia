@@ -1,10 +1,10 @@
 import { Skeleton } from "@/components/ui/skeleton";
-import { es } from "@/lib/i18n/es";
+import { esEstados } from "@/lib/i18n/estados";
 
 /** Esqueleto de la ficha: imagen a la izquierda, datos a la derecha. */
 export function FichaSkeleton() {
   return (
-    <div role="status" aria-label={es.estados.cargandoPagina} className="space-y-10">
+    <div role="status" aria-label={esEstados.cargandoPagina} className="space-y-10">
       <Skeleton className="h-5 w-40" />
       <div className="grid gap-8 md:grid-cols-[minmax(0,22rem)_1fr]">
         <Skeleton className="aspect-square w-full rounded-lg" />

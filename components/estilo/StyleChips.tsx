@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { esEstilo } from "@/lib/i18n/estilo";
 
 import { Chip } from "@/components/ui/chip";
-import { es } from "@/lib/i18n/es";
 
-const notas = es.estilo.notas;
+const notas = esEstilo.notas;
 
 /** Demo de chips toggle para la guía de estilo. */
 export function StyleChips() {
@@ -27,8 +27,8 @@ export function StyleChips() {
         ))}
       </div>
       <div className="flex flex-wrap gap-x-2 gap-y-3">
-        <Chip>{es.estilo.chipEstatica}</Chip>
-        <Chip variant="selected">{es.estilo.chipEstaticaSel}</Chip>
+        <Chip>{esEstilo.chipEstatica}</Chip>
+        <Chip variant="selected">{esEstilo.chipEstaticaSel}</Chip>
       </div>
     </div>
   );

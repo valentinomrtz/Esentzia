@@ -20,10 +20,11 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { initialFormState } from "@/lib/coleccion/action-state";
-import { es } from "@/lib/i18n/es";
 import type { EstadoDeseo } from "@/lib/schemas/enums";
+import { esLista } from "@/lib/i18n/lista";
+import { esComun } from "@/lib/i18n/comun";
 
-const t = es.lista;
+const t = esLista;
 
 function CambiarEstado({
   id,
@@ -130,7 +131,7 @@ function Eliminar({ id, nombre }: { id: string; nombre: string }) {
               <DialogFooter className="gap-2">
                 <DialogClose asChild>
                   <Button type="button" variant="ghost" disabled={pending}>
-                    {es.comun.cancelar}
+                    {esComun.cancelar}
                   </Button>
                 </DialogClose>
                 <Button type="submit" variant="destructive" disabled={pending}>

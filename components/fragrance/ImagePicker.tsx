@@ -20,7 +20,8 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { es } from "@/lib/i18n/es";
+import { esImagenes } from "@/lib/i18n/imagenes";
+import { esComun } from "@/lib/i18n/comun";
 import { MAX_IMAGE_BYTES } from "@/lib/images/limits";
 
 /** Vercel rechaza peticiones de más de 4,5 MB: se reduce en el cliente antes de subir. */
@@ -28,7 +29,7 @@ const MAX_UPLOAD_BYTES = 4.5 * 1024 * 1024;
 const RESIZE_SIDE = 2000;
 const RESIZE_QUALITY = 0.85;
 const ACCEPTED = ["image/jpeg", "image/png", "image/webp"];
-const t = es.imagenes;
+const t = esImagenes;
 
 /**
  * Reduce una imagen grande (lado máx. 2000 px, JPEG/WebP al 85 %), respetando la orientación EXIF.
@@ -350,7 +351,7 @@ export function ImagePicker({
           </DialogHeader>
           <DialogFooter>
             <DialogClose asChild>
-              <Button variant="outline">{es.comun.cancelar}</Button>
+              <Button variant="outline">{esComun.cancelar}</Button>
             </DialogClose>
             <Button variant="destructive" onClick={remove}>
               {t.confirmarEliminar}

@@ -1,11 +1,11 @@
 import { CalendarPlus, TriangleAlert } from "lucide-react";
 import Link from "next/link";
+import { esRecomendador } from "@/lib/i18n/recomendador";
 
 import { FragranceImage } from "@/components/fragrance/FragranceImage";
 import { Button } from "@/components/ui/button";
 import type { Motor } from "@/lib/ai/motor";
 import type { RecomendacionRespuesta } from "@/lib/ai/schemas";
-import { es } from "@/lib/i18n/es";
 import {
   enlaceMeLoPongo,
   itemsPorId,
@@ -13,7 +13,7 @@ import {
   type ItemVista,
 } from "@/lib/recomendador/resultados";
 
-const t = es.recomendador;
+const t = esRecomendador;
 
 type Props = {
   respuesta: RecomendacionRespuesta;

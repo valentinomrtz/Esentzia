@@ -1,5 +1,5 @@
 // URLs y chips de filtros de la colección (lógica pura; los valores viven en la URL).
-import { es } from "@/lib/i18n/es";
+import { esColeccion } from "@/lib/i18n/coleccion";
 import { familiaLabel } from "@/lib/providers/families";
 import { collectionFiltersToSearchParams } from "@/lib/schemas/constants";
 import type { CollectionFilters } from "@/lib/schemas/collection-filters";
@@ -33,7 +33,7 @@ export type ActiveFilter = {
 
 /** Filtros activos (todos los visibles como chip, incluida la búsqueda de texto y el estado). */
 export function activeFilters(f: CollectionFilters): ActiveFilter[] {
-  const c = es.coleccion;
+  const c = esColeccion;
   const out: ActiveFilter[] = [];
   const add = (key: FilterKey, label: string) =>
     out.push({ key, label, without: { ...f, [key]: undefined } });

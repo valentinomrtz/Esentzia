@@ -269,16 +269,18 @@ export function buildRecommendationContext(
 
 /** Colección activa + usos recientes de perfumes activos (consulta propia sobre `usage_log`). */
 export async function loadRecommendationData(db: DbClient): Promise<DbResult<RecommendationData>> {
-  const items = await listCollection(db, { estado: "activos" });
+  // Las dos consultas son independientes: se lanzan a la vez (los usos se filtran después).
+  const [items, res] = await Promise.all([
+    listCollection(db, { estado: "activos" }),
+    db
+      .from("usage_log")
+      .select("collection_item_id, fecha, ocasion_texto, valoracion_del_dia, nota, clima")
+      .order("fecha", { ascending: false })
+      .order("creado_en", { ascending: false })
+      .limit(CONTEXT_LIMITS.usosQuery),
+  ]);
   if (!items.ok) return items;
   if (items.data.length === 0) return ok({ items: [], usos: [] });
-
-  const res = await db
-    .from("usage_log")
-    .select("collection_item_id, fecha, ocasion_texto, valoracion_del_dia, nota, clima")
-    .order("fecha", { ascending: false })
-    .order("creado_en", { ascending: false })
-    .limit(CONTEXT_LIMITS.usosQuery);
   if (res.error) return fromPostgrestError(res.error);
 
   const activos = new Set(items.data.map((i) => i.id));

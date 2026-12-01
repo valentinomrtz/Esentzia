@@ -11,12 +11,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { firstError, initialFormState, type FormState } from "@/lib/coleccion/action-state";
 import { escalaLabel, estacionLabel, momentoLabel, ocasionLabel } from "@/lib/coleccion/labels";
 import { addOcasion, ocasionesVisibles, toggleItem } from "@/lib/coleccion/ocasiones";
-import { es } from "@/lib/i18n/es";
 import { ESTACIONES, MOMENTOS } from "@/lib/schemas/constants";
 import type { Estacion, Momento } from "@/lib/schemas/enums";
 import { LIMITS } from "@/lib/schemas/limits";
+import { esFormulario } from "@/lib/i18n/formulario";
+import { esComun } from "@/lib/i18n/comun";
 
-const t = es.formulario;
+const t = esFormulario;
 
 export type CollectionItemFormDefaults = {
   tamano_ml?: number | null;
@@ -326,7 +327,7 @@ export function CollectionItemForm({
         </Button>
         {cancelHref ? (
           <Button asChild variant="ghost">
-            <Link href={cancelHref}>{es.comun.cancelar}</Link>
+            <Link href={cancelHref}>{esComun.cancelar}</Link>
           </Button>
         ) : null}
       </div>

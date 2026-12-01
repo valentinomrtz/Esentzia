@@ -409,10 +409,9 @@ export async function suggestForGapsWith(
 
 /** Colección activa + usos recientes + usos totales por perfume. */
 export async function loadGapsData(db: DbClient): Promise<DbResult<GapsData>> {
-  const d = await loadRecommendationData(db);
+  const [d, stats] = await Promise.all([loadRecommendationData(db), usageStats(db)]);
   if (!d.ok) return d;
   if (d.data.items.length === 0) return ok({ items: [], usos: [], usosPorItem: new Map() });
-  const stats = await usageStats(db);
   const usosPorItem = new Map(
     stats.ok ? stats.data.map((s) => [s.collection_item_id, s.usos]) : [],
   );

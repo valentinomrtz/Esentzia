@@ -3,18 +3,18 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CalendarPlus, Heart, Layers, Sparkles, SquareDashed, type LucideIcon } from "lucide-react";
+import { esNav } from "@/lib/i18n/nav";
 
-import { es } from "@/lib/i18n/es";
 import { cn } from "@/lib/utils";
 
 type NavItem = { href: string; label: string; icon: LucideIcon };
 
 const items: NavItem[] = [
-  { href: "/", label: es.nav.inicio, icon: Sparkles },
-  { href: "/coleccion", label: es.nav.coleccion, icon: Layers },
-  { href: "/registrar", label: es.nav.registrar, icon: CalendarPlus },
-  { href: "/huecos", label: es.nav.huecos, icon: SquareDashed },
-  { href: "/deseos", label: es.nav.deseos, icon: Heart },
+  { href: "/", label: esNav.inicio, icon: Sparkles },
+  { href: "/coleccion", label: esNav.coleccion, icon: Layers },
+  { href: "/registrar", label: esNav.registrar, icon: CalendarPlus },
+  { href: "/huecos", label: esNav.huecos, icon: SquareDashed },
+  { href: "/deseos", label: esNav.deseos, icon: Heart },
 ];
 
 function isActive(pathname: string, href: string) {

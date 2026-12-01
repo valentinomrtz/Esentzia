@@ -1,26 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState, type FormEvent } from "react";
+import { useActionState, useState } from "react";
 import { ChipListInput } from "@/components/coleccion/ChipListInput";
 import { NativeSelect } from "@/components/coleccion/NativeSelect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  firstError,
-  initialFormState,
-  type FieldErrors,
-  type FormState,
-} from "@/lib/coleccion/action-state";
-import { parseFragranceForm } from "@/lib/coleccion/form-data";
-import { es } from "@/lib/i18n/es";
+import { firstError, initialFormState, type FormState } from "@/lib/coleccion/action-state";
 import { FAMILIAS, isFamiliaSlug } from "@/lib/providers/families";
 import { CONCENTRACIONES } from "@/lib/schemas/constants";
 import type { Concentracion } from "@/lib/schemas/enums";
 import { LIMITS } from "@/lib/schemas/limits";
+import { esFormulario } from "@/lib/i18n/formulario";
+import { esEnums } from "@/lib/i18n/enums";
+import { esComun } from "@/lib/i18n/comun";
 
-const t = es.formulario;
+const t = esFormulario;
 
 export type FragranceFormDefaults = {
   marca?: string;
@@ -63,7 +59,6 @@ export function FragranceForm({
 }: FragranceFormProps) {
   const d = defaultValues;
   const [state, formAction, pending] = useActionState(action, initialFormState);
-  const [clientErrors, setClientErrors] = useState<FieldErrors | null>(null);
 
   const [marca, setMarca] = useState(d.marca ?? "");
   const [nombre, setNombre] = useState(d.nombre ?? "");
@@ -76,31 +71,14 @@ export function FragranceForm({
   const [corazon, setCorazon] = useState<string[]>([...(d.notas_corazon ?? [])]);
   const [fondo, setFondo] = useState<string[]>([...(d.notas_fondo ?? [])]);
 
-  const errors = clientErrors ?? state.fieldErrors;
-  const err = (f: string) => firstError(errors, f);
+  const err = (f: string) => firstError(state.fieldErrors, f);
   const eid = (f: string) => `${idPrefix}-${f}-error`;
   const describe = (f: string) => (err(f) ? eid(f) : undefined);
-
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
-    const parsed = parseFragranceForm(new FormData(e.currentTarget));
-    if (!parsed.ok) {
-      e.preventDefault();
-      setClientErrors(parsed.fieldErrors);
-    } else {
-      setClientErrors(null);
-    }
-  }
 
   const familiaLibre = familia !== "" && !isFamiliaSlug(familia) ? familia : null;
 
   return (
-    <form
-      action={formAction}
-      onSubmit={onSubmit}
-      noValidate
-      className="space-y-6"
-      aria-busy={pending}
-    >
+    <form action={formAction} noValidate className="space-y-6" aria-busy={pending}>
       {state.status === "error" && state.message ? (
         <p role="alert" className="text-destructive-text text-sm">
           {state.message}
@@ -203,7 +181,7 @@ export function FragranceForm({
             <option value="">{t.sinConcentracion}</option>
             {CONCENTRACIONES.map((c) => (
               <option key={c} value={c}>
-                {es.enums.concentracion[c]}
+                {esEnums.concentracion[c]}
               </option>
             ))}
           </NativeSelect>
@@ -252,7 +230,7 @@ export function FragranceForm({
         errorId={eid("notas_fondo")}
       />
 
-      {clientErrors ? (
+      {state.fieldErrors ? (
         <p role="alert" className="text-destructive-text text-sm">
           {t.revisaCampos}
         </p>
@@ -264,7 +242,7 @@ export function FragranceForm({
         </Button>
         {cancelHref ? (
           <Button asChild variant="ghost">
-            <Link href={cancelHref}>{es.comun.cancelar}</Link>
+            <Link href={cancelHref}>{esComun.cancelar}</Link>
           </Button>
         ) : null}
       </div>

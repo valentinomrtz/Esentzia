@@ -16,9 +16,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { initialFormState } from "@/lib/coleccion/action-state";
-import { es } from "@/lib/i18n/es";
+import { esUso } from "@/lib/i18n/uso";
+import { esComun } from "@/lib/i18n/comun";
 
-const t = es.uso;
+const t = esUso;
 
 export type RegistrarItem = {
   id: string;
@@ -81,7 +82,7 @@ function HojaUso({
       />
       <DialogFooter className="bg-popover sticky -bottom-6 -mx-6 -mb-6 gap-2 border-t px-6 py-4">
         <Button type="button" variant="ghost" onClick={onClose} disabled={pending}>
-          {es.comun.cancelar}
+          {esComun.cancelar}
         </Button>
         <Button type="submit" disabled={pending}>
           {pending ? t.guardando : t.guardar}

@@ -3,6 +3,9 @@
 import { Check, ExternalLink, Plus, Sparkles, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
+import { esHuecos } from "@/lib/i18n/huecos";
+import { esComun } from "@/lib/i18n/comun";
+import { esLista } from "@/lib/i18n/lista";
 
 import { anadirSugerenciaADeseos, pedirSugerencias } from "@/app/(app)/actions/huecos";
 import { ShopButtons } from "@/components/deseos/ShopButtons";
@@ -21,10 +24,9 @@ import {
   motivoParaDeseos,
   PRESUPUESTO_DEFECTO,
 } from "@/lib/huecos/vista";
-import { es } from "@/lib/i18n/es";
 import { FAMILIAS, type FamiliaSlug } from "@/lib/providers/families";
 
-const t = es.huecos;
+const t = esHuecos;
 const SELECT =
   "border-input bg-card h-11 w-full rounded-lg border px-3 text-base md:text-sm focus-visible:outline-none focus-visible:ring-3";
 
@@ -55,7 +57,7 @@ export function Sugerencias({ familiaInicial }: { familiaInicial: FamiliaSlug | 
           r.ok ? { tipo: "ok", data: r.data } : { tipo: "error", code: r.code, message: r.message },
         );
       } catch {
-        setEstado({ tipo: "error", code: "api_error", message: es.comun.error });
+        setEstado({ tipo: "error", code: "api_error", message: esComun.error });
       }
     });
   }
@@ -329,7 +331,7 @@ function Tarjeta({ s, familia }: { s: SugerenciaVerificada; familia: FamiliaVeri
         >
           {t.fichaProveedor}
           <ExternalLink aria-hidden strokeWidth={1.5} className="size-3.5" />
-          <span className="sr-only"> ({es.lista.abreNueva})</span>
+          <span className="sr-only"> ({esLista.abreNueva})</span>
         </a>
       ) : null}
       <ShopButtons marca={s.marca} nombre={s.nombre} />

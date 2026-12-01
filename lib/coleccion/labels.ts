@@ -1,5 +1,5 @@
 // Etiquetas en español de los enums y reglas de presentación (lógica pura, sin React).
-import { es } from "@/lib/i18n/es";
+import { esEnums } from "@/lib/i18n/enums";
 import type { Concentracion, Estacion, Momento } from "@/lib/schemas/enums";
 
 /** Por debajo (o igual) de este porcentaje se avisa de que queda poco. */
@@ -9,16 +9,16 @@ export const isNivelBajo = (nivel: number | null | undefined): boolean =>
   typeof nivel === "number" && nivel <= NIVEL_BAJO_MAX;
 
 export const concentracionLabel = (c: Concentracion | null | undefined): string | null =>
-  c ? es.enums.concentracion[c] : null;
+  c ? esEnums.concentracion[c] : null;
 
-export const estacionLabel = (e: Estacion): string => es.enums.estacion[e];
-export const momentoLabel = (m: Momento): string => es.enums.momento[m];
+export const estacionLabel = (e: Estacion): string => esEnums.estacion[e];
+export const momentoLabel = (m: Momento): string => esEnums.momento[m];
 
 const ucfirst = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
 /** Ocasión sugerida → etiqueta; ocasión libre → texto con la primera en mayúscula. */
 export function ocasionLabel(o: string): string {
-  const known = (es.enums.ocasion as Record<string, string>)[o];
+  const known = (esEnums.ocasion as Record<string, string>)[o];
   return known ?? ucfirst(o);
 }
 
@@ -28,7 +28,7 @@ export function escalaLabel(
   value: number | null | undefined,
 ): string | null {
   if (!value || !Number.isInteger(value) || value < 1 || value > 5) return null;
-  return es.enums[kind][value - 1] ?? null;
+  return esEnums[kind][value - 1] ?? null;
 }
 
 /** Fecha AAAA-MM-DD → "5 de marzo de 2024" (sin desfases de zona horaria). */

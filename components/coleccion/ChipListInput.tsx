@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { splitList } from "@/lib/coleccion/lists";
-import { es } from "@/lib/i18n/es";
+import { esFormulario } from "@/lib/i18n/formulario";
 
 type Props = {
   /** Nombre del campo: se envía un valor por elemento (`formData.getAll(name)`). */
@@ -56,7 +56,7 @@ export function ChipListInput({
                 {v}
                 <button
                   type="button"
-                  aria-label={es.formulario.listaQuitar(v)}
+                  aria-label={esFormulario.listaQuitar(v)}
                   onClick={() => onChange(value.filter((x) => x !== v))}
                   className="hover:bg-muted relative inline-flex size-6 items-center justify-center rounded-full before:absolute before:-inset-2.5 before:content-['']"
                 >
@@ -86,7 +86,7 @@ export function ChipListInput({
           }
         }}
         onBlur={() => commit(draft)}
-        placeholder={es.formulario.listaAyuda}
+        placeholder={esFormulario.listaAyuda}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
         disabled={value.length >= maxItems}

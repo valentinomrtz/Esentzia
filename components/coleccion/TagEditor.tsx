@@ -7,8 +7,9 @@ import { Chip } from "@/components/ui/chip";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { addOcasion, toggleItem } from "@/lib/coleccion/ocasiones";
-import { es } from "@/lib/i18n/es";
 import { LIMITS } from "@/lib/schemas/limits";
+import { esFicha } from "@/lib/i18n/ficha";
+import { esFormulario } from "@/lib/i18n/formulario";
 
 type Props = {
   itemId: string;
@@ -39,7 +40,7 @@ export function TagEditor({ itemId, campo, legend, options, selected, allowCusto
         const res = await updateTagsAction(itemId, campo, next);
         if (!res.ok) setError(res.message);
       } catch {
-        setError(es.ficha.etiquetasError);
+        setError(esFicha.etiquetasError);
       }
     });
   }
@@ -77,13 +78,13 @@ export function TagEditor({ itemId, campo, legend, options, selected, allowCusto
         <div className="flex max-w-sm items-end gap-2">
           <div className="grid flex-1 gap-2">
             <Label htmlFor={inputId} className="text-muted-foreground">
-              {es.formulario.ocasionLibre}
+              {esFormulario.ocasionLibre}
             </Label>
             <Input
               id={inputId}
               value={draft}
               maxLength={LIMITS.etiquetasOcasion.len}
-              placeholder={es.formulario.ocasionLibrePlaceholder}
+              placeholder={esFormulario.ocasionLibrePlaceholder}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
@@ -94,7 +95,7 @@ export function TagEditor({ itemId, campo, legend, options, selected, allowCusto
             />
           </div>
           <Button type="button" variant="outline" onClick={addCustom}>
-            {es.formulario.anadirOcasion}
+            {esFormulario.anadirOcasion}
           </Button>
         </div>
       ) : null}

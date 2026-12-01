@@ -5,7 +5,7 @@ import { TriangleAlert } from "lucide-react";
 
 import { StatusScreen } from "@/components/layout/StatusScreen";
 import { Button } from "@/components/ui/button";
-import { es } from "@/lib/i18n/es";
+import { esEstados } from "@/lib/i18n/estados";
 
 export default function Error({
   reset,
@@ -16,12 +16,12 @@ export default function Error({
   return (
     <StatusScreen
       icon={<TriangleAlert strokeWidth={1.25} className="size-10" />}
-      title={es.estados.errorTitulo}
-      description={es.estados.errorTexto}
+      title={esEstados.errorTitulo}
+      description={esEstados.errorTexto}
     >
-      <Button onClick={() => reset()}>{es.estados.reintentar}</Button>
+      <Button onClick={() => reset()}>{esEstados.reintentar}</Button>
       <Button variant="outline" asChild>
-        <Link href="/">{es.estados.volverInicio}</Link>
+        <Link href="/">{esEstados.volverInicio}</Link>
       </Button>
     </StatusScreen>
   );

@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { esNav } from "@/lib/i18n/nav";
 
 import { Wordmark } from "@/components/brand/Wordmark";
 import { NavLinks } from "@/components/layout/NavLinks";
-import { es } from "@/lib/i18n/es";
 import { cn } from "@/lib/utils";
 
 type AppShellProps = {
@@ -19,7 +19,7 @@ export function AppShell({ children, footerSlot }: AppShellProps) {
         href="#contenido"
         className="focus:bg-primary focus:text-primary-foreground sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-lg focus:px-4 focus:py-3 focus:text-sm"
       >
-        {es.nav.saltar}
+        {esNav.saltar}
       </a>
 
       {/* Navegación lateral (md+) */}
@@ -27,7 +27,7 @@ export function AppShell({ children, footerSlot }: AppShellProps) {
         <Link href="/" className="text-brass-light mb-10 block px-3">
           <Wordmark size={16} />
         </Link>
-        <nav aria-label={es.nav.principal}>
+        <nav aria-label={esNav.principal}>
           {/* NavLinks usa usePathname: con Cache Components debe ir en Suspense. */}
           <Suspense fallback={null}>
             <NavLinks variant="side" />
@@ -59,7 +59,7 @@ export function AppShell({ children, footerSlot }: AppShellProps) {
 
       {/* Navegación inferior (móvil) */}
       <nav
-        aria-label={es.nav.principal}
+        aria-label={esNav.principal}
         className="border-border bg-background/95 fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
       >
         <Suspense fallback={null}>

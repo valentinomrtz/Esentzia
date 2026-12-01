@@ -1,5 +1,6 @@
 import { Plus, Sparkles } from "lucide-react";
 import Link from "next/link";
+import { esHuecos } from "@/lib/i18n/huecos";
 
 import { obtenerAnalisis } from "@/app/(app)/actions/huecos";
 import { Sugerencias } from "@/components/huecos/Sugerencias";
@@ -8,11 +9,10 @@ import { Chip } from "@/components/ui/chip";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { CoberturaFamilia } from "@/lib/ai/gaps/analysis";
 import { resumenCobertura } from "@/lib/huecos/vista";
-import { es } from "@/lib/i18n/es";
 import type { FamiliaSlug } from "@/lib/providers/families";
 import { cn } from "@/lib/utils";
 
-const t = es.huecos;
+const t = esHuecos;
 
 const BARRA: Record<CoberturaFamilia["nivel"], string> = {
   ausente: "bg-destructive/70",
@@ -54,7 +54,7 @@ export async function Analisis({ familiaInicial }: { familiaInicial: FamiliaSlug
 
   return (
     <div className="space-y-10">
-      <section aria-labelledby="cobertura" className="animate-enter space-y-4">
+      <section aria-labelledby="cobertura" className="space-y-4">
         <h2 id="cobertura" className="font-serif text-3xl">
           {resumenCobertura(cubiertas, a.cobertura.length)}
         </h2>

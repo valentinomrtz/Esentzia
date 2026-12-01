@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { BrandPlaceholder } from "@/components/fragrance/BrandPlaceholder";
-import { es } from "@/lib/i18n/es";
 import { cn } from "@/lib/utils";
+import { esImagenes } from "@/lib/i18n/imagenes";
 
 type Props = {
   /** URL firmada (ver `getSignedImageUrls`). Sin URL se muestra el placeholder de marca. */
@@ -38,11 +38,13 @@ export function FragranceImage({
     >
       <Image
         src={src}
-        alt={`${es.imagenes.altDe} ${marca}${nombre ? ` ${nombre}` : ""}`}
+        alt={`${esImagenes.altDe} ${marca}${nombre ? ` ${nombre}` : ""}`}
         fill
         sizes={sizes}
         className="object-cover"
-        {...(priority ? { priority: true } : { loading: "lazy" as const })}
+        {...(priority
+          ? { priority: true, fetchPriority: "high" as const }
+          : { loading: "lazy" as const })}
         {...(blur ? { placeholder: "blur" as const, blurDataURL: blur } : {})}
       />
     </div>

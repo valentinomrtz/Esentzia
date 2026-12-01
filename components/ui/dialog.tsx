@@ -3,10 +3,10 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { Dialog as DialogPrimitive } from "radix-ui";
+import { esComun } from "@/lib/i18n/comun";
 
 import { Button } from "@/components/ui/button";
 import { XIcon } from "lucide-react";
-import { es } from "@/lib/i18n/es";
 
 function Dialog({ ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />;
@@ -64,7 +64,7 @@ function DialogContent({
           <DialogPrimitive.Close data-slot="dialog-close" asChild>
             <Button variant="ghost" className="absolute top-2 right-2" size="icon">
               <XIcon strokeWidth={1.5} />
-              <span className="sr-only">{es.comun.cerrar}</span>
+              <span className="sr-only">{esComun.cerrar}</span>
             </Button>
           </DialogPrimitive.Close>
         )}
@@ -99,7 +99,7 @@ function DialogFooter({
       {children}
       {showCloseButton && (
         <DialogPrimitive.Close asChild>
-          <Button variant="outline">{es.comun.cerrar}</Button>
+          <Button variant="outline">{esComun.cerrar}</Button>
         </DialogPrimitive.Close>
       )}
     </div>

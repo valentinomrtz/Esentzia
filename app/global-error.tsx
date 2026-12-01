@@ -3,7 +3,7 @@
 import "./globals.css";
 
 import { Wordmark } from "@/components/brand/Wordmark";
-import { es } from "@/lib/i18n/es";
+import { esEstados } from "@/lib/i18n/estados";
 
 /** Último recurso: sustituye al layout raíz, así que define html y body. */
 export default function GlobalError({
@@ -20,16 +20,14 @@ export default function GlobalError({
             <Wordmark size={14} />
           </p>
           <div className="bg-brass my-5 h-px w-12" aria-hidden="true" />
-          <h1 className="font-serif text-3xl text-balance">
-            {es.estados.errorTitulo}
-          </h1>
-          <p className="text-muted-foreground mt-3 text-pretty">{es.estados.errorTexto}</p>
+          <h1 className="font-serif text-3xl text-balance">{esEstados.errorTitulo}</h1>
+          <p className="text-muted-foreground mt-3 text-pretty">{esEstados.errorTexto}</p>
           <button
             type="button"
             onClick={() => reset()}
             className="bg-primary text-primary-foreground mt-8 inline-flex h-11 items-center rounded-lg px-5 text-sm font-medium"
           >
-            {es.estados.reintentar}
+            {esEstados.reintentar}
           </button>
         </main>
       </body>

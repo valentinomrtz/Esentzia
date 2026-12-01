@@ -9,11 +9,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { firstError, initialFormState, type FormState } from "@/lib/coleccion/action-state";
-import { es } from "@/lib/i18n/es";
 import { FAMILIAS, isFamiliaSlug } from "@/lib/providers/families";
 import { LIMITS } from "@/lib/schemas/limits";
+import { esLista } from "@/lib/i18n/lista";
+import { esFormulario } from "@/lib/i18n/formulario";
 
-const t = es.lista;
+const t = esLista;
 
 export type DeseoFormDefaults = {
   marca?: string;
@@ -100,7 +101,7 @@ export function DeseoForm({
           aria-invalid={err("familia_olfativa") ? true : undefined}
           aria-describedby={err("familia_olfativa") ? eid("familia_olfativa") : undefined}
         >
-          <option value="">{es.formulario.sinFamilia}</option>
+          <option value="">{esFormulario.sinFamilia}</option>
           {familiaLibre ? <option value={familiaLibre}>{familiaLibre}</option> : null}
           {FAMILIAS.map((f) => (
             <option key={f.slug} value={f.slug}>
@@ -153,7 +154,7 @@ export function DeseoForm({
 
       {state.status === "error" && state.fieldErrors ? (
         <p role="alert" className="text-destructive-text text-sm">
-          {es.formulario.revisaCampos}
+          {esFormulario.revisaCampos}
         </p>
       ) : null}
 

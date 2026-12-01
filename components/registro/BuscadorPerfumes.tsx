@@ -14,7 +14,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
-import { es } from "@/lib/i18n/es";
 import {
   canSearch,
   canSearchFallback,
@@ -30,8 +29,11 @@ import {
 } from "@/lib/nuevo/search-state";
 import { familiaLabel } from "@/lib/providers/families";
 import type { ProviderSearchResult } from "@/lib/providers/types";
+import { esNuevo } from "@/lib/i18n/nuevo";
+import { esLista } from "@/lib/i18n/lista";
+import { esComun } from "@/lib/i18n/comun";
 
-const t = es.nuevo;
+const t = esNuevo;
 const DEBOUNCE_MS = 350;
 
 function ResultRow({
@@ -98,10 +100,10 @@ function ResultRow({
             <Heart aria-hidden strokeWidth={1.5} />
           )}
           {wishState === "done"
-            ? es.lista.anadidoDeseo
+            ? esLista.anadidoDeseo
             : wishState === "busy"
-              ? es.lista.anadiendoDeseo
-              : es.lista.anadirDeseo}
+              ? esLista.anadiendoDeseo
+              : esLista.anadirDeseo}
           <span className="sr-only">
             {" "}
             {result.marca} {result.nombre}
@@ -250,7 +252,7 @@ export function BuscadorPerfumes({ initialQuery = "" }: { initialQuery?: string 
       setWish((w) => ({ ...w, [key]: "done" }));
     } else {
       setWish((w) => Object.fromEntries(Object.entries(w).filter(([k]) => k !== key)));
-      setSaveError(res.message || es.lista.errorDeseo);
+      setSaveError(res.message || esLista.errorDeseo);
     }
   }
 
@@ -397,7 +399,7 @@ export function BuscadorPerfumes({ initialQuery = "" }: { initialQuery?: string 
                           variant="outline"
                           onClick={() => setConfirming(false)}
                         >
-                          {es.comun.cancelar}
+                          {esComun.cancelar}
                         </Button>
                       </div>
                     </div>
