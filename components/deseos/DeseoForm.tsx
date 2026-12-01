@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { ChipListInput } from "@/components/coleccion/ChipListInput";
+import { useNativeValidation } from "@/components/coleccion/native-validation";
 import { NativeSelect } from "@/components/coleccion/NativeSelect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -50,12 +51,14 @@ export function DeseoForm({
   const [state, formAction, pending] = useActionState(action, initialFormState);
   const [familia, setFamilia] = useState(d.familia_olfativa ?? "");
   const [notas, setNotas] = useState<string[]>([...(d.acordes ?? [])]);
-  const err = (f: string) => firstError(state.fieldErrors, f);
+  const nv = useNativeValidation();
+  const errors = nv.merge(state.fieldErrors);
+  const err = (f: string) => firstError(errors, f);
   const eid = (f: string) => `${idPrefix}-${f}-error`;
   const familiaLibre = familia !== "" && !isFamiliaSlug(familia) ? familia : null;
 
   return (
-    <form action={formAction} noValidate className="space-y-6" aria-busy={pending}>
+    <form action={formAction} {...nv.formProps} className="space-y-6" aria-busy={pending}>
       {state.status === "error" && state.message ? (
         <p role="alert" className="text-destructive-text text-sm">
           {state.message}
@@ -143,7 +146,11 @@ export function DeseoForm({
         <Input
           id={`${idPrefix}-precio`}
           name="precio_objetivo"
+          type="number"
           inputMode="decimal"
+          min={0}
+          max={LIMITS.precioObjetivo.max}
+          step="any"
           placeholder={t.precioPlaceholder}
           defaultValue={d.precio_objetivo != null ? String(d.precio_objetivo) : ""}
           aria-invalid={err("precio_objetivo") ? true : undefined}
@@ -152,7 +159,7 @@ export function DeseoForm({
         <FieldError id={eid("precio_objetivo")} message={err("precio_objetivo")} />
       </div>
 
-      {state.status === "error" && state.fieldErrors ? (
+      {errors ? (
         <p role="alert" className="text-destructive-text text-sm">
           {esFormulario.revisaCampos}
         </p>

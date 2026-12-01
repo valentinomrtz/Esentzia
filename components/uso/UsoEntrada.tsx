@@ -6,6 +6,7 @@ import { useActionState, useEffect, useState } from "react";
 import { editarUsoAction, eliminarUsoAction } from "@/app/(app)/registrar/actions";
 import { RatingStars } from "@/components/coleccion/RatingStars";
 import { FragranceImage } from "@/components/fragrance/FragranceImage";
+import { useNativeValidation } from "@/components/coleccion/native-validation";
 import { UsoFields } from "@/components/uso/UsoFields";
 import { Button } from "@/components/ui/button";
 import {
@@ -42,6 +43,7 @@ function EditarDialog({ uso, onClose }: { uso: UsoEntradaData; onClose: () => vo
     editarUsoAction.bind(null, uso.id),
     initialFormState,
   );
+  const nv = useNativeValidation();
   useEffect(() => {
     if (state.status === "success") onClose();
   }, [state, onClose]);
@@ -54,7 +56,7 @@ function EditarDialog({ uso, onClose }: { uso: UsoEntradaData; onClose: () => vo
             {uso.marca} · {uso.nombre}
           </DialogDescription>
         </DialogHeader>
-        <form action={action} className="space-y-6" aria-busy={pending}>
+        <form action={action} {...nv.formProps} className="space-y-6" aria-busy={pending}>
           {state.status === "error" && state.message ? (
             <p role="alert" className="text-destructive-text text-sm">
               {state.message}
@@ -63,7 +65,7 @@ function EditarDialog({ uso, onClose }: { uso: UsoEntradaData; onClose: () => vo
           <UsoFields
             idPrefix={`uso-${uso.id}`}
             fechaVisible
-            errors={state.fieldErrors}
+            errors={nv.merge(state.fieldErrors)}
             defaults={{
               fecha: uso.fecha,
               ocasion_texto: uso.ocasion_texto,

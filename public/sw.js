@@ -7,10 +7,12 @@
  *   sesión (el botón usa una Server Action POST que el SW no ve) y al montar /login
  *   (lib/auth/clear-caches.ts). El SW, además, los borra ante una navegación a /auth/signout.
  * - Sube VERSION al cambiar la lógica de caché: en `activate` se borran las cachés esentzia-*
- *   de otras versiones. */
+ *   de otras versiones.
+ * - Web Push (recordatorio semanal): `push` muestra la notificación y `notificationclick` abre o
+ *   enfoca la app en la URL del mensaje (solo rutas del propio origen). No toca las cachés. */
 "use strict";
 
-var VERSION = "v2";
+var VERSION = "v3";
 var CACHE_SHELL = "esentzia-shell-" + VERSION;
 var CACHE_PAGES = "esentzia-pages-" + VERSION;
 var CACHE_STATIC = "esentzia-static-" + VERSION;
@@ -63,11 +65,23 @@ function normalizeCacheKey(rawUrl, origin) {
   return null;
 }
 
+/**
+ * `Cache-Control: no-store` explícito (p. ej. el de /compartido). Next envía en sus páginas
+ * dinámicas `private, no-cache, no-store, ...`: esas siguen siendo cacheables (privadas, las
+ * borra el cliente al cerrar sesión) para que funcione el modo sin conexión.
+ */
+function isExplicitNoStore(response) {
+  var cc = (response.headers && response.headers.get("Cache-Control")) || "";
+  return /no-store/i.test(cc) && !/no-cache/i.test(cc);
+}
+
 function isCacheablePage(url, response) {
   return (
     response.status === 200 &&
     !response.redirected &&
     url.pathname !== "/login" &&
+    url.pathname.indexOf("/compartido/") !== 0 &&
+    !isExplicitNoStore(response) &&
     url.pathname.indexOf("/auth/") !== 0 &&
     url.pathname !== "/offline"
   );
@@ -111,6 +125,37 @@ function stamped(response) {
 function isFresh(response) {
   var at = Number(response.headers.get(STAMP));
   return !at || Date.now() - at < THUMB_MAX_AGE_MS;
+}
+
+var PUSH_DEFAULT = { title: "Esentzia", body: "", url: "/", tag: "esentzia" };
+
+/**
+ * Ruta interna segura ("/algo"); si no, "/". Rechaza "//host", barras invertidas, espacios y
+ * controles (el parser de URL quita los tabuladores: "/<TAB>/host" acabaría en otro origen).
+ */
+function safePath(raw) {
+  return typeof raw === "string" && raw.length <= 300 && /^\/(?!\/)[^\s\\]*$/.test(raw) ? raw : "/";
+}
+
+/** Texto acotado; si no es texto, el valor por defecto. */
+function shortText(raw, max, fallback) {
+  return typeof raw === "string" && raw.trim() !== "" ? raw.slice(0, max) : fallback;
+}
+
+/** Datos del mensaje push (JSON enviado por el servidor) normalizados y acotados. */
+function parsePushPayload(text) {
+  var data = {};
+  try {
+    data = JSON.parse(text || "{}") || {};
+  } catch {
+    data = {};
+  }
+  return {
+    title: shortText(data.title, 80, PUSH_DEFAULT.title),
+    body: shortText(data.body, 200, PUSH_DEFAULT.body),
+    url: safePath(data.url),
+    tag: shortText(data.tag, 64, PUSH_DEFAULT.tag),
+  };
 }
 
 var FALLBACK_HTML =
@@ -245,6 +290,41 @@ if (typeof self !== "undefined" && typeof ServiceWorkerGlobalScope !== "undefine
     );
   });
 
+  self.addEventListener("push", function (event) {
+    var p = parsePushPayload(event.data ? event.data.text() : "");
+    event.waitUntil(
+      self.registration.showNotification(p.title, {
+        body: p.body,
+        icon: "/icons/icon-192.png",
+        badge: "/icons/icon-192.png",
+        tag: p.tag,
+        lang: "es",
+        data: { url: p.url },
+      }),
+    );
+  });
+
+  self.addEventListener("notificationclick", function (event) {
+    event.notification.close();
+    var data = event.notification.data || {};
+    var resolved = new URL(safePath(data.url), self.location.origin);
+    var target =
+      resolved.origin === self.location.origin ? resolved.href : self.location.origin + "/";
+    event.waitUntil(
+      self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (list) {
+        for (var i = 0; i < list.length; i++) {
+          var c = list[i];
+          if (new URL(c.url).origin !== self.location.origin) continue;
+          // Una ventana de la app ya abierta: se enfoca y se lleva a la URL.
+          return c.focus().then(function (w) {
+            return w && "navigate" in w ? w.navigate(target) : w;
+          });
+        }
+        return self.clients.openWindow(target);
+      }),
+    );
+  });
+
   self.addEventListener("fetch", function (event) {
     var req = event.request;
     if (req.method !== "GET") return; // Server Actions y demás POST: siempre a la red
@@ -281,5 +361,7 @@ if (typeof module !== "undefined" && module.exports) {
     isCacheablePage: isCacheablePage,
     putFresh: putFresh,
     trim: trim,
+    parsePushPayload: parsePushPayload,
+    safePath: safePath,
   };
 }

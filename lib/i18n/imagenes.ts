@@ -27,4 +27,21 @@ export const esImagenes = {
   errorGenerico: "No se pudo guardar la imagen. Inténtalo de nuevo.",
   atribucion: "Origen de la imagen",
   inicialDe: "Sin imagen de",
+  // Fotos propuestas (Open Beauty Facts y Openverse)
+  buscarFoto: "Buscar foto",
+  buscandoFotos: "Buscando fotos del frasco…",
+  propuestasTitulo: "Fotos propuestas",
+  propuestasAyuda:
+    "Fotos con licencia libre de Open Beauty Facts u Openverse. Elige una o ninguna: se guardará recortada en tu colección.",
+  sinPropuestas:
+    "No hemos encontrado ninguna foto con licencia libre. Sube la tuya o pega una URL.",
+  errorBuscarFotos: "No se pudieron buscar fotos ahora mismo. Inténtalo más tarde.",
+  usarFoto: "Usar esta foto",
+  usarFotoDe: (n: number, autor: string) => `Usar esta foto (${n}, ${autor})`,
+  ningunaFoto: "Ninguna me sirve",
+  fotoPropuestaAlt: (n: number) => `Foto propuesta ${n}`,
+  verOrigen: "ver origen",
+  abreNuevaPestana: "(se abre en una pestaña nueva)",
+  licencia: "Licencia",
+  adaptada: "(adaptada)",
 } as const;

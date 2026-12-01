@@ -1,3 +1,4 @@
+import { Settings } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { esNav } from "@/lib/i18n/nav";
@@ -35,6 +36,13 @@ export function AppShell({ children, footerSlot }: AppShellProps) {
           </Suspense>
         </nav>
         <div className="mt-auto">
+          <Link
+            href="/ajustes"
+            className="text-muted-foreground hover:text-foreground mb-2 flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm transition-colors"
+          >
+            <Settings strokeWidth={1.5} className="size-6" aria-hidden="true" />
+            <span>{esNav.ajustes}</span>
+          </Link>
           <ThemeToggle variant="grupo" className="mb-2 px-1" />
           {footerSlot}
         </div>
@@ -47,6 +55,13 @@ export function AppShell({ children, footerSlot }: AppShellProps) {
             <Wordmark size={13} />
           </Link>
           <div className="flex items-center">
+            <Link
+              href="/ajustes"
+              aria-label={esNav.ajustes}
+              className="text-muted-foreground hover:text-foreground flex size-11 items-center justify-center rounded-lg transition-colors"
+            >
+              <Settings strokeWidth={1.5} className="size-5" aria-hidden="true" />
+            </Link>
             <ThemeToggle />
             {footerSlot}
           </div>

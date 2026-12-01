@@ -17,6 +17,8 @@ type Props = {
   currentUrl: string | null;
   currentBlur: string | null;
   currentAtribucion: string | null;
+  currentFuenteUrl: string | null;
+  currentLicenciaUrl: string | null;
 };
 
 /** "Cambiar imagen": abre el selector de imagen (P3) en un diálogo y refresca la ficha al guardar. */

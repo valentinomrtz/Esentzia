@@ -28,6 +28,9 @@ export type ImageActionResult =
       thumbUrl: string | null;
       blur: string | null;
       atribucion: string | null;
+      /** Enlaces de la atribución (solo fotos propuestas). */
+      fuenteUrl: string | null;
+      licenciaUrl: string | null;
     }
   | { ok: false; code: ImageActionErrorCode; message: string };
 
@@ -37,13 +40,22 @@ export const imageFail = (code: ImageActionErrorCode, message: string): ImageAct
   message,
 });
 
+/** Atribución que se guarda con la imagen. Los enlaces solo existen en fotos propuestas. */
+export type ImageAttribution = {
+  texto: string | null;
+  fuenteUrl?: string | null;
+  licenciaUrl?: string | null;
+};
+
 export async function assignImage(
   userId: string,
   fragranceId: string,
   buffer: Buffer,
-  origen: "subida" | "url",
-  atribucion: string | null,
+  origen: "subida" | "url" | "proveedor",
+  atribucion: ImageAttribution,
 ): Promise<ImageActionResult> {
+  const fuenteUrl = atribucion.fuenteUrl ?? null;
+  const licenciaUrl = atribucion.licenciaUrl ?? null;
   const frag = await getFragrance(fragranceId);
   if (!frag.ok) return imageFail(frag.code, frag.message);
 
@@ -66,7 +78,9 @@ export async function assignImage(
     imagen_thumb_path: up.data.imagen_thumb_path,
     imagen_blur: processed.blur,
     imagen_origen: origen,
-    imagen_atribucion: atribucion,
+    imagen_atribucion: atribucion.texto,
+    imagen_fuente_url: fuenteUrl,
+    imagen_licencia_url: licenciaUrl,
   });
   if (!upd.ok) {
     await removeImages([up.data.imagen_path, up.data.imagen_thumb_path]);
@@ -81,7 +95,9 @@ export async function assignImage(
     url: urls[up.data.imagen_path] ?? null,
     thumbUrl: urls[up.data.imagen_thumb_path] ?? null,
     blur: processed.blur,
-    atribucion,
+    atribucion: atribucion.texto,
+    fuenteUrl,
+    licenciaUrl,
   };
 }
 
@@ -95,9 +111,20 @@ export async function clearImage(fragranceId: string): Promise<ImageActionResult
     imagen_blur: null,
     imagen_origen: null,
     imagen_atribucion: null,
+    imagen_fuente_url: null,
+    imagen_licencia_url: null,
   });
   if (!upd.ok) return imageFail(upd.code, upd.message);
 
   await removeImages([frag.data.imagen_path, frag.data.imagen_thumb_path]);
-  return { ok: true, fragranceId, url: null, thumbUrl: null, blur: null, atribucion: null };
+  return {
+    ok: true,
+    fragranceId,
+    url: null,
+    thumbUrl: null,
+    blur: null,
+    atribucion: null,
+    fuenteUrl: null,
+    licenciaUrl: null,
+  };
 }

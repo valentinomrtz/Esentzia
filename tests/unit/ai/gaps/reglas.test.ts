@@ -15,10 +15,10 @@ const run = (items: ReturnType<typeof item>[], over: Record<string, unknown> = {
   sugerirPorReglas(analizarColeccion({ items, usos: [] }), items, filtros(over));
 
 describe("catálogo", () => {
-  it("tiene entre 3 y 6 perfumes por familia", () => {
+  it("tiene entre 5 y 8 perfumes por familia", () => {
     for (const slug of FAMILIA_SLUGS) {
-      expect(CATALOGO[slug].length).toBeGreaterThanOrEqual(3);
-      expect(CATALOGO[slug].length).toBeLessThanOrEqual(6);
+      expect(CATALOGO[slug].length).toBeGreaterThanOrEqual(5);
+      expect(CATALOGO[slug].length).toBeLessThanOrEqual(8);
     }
   });
 });
@@ -121,7 +121,11 @@ describe("sugerirPorReglas", () => {
     };
     const r = sugerirPorReglas(analisis, items, filtros({ familia_slug: "citricos" }));
     const sug = r.familias[0]!.sugerencias;
-    expect(sug.map((s) => s.nombre)).toEqual(["Eau Sauvage", "Un Jardin sur le Nil"]);
+    expect(sug.map((s) => s.nombre)).toEqual([
+      "Eau Sauvage",
+      "Un Jardin sur le Nil",
+      "Aqua Allegoria Bergamote Calabria",
+    ]);
     expect(sug.some((s) => s.notas_clave.includes("naranja"))).toBe(false);
   });
 });

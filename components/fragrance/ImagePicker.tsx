@@ -1,13 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
-import { Camera, ImagePlus, Link2, Trash2 } from "lucide-react";
+import { Camera, ImagePlus, Link2, Search, Trash2 } from "lucide-react";
 import {
+  buscarFotosFragancia,
   importFragranceImageFromUrl,
   removeFragranceImage,
   uploadFragranceImage,
+  usarFotoPropuesta,
 } from "@/app/(app)/coleccion/image-actions";
 import { FragranceImage } from "@/components/fragrance/FragranceImage";
+import { ImageAttribution } from "@/components/fragrance/ImageAttribution";
+import { PhotoSuggestions } from "@/components/fragrance/PhotoSuggestions";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -23,6 +27,7 @@ import { Label } from "@/components/ui/label";
 import { esImagenes } from "@/lib/i18n/imagenes";
 import { esComun } from "@/lib/i18n/comun";
 import { MAX_IMAGE_BYTES } from "@/lib/images/limits";
+import type { Candidata } from "@/lib/providers/images/schema";
 
 /** Vercel rechaza peticiones de más de 4,5 MB: se reduce en el cliente antes de subir. */
 const MAX_UPLOAD_BYTES = 4.5 * 1024 * 1024;
@@ -71,6 +76,8 @@ export type ImagePickerChange = {
   thumbUrl: string | null;
   blur: string | null;
   atribucion: string | null;
+  fuenteUrl: string | null;
+  licenciaUrl: string | null;
 };
 
 type Props = {
@@ -82,6 +89,14 @@ type Props = {
   currentBlur?: string | null;
   /** Atribución actual (p. ej. "Imagen de example.com"). */
   currentAtribucion?: string | null;
+  /** Enlaces de la atribución actual (fotos propuestas). */
+  currentFuenteUrl?: string | null;
+  currentLicenciaUrl?: string | null;
+  /**
+   * Busca fotos propuestas al montar (paso de imagen del alta, si aún no hay imagen).
+   * Nunca se busca mientras se escribe: solo al cargar ese paso o al pulsar «Buscar foto».
+   */
+  buscarAlCargar?: boolean;
   /** Hueco para acciones extra (P4: botón "Buscar imagen"). */
   extraActions?: ReactNode;
   /** Se llama tras guardar o eliminar con éxito (p. ej. `router.refresh()`). */
@@ -89,6 +104,11 @@ type Props = {
 };
 
 type Status = { kind: "idle" } | { kind: "ok" | "error"; message: string };
+type Propuestas =
+  | { kind: "idle" }
+  | { kind: "loading" }
+  | { kind: "ok"; candidatas: Candidata[] }
+  | { kind: "error"; message: string };
 
 export function ImagePicker({
   fragranceId,
@@ -97,6 +117,9 @@ export function ImagePicker({
   currentUrl = null,
   currentBlur = null,
   currentAtribucion = null,
+  currentFuenteUrl = null,
+  currentLicenciaUrl = null,
+  buscarAlCargar = false,
   extraActions,
   onChange,
 }: Props) {
@@ -105,7 +128,10 @@ export function ImagePicker({
     thumbUrl: null,
     blur: currentBlur,
     atribucion: currentAtribucion,
+    fuenteUrl: currentFuenteUrl,
+    licenciaUrl: currentLicenciaUrl,
   });
+  const [propuestas, setPropuestas] = useState<Propuestas>({ kind: "idle" });
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [remoteUrl, setRemoteUrl] = useState("");
@@ -115,6 +141,41 @@ export function ImagePicker({
   const [pending, startTransition] = useTransition();
   const cameraRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
+
+  async function buscarFotos() {
+    setPropuestas({ kind: "loading" });
+    try {
+      const res = await buscarFotosFragancia(fragranceId);
+      setPropuestas(
+        res.ok
+          ? { kind: "ok", candidatas: res.candidatas }
+          : { kind: "error", message: res.message || t.errorBuscarFotos },
+      );
+    } catch {
+      setPropuestas({ kind: "error", message: t.errorBuscarFotos });
+    }
+  }
+
+  // Paso de imagen del alta: una sola búsqueda al cargar, si la ficha aún no tiene imagen.
+  const autoBuscado = useRef(false);
+  useEffect(() => {
+    if (!buscarAlCargar || currentUrl || autoBuscado.current) return;
+    autoBuscado.current = true;
+    void buscarFotos();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [buscarAlCargar, currentUrl]);
+
+  function elegirPropuesta(c: Candidata) {
+    startTransition(async () => {
+      try {
+        const res = await usarFotoPropuesta(fragranceId, c.id);
+        finish(res, t.exito);
+        if (res.ok) setPropuestas({ kind: "idle" });
+      } catch {
+        setStatus({ kind: "error", message: t.errorGenerico });
+      }
+    });
+  }
 
   // Libera el object URL de la previsualización al cambiarla o desmontar.
   useEffect(() => {
@@ -165,6 +226,8 @@ export function ImagePicker({
       thumbUrl: res.thumbUrl,
       blur: res.blur,
       atribucion: res.atribucion,
+      fuenteUrl: res.fuenteUrl,
+      licenciaUrl: res.licenciaUrl,
     };
     setImage(change);
     setFile(null);
@@ -261,8 +324,13 @@ export function ImagePicker({
         )}
       </div>
       {preview && <p className="text-muted-foreground text-center text-sm">{t.previsualizacion}</p>}
-      {!preview && image.atribucion && (
-        <p className="text-muted-foreground text-center text-sm">{image.atribucion}</p>
+      {!preview && (
+        <ImageAttribution
+          texto={image.atribucion}
+          fuenteUrl={image.fuenteUrl}
+          licenciaUrl={image.licenciaUrl}
+          className="text-sm"
+        />
       )}
 
       {fileInputs}
@@ -278,6 +346,14 @@ export function ImagePicker({
         </div>
       ) : (
         <div className="flex flex-wrap justify-center gap-2">
+          <Button
+            variant="outline"
+            onClick={() => void buscarFotos()}
+            disabled={pending || reducing || propuestas.kind === "loading"}
+          >
+            <Search aria-hidden strokeWidth={1.5} />
+            {t.buscarFoto}
+          </Button>
           <Button
             variant="outline"
             onClick={() => cameraRef.current?.click()}
@@ -302,6 +378,28 @@ export function ImagePicker({
             </Button>
           )}
         </div>
+      )}
+
+      <div aria-live="polite" className="grid gap-2">
+        {propuestas.kind === "loading" && (
+          <p role="status" className="text-muted-foreground text-center text-sm">
+            {t.buscandoFotos}
+          </p>
+        )}
+        {propuestas.kind === "error" && (
+          <p className="text-destructive-text text-center text-sm">{propuestas.message}</p>
+        )}
+        {propuestas.kind === "ok" && propuestas.candidatas.length === 0 && (
+          <p className="text-muted-foreground text-center text-sm">{t.sinPropuestas}</p>
+        )}
+      </div>
+      {propuestas.kind === "ok" && propuestas.candidatas.length > 0 && (
+        <PhotoSuggestions
+          candidatas={propuestas.candidatas}
+          disabled={pending}
+          onElegir={elegirPropuesta}
+          onNinguna={() => setPropuestas({ kind: "idle" })}
+        />
       )}
 
       <form onSubmit={importUrl} className="grid gap-2">

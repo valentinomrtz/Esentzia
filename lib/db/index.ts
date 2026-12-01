@@ -7,3 +7,4 @@ export * from "./collection";
 export * from "./recommendations";
 export * from "./usage";
 export * from "./wishlist";
+export * from "./share";

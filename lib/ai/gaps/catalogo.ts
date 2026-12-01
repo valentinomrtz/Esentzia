@@ -1,6 +1,7 @@
 // Catálogo estático de perfumes conocidos y a la venta, por familia olfativa. Es el respaldo
 // por reglas de las sugerencias de huecos cuando la IA no está disponible. Los precios son
 // orientativos (≈ 100 ml); la verificación en el proveedor de datos sigue aplicándose después.
+// Cada entrada debe encontrarse en Scento con su nombre exacto: `npm run check:catalogo`.
 import type { FamiliaSlug } from "@/lib/providers/families";
 import type { Sugerencia } from "./schemas";
 
@@ -50,6 +51,24 @@ const FILAS: Record<FamiliaSlug, Fila[]> = {
     ],
     ["Dior", "Eau Sauvage", ["limón", "bergamota", "vetiver"], "diseñador", "fresco", 80, 120],
     ["Acqua di Parma", "Colonia", ["limón", "naranja", "lavanda"], "diseñador", "fresco", 100, 150],
+    [
+      "Guerlain",
+      "Aqua Allegoria Bergamote Calabria",
+      ["bergamota", "limón"],
+      "diseñador",
+      "fresco",
+      70,
+      100,
+    ],
+    [
+      "Guerlain",
+      "Aqua Allegoria Mandarine Basilic",
+      ["mandarina", "albahaca"],
+      "diseñador",
+      "fresco",
+      70,
+      100,
+    ],
   ],
   frutales: [
     ["Tom Ford", "Bitter Peach", ["melocotón", "ron", "cardamomo"], "nicho", "denso", 250, 340],
@@ -71,6 +90,16 @@ const FILAS: Record<FamiliaSlug, Fila[]> = {
       170,
     ],
     ["Le Labo", "Santal 33", ["sándalo", "cardamomo", "cuero"], "nicho", "medio", 230, 300],
+    [
+      "Creed",
+      "Green Irish Tweed",
+      ["hojas verdes", "lirio", "violeta"],
+      "nicho",
+      "medio",
+      230,
+      290,
+    ],
+    ["Guerlain", "Vétiver", ["vetiver", "bergamota", "cedro"], "diseñador", "medio", 90, 130],
   ],
   florales: [
     ["Lancôme", "Idôle", ["rosa", "jazmín", "almizcle blanco"], "diseñador", "medio", 90, 130],
@@ -107,24 +136,17 @@ const FILAS: Record<FamiliaSlug, Fila[]> = {
       280,
       380,
     ],
-    [
-      "Dior",
-      "Hypnotic Poison Eau Sensuelle",
-      ["jazmín", "almizcle", "sándalo"],
-      "diseñador",
-      "medio",
-      90,
-      130,
-    ],
+    ["Dior", "Hypnotic Poison", ["almendra", "vainilla", "jazmín"], "diseñador", "medio", 90, 130],
+    ["Guerlain", "Cruel Gardénia", ["gardenia", "jazmín", "madera"], "diseñador", "medio", 90, 130],
   ],
   atalcados: [
     ["Dior", "Dior Homme Intense", ["iris", "ámbar", "pera"], "diseñador", "medio", 100, 140],
     ["Prada", "L'Homme", ["iris", "ámbar", "neroli"], "diseñador", "medio", 90, 130],
     ["Guerlain", "L'Heure Bleue", ["iris", "violeta", "anís"], "diseñador", "medio", 90, 140],
     ["Givenchy", "L'Interdit", ["azahar", "tuberosa", "vetiver"], "diseñador", "medio", 90, 130],
+    ["Creed", "Iris Debonair", ["iris", "violeta", "pachulí"], "nicho", "medio", 250, 330],
   ],
   especiados: [
-    ["Hermès", "Terre d'Hermès", ["naranja", "pimienta", "vetiver"], "diseñador", "medio", 80, 120],
     [
       "Tom Ford",
       "Noir Extreme",
@@ -136,12 +158,23 @@ const FILAS: Record<FamiliaSlug, Fila[]> = {
     ],
     ["Parfums de Marly", "Herod", ["canela", "tabaco", "vainilla"], "nicho", "denso", 200, 270],
     ["Initio", "Oud for Greatness", ["azafrán", "oud", "almizcle"], "nicho", "denso", 240, 320],
+    ["Xerjoff", "XJ 1861 Naxos", ["miel", "canela", "tabaco"], "nicho", "denso", 230, 300],
+    [
+      "Yves Saint Laurent",
+      "La Nuit de L'Homme",
+      ["cardamomo", "cedro", "lavanda"],
+      "diseñador",
+      "medio",
+      80,
+      120,
+    ],
   ],
   amaderados: [
     ["Dior", "Sauvage Elixir", ["canela", "lavanda", "regaliz"], "diseñador", "denso", 110, 160],
     ["Byredo", "Gypsy Water", ["pino", "sándalo", "vainilla"], "nicho", "medio", 190, 250],
     ["Le Labo", "Another 13", ["ambroxan", "almizcle", "musgo"], "nicho", "medio", 230, 320],
     ["Diptyque", "Tam Dao", ["sándalo", "cedro", "ciprés"], "nicho", "medio", 130, 180],
+    ["Mancera", "Cedrat Boise", ["cedro", "cítricos", "ámbar"], "nicho", "medio", 90, 130],
   ],
   "cuero-ahumados": [
     [
@@ -156,7 +189,7 @@ const FILAS: Record<FamiliaSlug, Fila[]> = {
     [
       "Tom Ford",
       "Ombré Leather",
-      ["cuero", "cardamomo", "pachuli"],
+      ["cuero", "cardamomo", "pachulí"],
       "diseñador",
       "denso",
       100,
@@ -173,17 +206,17 @@ const FILAS: Record<FamiliaSlug, Fila[]> = {
     ],
     [
       "Maison Margiela",
-      "Replica By the Fireplace",
+      "By the Fireplace",
       ["castaña", "humo", "vainilla"],
       "diseñador",
       "medio",
       100,
       140,
     ],
+    ["Guerlain", "Cuir Béluga", ["cuero", "ámbar", "bergamota"], "diseñador", "medio", 110, 150],
   ],
   "ambar-orientales": [
     ["Guerlain", "Shalimar", ["bergamota", "vainilla", "incienso"], "diseñador", "denso", 90, 140],
-    ["Yves Saint Laurent", "Opium", ["especias", "ámbar", "mirra"], "diseñador", "denso", 90, 140],
     [
       "Maison Francis Kurkdjian",
       "Baccarat Rouge 540",
@@ -192,6 +225,25 @@ const FILAS: Record<FamiliaSlug, Fila[]> = {
       "denso",
       230,
       330,
+    ],
+    [
+      "Guerlain",
+      "Mon Guerlain",
+      ["lavanda", "vainilla", "haba tonka"],
+      "diseñador",
+      "medio",
+      100,
+      140,
+    ],
+    ["Tom Ford", "Black Orchid", ["trufa", "orquídea", "pachulí"], "diseñador", "denso", 130, 180],
+    [
+      "Al Haramain",
+      "Amber Oud Gold Edition",
+      ["ámbar", "oud", "vainilla"],
+      "nicho",
+      "denso",
+      60,
+      100,
     ],
   ],
   gourmand: [
@@ -214,16 +266,8 @@ const FILAS: Record<FamiliaSlug, Fila[]> = {
       230,
       320,
     ],
-    [
-      "Maison Margiela",
-      "Replica Jazz Club",
-      ["ron", "tabaco", "vainilla"],
-      "diseñador",
-      "medio",
-      100,
-      140,
-    ],
     ["Kilian", "Angels' Share", ["coñac", "canela", "praliné"], "nicho", "denso", 250, 340],
+    ["Mancera", "Coco Vanille", ["coco", "vainilla", "caramelo"], "nicho", "denso", 100, 140],
   ],
   almizclados: [
     [
@@ -237,6 +281,24 @@ const FILAS: Record<FamiliaSlug, Fila[]> = {
     ],
     ["Juliette Has a Gun", "Not a Perfume", ["ambroxan", "almizcle"], "nicho", "fresco", 90, 130],
     ["Byredo", "Blanche", ["almizcle", "rosa", "peonía"], "nicho", "fresco", 190, 250],
+    [
+      "Frédéric Malle",
+      "Musc Ravageur",
+      ["almizcle", "vainilla", "canela"],
+      "nicho",
+      "denso",
+      260,
+      330,
+    ],
+    [
+      "Narciso Rodriguez",
+      "For Her Pure Musc",
+      ["almizcle", "vainilla", "ámbar"],
+      "diseñador",
+      "medio",
+      90,
+      130,
+    ],
   ],
   "acuaticos-minerales": [
     [
@@ -258,17 +320,26 @@ const FILAS: Record<FamiliaSlug, Fila[]> = {
       95,
     ],
     [
-      "Maison Margiela",
-      "Replica Sailing Day",
-      ["notas marinas", "sal", "jazmín"],
+      "Davidoff",
+      "Cool Water",
+      ["notas marinas", "menta", "lavanda"],
       "diseñador",
       "fresco",
-      100,
-      140,
+      40,
+      70,
+    ],
+    ["Creed", "Virgin Island Water", ["coco", "ron", "almizcle"], "nicho", "fresco", 200, 260],
+    [
+      "Creed",
+      "Silver Mountain Water",
+      ["notas marinas", "almizcle", "mineral"],
+      "nicho",
+      "fresco",
+      200,
+      260,
     ],
   ],
   oud: [
-    ["Maison Francis Kurkdjian", "Oud", ["oud", "azafrán", "pachulí"], "nicho", "denso", 220, 300],
     ["Mancera", "Red Tobacco", ["tabaco", "oud", "canela"], "nicho", "denso", 90, 140],
     ["Tom Ford", "Oud Wood", ["oud", "sándalo", "cardamomo"], "diseñador", "denso", 230, 330],
     [
@@ -280,6 +351,8 @@ const FILAS: Record<FamiliaSlug, Fila[]> = {
       280,
       380,
     ],
+    ["Montale", "Black Aoud", ["oud", "rosa", "ámbar"], "nicho", "denso", 180, 240],
+    ["Creed", "Royal Oud", ["oud", "rosa", "sándalo"], "nicho", "denso", 280, 360],
   ],
 };
 

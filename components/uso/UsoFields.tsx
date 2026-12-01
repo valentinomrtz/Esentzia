@@ -125,7 +125,9 @@ export function UsoFields({
               id={`${idPrefix}-fecha`}
               name="fecha"
               type="date"
+              min={LIMITS.fechaMin}
               max={hoyMadrid()}
+              required
               value={fecha}
               onChange={(e) => setFecha(e.target.value)}
               aria-invalid={err("fecha") ? true : undefined}

@@ -224,6 +224,8 @@ async function copiarImagenAFicha(
         imagen_thumb_path: thumb,
         imagen_origen: wish.imagen_origen,
         imagen_atribucion: wish.imagen_atribucion,
+        imagen_fuente_url: wish.imagen_fuente_url,
+        imagen_licencia_url: wish.imagen_licencia_url,
         imagen_blur: wish.imagen_blur,
       })
       .eq("id", fragranceId);

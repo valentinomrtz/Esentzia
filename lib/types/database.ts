@@ -103,6 +103,8 @@ export type Database = {
           id_externo: string | null;
           imagen_atribucion: string | null;
           imagen_blur: string | null;
+          imagen_fuente_url: string | null;
+          imagen_licencia_url: string | null;
           imagen_origen: Database["public"]["Enums"]["imagen_origen"] | null;
           imagen_path: string | null;
           imagen_thumb_path: string | null;
@@ -129,6 +131,8 @@ export type Database = {
           id_externo?: string | null;
           imagen_atribucion?: string | null;
           imagen_blur?: string | null;
+          imagen_fuente_url?: string | null;
+          imagen_licencia_url?: string | null;
           imagen_origen?: Database["public"]["Enums"]["imagen_origen"] | null;
           imagen_path?: string | null;
           imagen_thumb_path?: string | null;
@@ -154,6 +158,8 @@ export type Database = {
           id_externo?: string | null;
           imagen_atribucion?: string | null;
           imagen_blur?: string | null;
+          imagen_fuente_url?: string | null;
+          imagen_licencia_url?: string | null;
           imagen_origen?: Database["public"]["Enums"]["imagen_origen"] | null;
           imagen_path?: string | null;
           imagen_thumb_path?: string | null;
@@ -164,6 +170,40 @@ export type Database = {
           notas_salida?: string[];
           perfumista?: string | null;
           url_fuente?: string | null;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      push_subscription: {
+        Row: {
+          auth: string;
+          created_at: string;
+          endpoint: string;
+          failed_count: number;
+          id: string;
+          last_sent_at: string | null;
+          p256dh: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          auth: string;
+          created_at?: string;
+          endpoint: string;
+          failed_count?: number;
+          id?: string;
+          last_sent_at?: string | null;
+          p256dh: string;
+          user_id?: string;
+        };
+        Update: {
+          auth?: string;
+          created_at?: string;
+          endpoint?: string;
+          failed_count?: number;
+          id?: string;
+          last_sent_at?: string | null;
+          p256dh?: string;
           user_id?: string;
         };
         Relationships: [];
@@ -258,6 +298,8 @@ export type Database = {
           id_externo: string | null;
           imagen_atribucion: string | null;
           imagen_blur: string | null;
+          imagen_fuente_url: string | null;
+          imagen_licencia_url: string | null;
           imagen_origen: Database["public"]["Enums"]["imagen_origen"] | null;
           imagen_path: string | null;
           imagen_thumb_path: string | null;
@@ -285,6 +327,8 @@ export type Database = {
           id_externo?: string | null;
           imagen_atribucion?: string | null;
           imagen_blur?: string | null;
+          imagen_fuente_url?: string | null;
+          imagen_licencia_url?: string | null;
           imagen_origen?: Database["public"]["Enums"]["imagen_origen"] | null;
           imagen_path?: string | null;
           imagen_thumb_path?: string | null;
@@ -311,6 +355,8 @@ export type Database = {
           id_externo?: string | null;
           imagen_atribucion?: string | null;
           imagen_blur?: string | null;
+          imagen_fuente_url?: string | null;
+          imagen_licencia_url?: string | null;
           imagen_origen?: Database["public"]["Enums"]["imagen_origen"] | null;
           imagen_path?: string | null;
           imagen_thumb_path?: string | null;
@@ -334,11 +380,45 @@ export type Database = {
           },
         ];
       };
+      wishlist_share: {
+        Row: {
+          created_at: string;
+          id: string;
+          revoked_at: string | null;
+          token: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          revoked_at?: string | null;
+          token: string;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          revoked_at?: string | null;
+          token?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
     };
     Functions: {
+      revoke_wishlist_share: { Args: Record<PropertyKey, never>; Returns: undefined };
+      rotate_wishlist_share: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          created_at: string;
+          revoked_at: string;
+          token: string;
+        }[];
+      };
       text_array_valid: {
         Args: { arr: string[]; max_items: number; max_len: number };
         Returns: boolean;

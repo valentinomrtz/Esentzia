@@ -46,3 +46,13 @@ export const publicEnv: Readonly<PublicEnv> = {
     return getPublicEnv().supabaseAnonKey;
   },
 };
+
+/**
+ * Clave pública VAPID (Web Push), o null si falta o no es base64url. Es pública por diseño:
+ * el navegador la necesita como `applicationServerKey`. Aparte del esquema principal para que su
+ * ausencia solo desactive el recordatorio semanal. Acceso literal para que Next la incruste.
+ */
+export function getVapidPublicKey(): string | null {
+  const v = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY?.trim();
+  return v && /^[A-Za-z0-9_-]{80,100}$/.test(v) ? v : null;
+}

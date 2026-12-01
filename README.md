@@ -224,6 +224,18 @@ En el historial, el motor se deduce del modelo guardado (`gemini-…` muestra «
 - El bucket de Storage es privado. Las imágenes se sirven con URLs firmadas que caducan a la hora.
 - Al importar desde una URL hay protección SSRF: solo `https`, sin direcciones IP privadas, DNS fijado a la dirección validada, máximo 3 redirecciones y 10 s de tiempo límite.
 
+### Fotos propuestas (Open Beauty Facts y Openverse)
+
+- En el paso de imagen del alta (con proveedor o manual) se buscan fotos del frasco al cargar, si la ficha aún no tiene imagen. En «Cambiar imagen» de la ficha se buscan al pulsar «Buscar foto». Nunca se busca mientras se escribe.
+- Primero [Open Beauty Facts](https://openfoodfacts.github.io/openfoodfacts-server/api/) (`GET /cgi/search.pl`, fotos CC BY-SA 3.0) y, solo si no hay resultado, [Openverse](https://api.openverse.org/v1/) (`GET /v1/images/` con `license=cc0,pdm,by,by-sa` y `source=wikimedia,flickr`; nada ND ni NC). Se muestran hasta 3 candidatas con su atribución. La investigación está en `docs/imagenes-fuentes.md`.
+- Un filtro de relevancia exige que coincidan la marca y al menos la mitad de las palabras del nombre. Las consultas van sin tildes (OBF no encuentra «Lancôme» pero sí «Lancome»).
+- Límites por instancia del servidor, por debajo de los publicados: OBF 8 búsquedas por minuto; Openverse 60 por minuto y 800 al día; y 6 búsquedas por minuto por usuario. Caché en memoria de 24 h (1 h si no hubo resultados). User-Agent genérico de la app, sin datos personales.
+- Al aceptar una foto, el cliente solo envía su id. El servidor la vuelve a obtener (caché o nueva búsqueda con la marca y el nombre de la ficha), la descarga solo desde la lista blanca (`images.openbeautyfacts.org`, `upload.wikimedia.org`, `live.staticflickr.com` y `farmN.staticflickr.com`, comprobada en cada redirección) con la protección SSRF, y la procesa con el pipeline de siempre. Si la foto completa de OBF supera 5 MB se usa la de 400 px.
+- Se guardan `imagen_origen = 'proveedor'`, el texto «Foto: autor, licencia, fuente» en `imagen_atribucion` y los enlaces en `imagen_fuente_url` (página de origen) e `imagen_licencia_url`. La ficha los muestra bajo la imagen, como exigen CC BY, CC BY-SA y OBF.
+- Las miniaturas de las candidatas se cargan en el navegador desde OBF y desde el proxy de miniaturas de Openverse, sin referer. La imagen guardada vive en el bucket privado.
+- `IMAGE_PROVIDER` desactiva o limita las fuentes: `obf,openverse` (por defecto) o `none`.
+- `IMAGE_PROVIDER_CONTACT` (opcional, solo servidor, sin valor por defecto): contacto (p. ej. una URL) que se añade al User-Agent de las búsquedas. Si no se define, el User-Agent es genérico y sin datos personales.
+
 ## PWA
 
 Esentzia es instalable y consultable sin conexión.
@@ -242,6 +254,41 @@ Esentzia es instalable y consultable sin conexión.
 **Iconos**: `node scripts/generate-icons.mjs` regenera `public/icons/*` (monograma dorado sobre negro; el maskable deja margen seguro) con `sharp`.
 
 **Decisión: service worker manual** (`public/sw.js`, ~250 líneas, sin dependencias) en lugar de Serwist: la app solo necesita cuatro estrategias simples, Serwist añadiría una dependencia y configuración con Turbopack, y el SW manual es el camino documentado por Next. Se registra solo en producción (`components/pwa/ServiceWorkerRegister.tsx`). Para invalidar cachés, subir `VERSION` en `sw.js`; el `activate` borra las versiones antiguas.
+
+## Exportar la colección (CSV y PDF)
+
+Desde `/exportar` se descarga la colección en CSV para Excel o se guarda como PDF con el cuadro de impresión del navegador («Guardar como PDF»).
+
+- **CSV para Excel en español** (`lib/export/csv.ts`): BOM UTF-8 al inicio (para que Excel respete las tildes), separador `;`, saltos de línea CRLF y comillas duplicadas en las celdas que lo necesiten.
+- **Neutralización de fórmulas** (CSV injection, OWASP): si una celda empieza por `=`, `+`, `-`, `@` (también tras espacios o en sus variantes de ancho completo) o por tabulador, retorno o salto de línea, se le antepone un apóstrofo para que Excel no la ejecute. Cubierto por `tests/unit/export`.
+- **PDF:** no se genera en el servidor; se usa la impresión del navegador sobre una vista preparada, sin dependencias nuevas.
+
+## Compartir la lista de deseos
+
+Desde la lista de deseos se crea un enlace público de solo lectura (`/compartido/<token>`) con marca, nombre y miniatura de los deseos pendientes. No se muestran motivo, precio objetivo, notas, estado ni ningún identificador. El enlace se puede copiar, revocar y regenerar (el enlace anterior deja de funcionar al instante).
+
+Decisiones de seguridad:
+
+- **Token de 256 bits**: 32 bytes aleatorios en base64url (43 caracteres), generados por Postgres (`gen_random_bytes`) en las funciones `security definer` `rotate_wishlist_share()` y `revoke_wishlist_share()`; el usuario no tiene permiso de escritura directa sobre la tabla. Se guarda en claro, no como hash, para poder volver a mostrar y copiar el mismo enlace; a cambio es revocable y regenerable.
+- **404 genérico desde el proxy** (`proxy.ts`): token mal formado, inexistente o revocado devuelven el mismo 404 real, sin distinguir. Se comprueba antes de renderizar, porque con Cache Components un `notFound()` dentro de la página llegaría con estado 200.
+- **Cabeceras** en toda respuesta de `/compartido/`: `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer` (el token va en la URL) y `X-Robots-Tag: noindex, nofollow`. El service worker tampoco cachea estas rutas.
+- **Miniaturas por un handler propio** (`app/compartido/[token]/imagen/[clave]`), sin `/_next/image`: sirve los bytes desde el bucket privado con una clave opaca derivada del token, así la URL no expone la ruta de Storage ni una URL firmada reutilizable, y revocar el enlace corta también las imágenes.
+- **Rate limit por IP y por instancia** (en memoria, ver `lib/providers/rate-limit.ts`): 30 peticiones cada 10 min a la página y 200 a las imágenes. No se comparte entre instancias de Vercel; basta para un usuario único.
+- **Limitación conocida:** el token forma parte de la URL, así que puede aparecer en los logs de acceso de Vercel. Si se filtra, regenera el enlace.
+- La lectura pública usa la clave de servicio, pero solo selecciona una lista blanca de columnas (`marca`, `nombre`, ruta de la miniatura).
+
+## Recordatorio semanal (Web Push)
+
+Desde **Ajustes** (`/ajustes`, enlace en la barra lateral y en la cabecera móvil) se activa el interruptor «Recordatorio semanal»: pide permiso de notificaciones, suscribe el navegador con `pushManager.subscribe` (clave pública VAPID) y guarda la suscripción con una Server Action validada con Zod. Al desactivarlo se borra. El botón «Enviar notificación de prueba» manda una al momento.
+
+- **Dónde funciona:** con la app publicada (el service worker solo se registra en producción). En iPhone/iPad requiere iOS 16.4 o posterior y la app añadida a la pantalla de inicio; si no, Ajustes lo explica. Navegadores sin Push muestran un aviso.
+- **Cron:** `vercel.json` llama cada lunes a `GET /api/cron/recordatorio`. Vercel Cron usa siempre UTC: `0 7 * * 1` son las 08:00 en Madrid en invierno (CET) y las 09:00 en verano (CEST). En el plan Hobby solo se admite una ejecución diaria como máximo y la hora es aproximada (cualquier minuto de esa hora); Vercel no reintenta ejecuciones fallidas.
+- **Seguridad:** el endpoint exige `Authorization: Bearer <CRON_SECRET>` (lo envía Vercel Cron) y lo compara en tiempo constante; sin secreto configurado responde 401 siempre. Usa el cliente de servicio y filtra por `user_id` en cada consulta. Los logs solo llevan contadores. Los endpoints de suscripción se limitan a los servicios de push de los navegadores (FCM, Mozilla, WNS, Apple) para que el servidor nunca haga peticiones a hosts arbitrarios.
+- **Qué envía:** para cada usuario con suscripciones, carga su colección activa y sus usos y llama a `recommendByRules` con «Día a día esta semana, <estación>». Notificación: «Tu perfume de la semana: <marca> <nombre>», que abre su ficha. No se reenvía a una suscripción que ya lo recibió en las últimas 20 h (por si el cron se repite).
+- **Errores:** 404/410 borran la suscripción; otros errores suben `failed_count` y, a los 5 fallos seguidos, se borra.
+- **Tabla:** `push_subscription` (migración `20261201000001_push_subscription.sql`) con RLS `(select auth.uid()) = user_id` en select/insert/update/delete, cubierta por `tests/rls`.
+- **Variables:** `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` y `CRON_SECRET` (ver `.env.example`). Si faltan, el recordatorio se desactiva y el resto de la app funciona igual.
+- **Probar el cron a mano:** `curl -H "Authorization: Bearer $CRON_SECRET" https://<dominio>/api/cron/recordatorio`.
 
 ## Scripts
 
@@ -334,6 +381,8 @@ La guía paso a paso (variables, Supabase, comprobaciones y rollback) está en [
 - **Nombres de imagen versionados.** Cada imagen nueva lleva una versión en el nombre del archivo, para que el navegador no muestre una imagen obsoleta en caché.
 - **Alta manual en dos pasos.** Primero se guarda la ficha del perfume y luego tus datos de colección. «Cancelar» borra la ficha si todavía no tiene ítems asociados.
 - **Dependencias de la Fase 2.** La única dependencia nueva es `sharp`, para procesar las imágenes.
+- **Dependencia `web-push` (v2).** Enviar Web Push exige cifrar el mensaje (RFC 8291, aes128gcm) y firmar un JWT VAPID (RFC 8292); implementarlo a mano es delicado y fácil de romper. `web-push` es la librería de referencia y solo se usa en el servidor. Desde la 4.0 es ESM y no trae tipos propios, así que se añade `@types/web-push` (escritos para la 3.x; la API usada, `sendNotification` con `vapidDetails`, `TTL`, `urgency` y `timeout`, y `WebPushError.statusCode`, es la misma). Las claves VAPID se pasan en cada llamada, sin estado global.
+- **Selector de tema.** Se mantiene en la barra lateral y la cabecera móvil y además aparece en Ajustes (moverlo del todo habría cambiado la cabecera más allá de añadir el enlace).
 - **Límites del recomendador.** los contadores de uso se guardan en memoria por instancia (se reinician al reiniciar y no se comparten entre instancias de Vercel); suficiente para un usuario único.
 - **Coste del recomendador.** Llamadas facturables máximas por consulta al recomendador: 3 (1 intento + 1 reintento de validación, y el primero con 1 reintento del SDK por error transitorio); `max_tokens` no se reintenta.
 

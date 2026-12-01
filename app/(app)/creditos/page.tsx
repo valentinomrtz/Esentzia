@@ -49,6 +49,38 @@ export default function Page() {
           </h2>
           <p>{t.imagenesTexto}</p>
           <p className="text-muted-foreground text-sm">{t.imagenesProveedor}</p>
+          <p>
+            <a
+              href="https://world.openbeautyfacts.org/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={linkClass}
+            >
+              {t.obfEnlace}
+            </a>
+            : fotos de productos con licencia{" "}
+            <a
+              href="https://creativecommons.org/licenses/by-sa/3.0/"
+              target="_blank"
+              rel="noopener noreferrer license"
+              className={linkClass}
+            >
+              {t.obfLicenciaEnlace}
+            </a>
+            .
+          </p>
+          <p>
+            <a
+              href="https://openverse.org/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={linkClass}
+            >
+              {t.openverseEnlace}
+            </a>
+            : fotos de Wikimedia Commons y Flickr con licencias Creative Commons. La ficha de cada
+            perfume indica el autor y la licencia de su foto.
+          </p>
         </section>
       </div>
     </>

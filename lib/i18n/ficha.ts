@@ -44,7 +44,8 @@ export const esFicha = {
   eliminarConfirmar: "Sí, eliminar",
   eliminando: "Eliminando…",
   cambiarImagen: "Cambiar imagen",
-  cambiarImagenDescripcion: "Sube una foto, elige una de la galería o pega una URL.",
+  cambiarImagenDescripcion:
+    "Busca una foto con licencia libre, sube la tuya, elige una de la galería o pega una URL.",
   datosDe: "Datos de",
   atribucionImagen: "Imagen",
   tituloMeta: "Ficha de perfume",

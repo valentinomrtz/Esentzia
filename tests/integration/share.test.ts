@@ -1,0 +1,165 @@
+// Integración de B3 (enlace público de la lista de deseos) contra el proyecto Supabase remoto:
+// crear/regenerar/revocar con RLS y lectura pública con lista blanca. Se omite sin entorno.
+import { randomBytes, randomUUID } from "node:crypto";
+import { createClient } from "@supabase/supabase-js";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import type { Database } from "@/lib/types";
+import type { DbClient } from "@/lib/db/client";
+
+vi.mock("server-only", () => ({}));
+
+const share = await import("@/lib/db/core/share");
+const pub = await import("@/lib/db/shared-wishlist");
+
+try {
+  process.loadEnvFile?.(".env.local");
+} catch {
+  // Sin .env.local: se usan las variables del entorno, si las hay.
+}
+
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const SERVICE = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const hasEnv = Boolean(SUPABASE_URL && ANON && SERVICE);
+const TIMEOUT = 60_000;
+const clientOptions = { auth: { persistSession: false, autoRefreshToken: false } };
+
+function unwrap<T>(r: { ok: true; data: T } | { ok: false; code: string; message: string }): T {
+  if (!r.ok) throw new Error(`${r.code}: ${r.message}`);
+  return r.data;
+}
+
+const describeDb = hasEnv ? describe : describe.skip;
+
+describeDb("lib/db: wishlist_share y lectura pública", { timeout: TIMEOUT }, () => {
+  let admin: DbClient;
+  let db: DbClient;
+  let userId = "";
+
+  beforeAll(async () => {
+    admin = createClient<Database>(SUPABASE_URL!, SERVICE!, clientOptions);
+    const email = `share-test+${randomUUID()}@example.com`;
+    const password = randomBytes(24).toString("base64url");
+    const { data, error } = await admin.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+    });
+    if (error || !data.user) throw new Error(`No se pudo crear el usuario: ${error?.message}`);
+    userId = data.user.id;
+    db = createClient<Database>(SUPABASE_URL!, ANON!, clientOptions);
+    const signIn = await db.auth.signInWithPassword({ email, password });
+    if (signIn.error) throw new Error(`No se pudo iniciar sesión: ${signIn.error.message}`);
+
+    const filas: Database["public"]["Tables"]["wishlist"]["Insert"][] = [
+      {
+        marca: "Pública",
+        nombre: "Deseada",
+        motivo: "MOTIVO-PRIVADO",
+        precio_objetivo: 123.45,
+        notas_salida: ["NOTA-PRIVADA"],
+      },
+      { marca: "Pública", nombre: "Comprada", estado: "comprado" },
+      { marca: "Pública", nombre: "Descartada", estado: "descartado" },
+    ];
+    for (const fila of filas) {
+      const ins = await db.from("wishlist").insert(fila);
+      if (ins.error) throw ins.error;
+    }
+  }, TIMEOUT);
+
+  afterAll(async () => {
+    if (admin && userId) await admin.auth.admin.deleteUser(userId);
+  }, TIMEOUT);
+
+  it("sin enlace: inactivo", async () => {
+    expect(unwrap(await share.getWishlistShare(db))).toEqual({ activo: false });
+  });
+
+  it("crear, abrir, regenerar (invalida el anterior) y revocar", async () => {
+    const creado = unwrap(await share.ensureWishlistShare(db));
+    if (!creado.activo) throw new Error("debería estar activo");
+    // ensure es idempotente: no cambia el token si ya hay uno activo.
+    expect(unwrap(await share.ensureWishlistShare(db))).toEqual(creado);
+
+    const lista = await pub.getSharedWishlist(creado.token);
+    expect(lista.status).toBe("ok");
+    if (lista.status !== "ok") return;
+    // Solo los deseos pendientes y solo marca, nombre e imagen.
+    expect(lista.items).toEqual([
+      { marca: "Pública", nombre: "Deseada", imagen: null, atribucion: null },
+    ]);
+    const html = JSON.stringify(lista);
+    for (const privado of ["MOTIVO-PRIVADO", "123.45", "NOTA-PRIVADA", userId, "@example.com"]) {
+      expect(html).not.toContain(privado);
+    }
+
+    const nuevo = unwrap(await share.rotateWishlistShare(db));
+    if (!nuevo.activo) throw new Error("debería estar activo");
+    expect(nuevo.token).not.toBe(creado.token);
+    expect(await pub.getSharedWishlist(creado.token)).toEqual({ status: "not_found" });
+    expect((await pub.getSharedWishlist(nuevo.token)).status).toBe("ok");
+
+    expect(unwrap(await share.revokeWishlistShare(db))).toEqual({ activo: false });
+    expect(await pub.getSharedWishlist(nuevo.token)).toEqual({ status: "not_found" });
+    expect(unwrap(await share.getWishlistShare(db))).toEqual({ activo: false });
+
+    // Tras revocar, crear genera un token nuevo (el revocado no resucita).
+    const otraVez = unwrap(await share.ensureWishlistShare(db));
+    if (!otraVez.activo) throw new Error("debería estar activo");
+    expect(otraVez.token).not.toBe(nuevo.token);
+    expect(await pub.getSharedWishlist(nuevo.token)).toEqual({ status: "not_found" });
+  });
+
+  it("imagen: se sirve por clave opaca y deja de servirse al regenerar", async () => {
+    const path = `${userId}/share-test_thumb.webp`;
+    const bytes = Buffer.from("RIFF\x1a\x00\x00\x00WEBPVP8 ", "binary");
+    const up = await db.storage
+      .from("fragrance-images")
+      .upload(path, new Blob([bytes], { type: "image/webp" }), { contentType: "image/webp" });
+    if (up.error) throw up.error;
+    const upd = await db
+      .from("wishlist")
+      .update({
+        imagen_thumb_path: path,
+        imagen_atribucion: "Foto: Prueba, CC BY 4.0",
+        imagen_licencia_url: "https://creativecommons.org/licenses/by/4.0/",
+      })
+      .eq("nombre", "Deseada");
+    if (upd.error) throw upd.error;
+
+    const activo = unwrap(await share.rotateWishlistShare(db));
+    if (!activo.activo) throw new Error("debería estar activo");
+    const lista = await pub.getSharedWishlist(activo.token);
+    if (lista.status !== "ok") throw new Error(lista.status);
+    expect(lista.items[0]?.atribucion).toEqual({
+      texto: "Foto: Prueba, CC BY 4.0",
+      fuenteUrl: null,
+      licenciaUrl: "https://creativecommons.org/licenses/by/4.0/",
+    });
+    const src = lista.items[0]?.imagen ?? "";
+    expect(src).not.toContain(userId);
+    expect(src).not.toContain("share-test");
+    const clave = src.split("/").pop()!;
+
+    const img = await pub.getSharedImage(activo.token, clave);
+    expect(img?.contentType).toBe("image/webp");
+    expect(Buffer.from(await img!.body.arrayBuffer()).equals(bytes)).toBe(true);
+    // Clave válida con otro token, o clave inventada: null.
+    expect(await pub.getSharedImage(activo.token, "b".repeat(22))).toBeNull();
+
+    const nuevo = unwrap(await share.rotateWishlistShare(db));
+    if (!nuevo.activo) throw new Error("debería estar activo");
+    expect(await pub.getSharedImage(activo.token, clave)).toBeNull();
+    expect(await pub.getSharedImage(nuevo.token, clave)).toBeNull(); // la clave depende del token
+
+    await admin.storage.from("fragrance-images").remove([path]);
+  });
+
+  it("inexistente y mal formado: not_found, igual que revocado", async () => {
+    const inexistente = randomBytes(32).toString("base64url");
+    expect(await pub.getSharedWishlist(inexistente)).toEqual({ status: "not_found" });
+    expect(await pub.getSharedWishlist("xx")).toEqual({ status: "not_found" });
+    expect(await pub.getSharedImage(inexistente, "a".repeat(22))).toBeNull();
+  });
+});
