@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Layers, Plus, SearchX, TriangleAlert } from "lucide-react";
+import { Download, Layers, Plus, SearchX, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -62,6 +62,13 @@ async function Coleccion({ searchParams }: { searchParams: SearchParams }) {
               ? es.coleccion.contador.uno
               : `${count} ${es.coleccion.contador.otros}`}
         </p>
+        <Link
+          href="/coleccion/exportar"
+          className="text-muted-foreground hover:text-foreground -mb-3 inline-flex min-h-11 items-center gap-1.5 text-sm underline-offset-4 hover:underline"
+        >
+          <Download aria-hidden className="size-4" strokeWidth={1.5} />
+          {es.exportar.enlace}
+        </Link>
       </div>
       {addButton}
     </header>

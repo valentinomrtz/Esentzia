@@ -168,6 +168,40 @@ export type Database = {
         };
         Relationships: [];
       };
+      push_subscription: {
+        Row: {
+          auth: string;
+          created_at: string;
+          endpoint: string;
+          failed_count: number;
+          id: string;
+          last_sent_at: string | null;
+          p256dh: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          auth: string;
+          created_at?: string;
+          endpoint: string;
+          failed_count?: number;
+          id?: string;
+          last_sent_at?: string | null;
+          p256dh: string;
+          user_id?: string;
+        };
+        Update: {
+          auth?: string;
+          created_at?: string;
+          endpoint?: string;
+          failed_count?: number;
+          id?: string;
+          last_sent_at?: string | null;
+          p256dh?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       recommendation_history: {
         Row: {
           creado_en: string;

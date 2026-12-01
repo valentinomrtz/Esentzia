@@ -24,6 +24,7 @@ const TABLES: TableName[] = [
   "usage_log",
   "wishlist",
   "recommendation_history",
+  "push_subscription",
 ];
 const TIMEOUT = 60_000;
 
@@ -49,6 +50,7 @@ describeRls("RLS y Storage: aislamiento entre usuarios", { timeout: TIMEOUT }, (
     usage_log: "",
     wishlist: "",
     recommendation_history: "",
+    push_subscription: "",
   };
   let objectPath = "";
 
@@ -117,6 +119,18 @@ describeRls("RLS y Storage: aislamiento entre usuarios", { timeout: TIMEOUT }, (
       .single();
     if (rec.error) throw rec.error;
     ids.recommendation_history = rec.data.id;
+
+    const push = await a.client
+      .from("push_subscription")
+      .insert({
+        endpoint: `https://fcm.googleapis.com/fcm/send/rls-${randomUUID()}`,
+        p256dh: "B".repeat(87),
+        auth: "a".repeat(22),
+      })
+      .select()
+      .single();
+    if (push.error) throw push.error;
+    ids.push_subscription = push.data.id;
 
     objectPath = `${a.id}/test.webp`;
     const up = await a.client.storage
@@ -207,6 +221,13 @@ describeRls("RLS y Storage: aislamiento entre usuarios", { timeout: TIMEOUT }, (
       .from("recommendation_history")
       .insert({ user_id: a.id, prompt: "x", respuesta_json: {} });
     expect(rec.error).not.toBeNull();
+    const push = await b.client.from("push_subscription").insert({
+      user_id: a.id,
+      endpoint: `https://fcm.googleapis.com/fcm/send/rls-${randomUUID()}`,
+      p256dh: "B".repeat(87),
+      auth: "a".repeat(22),
+    });
+    expect(push.error).not.toBeNull();
   });
 
   it("B no puede referenciar filas de A (FK compuesta)", async () => {

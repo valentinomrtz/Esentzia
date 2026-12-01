@@ -12,7 +12,9 @@ function isPublicPath(pathname: string): boolean {
     pathname === "/login" ||
     pathname.startsWith("/login/") ||
     pathname === "/auth" ||
-    pathname.startsWith("/auth/")
+    pathname.startsWith("/auth/") ||
+    // Vercel Cron llama sin cookies; cada ruta se protege con `Authorization: Bearer CRON_SECRET`.
+    pathname.startsWith("/api/cron/")
   );
 }
 

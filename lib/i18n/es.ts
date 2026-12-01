@@ -22,6 +22,8 @@ import { esUso } from "./uso";
 import { esLista } from "./lista";
 import { esEstadisticas } from "./estadisticas";
 import { esPwa } from "./pwa";
+import { esAjustes } from "./ajustes";
+import { esExportar } from "./exportar";
 
 /** Cadenas de la interfaz (español). Centralizadas para poder internacionalizar después. */
 export const es = {
@@ -49,4 +51,6 @@ export const es = {
   lista: esLista,
   estadisticas: esEstadisticas,
   pwa: esPwa,
+  ajustes: esAjustes,
+  exportar: esExportar,
 } as const;

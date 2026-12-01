@@ -243,6 +243,19 @@ Esentzia es instalable y consultable sin conexión.
 
 **Decisión: service worker manual** (`public/sw.js`, ~250 líneas, sin dependencias) en lugar de Serwist: la app solo necesita cuatro estrategias simples, Serwist añadiría una dependencia y configuración con Turbopack, y el SW manual es el camino documentado por Next. Se registra solo en producción (`components/pwa/ServiceWorkerRegister.tsx`). Para invalidar cachés, subir `VERSION` en `sw.js`; el `activate` borra las versiones antiguas.
 
+## Recordatorio semanal (Web Push)
+
+Desde **Ajustes** (`/ajustes`, enlace en la barra lateral y en la cabecera móvil) se activa el interruptor «Recordatorio semanal»: pide permiso de notificaciones, suscribe el navegador con `pushManager.subscribe` (clave pública VAPID) y guarda la suscripción con una Server Action validada con Zod. Al desactivarlo se borra. El botón «Enviar notificación de prueba» manda una al momento.
+
+- **Dónde funciona:** con la app publicada (el service worker solo se registra en producción). En iPhone/iPad requiere iOS 16.4 o posterior y la app añadida a la pantalla de inicio; si no, Ajustes lo explica. Navegadores sin Push muestran un aviso.
+- **Cron:** `vercel.json` llama cada lunes a `GET /api/cron/recordatorio`. Vercel Cron usa siempre UTC: `0 7 * * 1` son las 08:00 en Madrid en invierno (CET) y las 09:00 en verano (CEST). En el plan Hobby solo se admite una ejecución diaria como máximo y la hora es aproximada (cualquier minuto de esa hora); Vercel no reintenta ejecuciones fallidas.
+- **Seguridad:** el endpoint exige `Authorization: Bearer <CRON_SECRET>` (lo envía Vercel Cron) y lo compara en tiempo constante; sin secreto configurado responde 401 siempre. Usa el cliente de servicio y filtra por `user_id` en cada consulta. Los logs solo llevan contadores. Los endpoints de suscripción se limitan a los servicios de push de los navegadores (FCM, Mozilla, WNS, Apple) para que el servidor nunca haga peticiones a hosts arbitrarios.
+- **Qué envía:** para cada usuario con suscripciones, carga su colección activa y sus usos y llama a `recommendByRules` con «Día a día esta semana, <estación>». Notificación: «Tu perfume de la semana: <marca> <nombre>», que abre su ficha. No se reenvía a una suscripción que ya lo recibió en las últimas 20 h (por si el cron se repite).
+- **Errores:** 404/410 borran la suscripción; otros errores suben `failed_count` y, a los 5 fallos seguidos, se borra.
+- **Tabla:** `push_subscription` (migración `20261201000001_push_subscription.sql`) con RLS `(select auth.uid()) = user_id` en select/insert/update/delete, cubierta por `tests/rls`.
+- **Variables:** `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` y `CRON_SECRET` (ver `.env.example`). Si faltan, el recordatorio se desactiva y el resto de la app funciona igual.
+- **Probar el cron a mano:** `curl -H "Authorization: Bearer $CRON_SECRET" https://<dominio>/api/cron/recordatorio`.
+
 ## Scripts
 
 | Comando                                  | Qué hace                                                  |
@@ -334,6 +347,8 @@ La guía paso a paso (variables, Supabase, comprobaciones y rollback) está en [
 - **Nombres de imagen versionados.** Cada imagen nueva lleva una versión en el nombre del archivo, para que el navegador no muestre una imagen obsoleta en caché.
 - **Alta manual en dos pasos.** Primero se guarda la ficha del perfume y luego tus datos de colección. «Cancelar» borra la ficha si todavía no tiene ítems asociados.
 - **Dependencias de la Fase 2.** La única dependencia nueva es `sharp`, para procesar las imágenes.
+- **Dependencia `web-push` (v2).** Enviar Web Push exige cifrar el mensaje (RFC 8291, aes128gcm) y firmar un JWT VAPID (RFC 8292); implementarlo a mano es delicado y fácil de romper. `web-push` es la librería de referencia y solo se usa en el servidor. Desde la 4.0 es ESM y no trae tipos propios, así que se añade `@types/web-push` (escritos para la 3.x; la API usada, `sendNotification` con `vapidDetails`, `TTL`, `urgency` y `timeout`, y `WebPushError.statusCode`, es la misma). Las claves VAPID se pasan en cada llamada, sin estado global.
+- **Selector de tema.** Se mantiene en la barra lateral y la cabecera móvil y además aparece en Ajustes (moverlo del todo habría cambiado la cabecera más allá de añadir el enlace).
 - **Límites del recomendador.** los contadores de uso se guardan en memoria por instancia (se reinician al reiniciar y no se comparten entre instancias de Vercel); suficiente para un usuario único.
 - **Coste del recomendador.** Llamadas facturables máximas por consulta al recomendador: 3 (1 intento + 1 reintento de validación, y el primero con 1 reintento del SDK por error transitorio); `max_tokens` no se reintenta.
 

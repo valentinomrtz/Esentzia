@@ -6,4 +6,5 @@ export const esNav = {
   registrar: "Registrar",
   huecos: "Huecos",
   deseos: "Deseos",
+  ajustes: "Ajustes",
 } as const;

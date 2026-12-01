@@ -170,3 +170,68 @@ export function getProviderEnv(): ProviderEnv {
   };
   return providerCache;
 }
+
+// --- Web Push y cron (v2, recordatorio semanal) ---------------------------------------------
+// Validación aparte: si faltan, solo se desactiva el recordatorio; el resto de la app funciona.
+const pushEnvSchema = z.object({
+  NEXT_PUBLIC_VAPID_PUBLIC_KEY: z.preprocess(
+    vacioAUndefined,
+    z
+      .string({ error: "Falta NEXT_PUBLIC_VAPID_PUBLIC_KEY" })
+      .trim()
+      .regex(/^[A-Za-z0-9_-]{80,100}$/, "NEXT_PUBLIC_VAPID_PUBLIC_KEY no es base64url válido"),
+  ),
+  VAPID_PRIVATE_KEY: z.preprocess(
+    vacioAUndefined,
+    z
+      .string({ error: "Falta VAPID_PRIVATE_KEY" })
+      .trim()
+      .regex(/^[A-Za-z0-9_-]{40,50}$/, "VAPID_PRIVATE_KEY no es base64url válido"),
+  ),
+  // web-push exige un URI https: o mailto: como contacto del remitente.
+  VAPID_SUBJECT: z.preprocess(
+    vacioAUndefined,
+    z
+      .string({ error: "Falta VAPID_SUBJECT" })
+      .trim()
+      .refine(
+        (v) => /^(https:\/\/|mailto:)\S+$/.test(v),
+        "VAPID_SUBJECT debe ser https: o mailto:",
+      ),
+  ),
+});
+
+export type PushEnv = {
+  vapidPublicKey: string;
+  vapidPrivateKey: string;
+  vapidSubject: string;
+};
+
+let pushCache: PushEnv | undefined;
+
+/** Claves VAPID validadas con Zod, o null si faltan o no son válidas (Push desactivado). */
+export function getPushEnv(): PushEnv | null {
+  if (pushCache) return pushCache;
+  const parsed = pushEnvSchema.safeParse({
+    NEXT_PUBLIC_VAPID_PUBLIC_KEY: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY,
+    VAPID_PRIVATE_KEY: process.env.VAPID_PRIVATE_KEY,
+    VAPID_SUBJECT: process.env.VAPID_SUBJECT,
+  });
+  if (!parsed.success) return null;
+  pushCache = {
+    vapidPublicKey: parsed.data.NEXT_PUBLIC_VAPID_PUBLIC_KEY,
+    vapidPrivateKey: parsed.data.VAPID_PRIVATE_KEY,
+    vapidSubject: parsed.data.VAPID_SUBJECT,
+  };
+  return pushCache;
+}
+
+/**
+ * Secreto que Vercel Cron envía como `Authorization: Bearer <CRON_SECRET>`. Se lee en cada
+ * llamada (sin caché) y se exige un mínimo de 16 caracteres, como recomienda Vercel; si falta
+ * o es corto devuelve null y el endpoint del cron rechaza todas las peticiones.
+ */
+export function getCronSecret(): string | null {
+  const v = process.env.CRON_SECRET;
+  return typeof v === "string" && v.length >= 16 && v === v.trim() ? v : null;
+}
