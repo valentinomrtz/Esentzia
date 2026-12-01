@@ -4,7 +4,7 @@ PWA mobile-first para gestionar una colección personal de perfumes y recomendar
 
 ## Antes de actuar
 - Lee `docs/SPEC.md`: es la especificación completa (funciones, stack, modelo de datos, diseño, fases y ejecución multiagente). Es la fuente de verdad.
-- Trabaja por fases (sección 9 de la spec). Empieza por la Fase 1 y no avances sin mi visto bueno.
+- Trabaja por planes (`docs/PLAN*.md`) y no avances sin mi visto bueno.
 - Antes de escribir código, presenta un plan en forma de lista de tareas con id, descripción, dependencias, archivos permitidos, criterios de aceptación y modelo asignado (sección 12). Espera mi aprobación.
 
 ## Reglas permanentes
@@ -19,10 +19,6 @@ PWA mobile-first para gestionar una colección personal de perfumes y recomendar
 - Nunca subas secretos al repositorio. Mantén `.env.example` actualizado.
 
 ## Multiagente
-Este proyecto se ejecuta con subagentes definidos en `.claude/agents/`:
-- `architect` (Opus): arquitectura, base de datos y RLS, capa de proveedores, recomendador, seguridad.
-- `feature-dev` (Sonnet): pantallas, componentes, flujos, imágenes, PWA.
-- `boilerplate` (Haiku): scaffolding, configuración, datos semilla, textos, README, tests simples.
-- `reviewer` (Opus): revisión al final de cada fase, siempre distinto de quien escribió el código.
+Este proyecto se ejecuta con los subagentes de `.claude/agents/`. El `reviewer` revisa al final de cada plan y siempre es distinto de quien escribió el código.
 
 La sesión principal es el orquestador: planifica, delega, integra y no escribe grandes bloques de código. Si un subagente de nivel bajo falla dos veces, escala la tarea al nivel superior.

@@ -1,6 +1,6 @@
 "use client";
 
-import { Sparkles, TriangleAlert } from "lucide-react";
+import { LoaderCircle, Sparkles, TriangleAlert } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
 import { esRecomendador } from "@/lib/i18n/recomendador";
 import { esComun } from "@/lib/i18n/comun";
@@ -40,12 +40,26 @@ export function Recomendador() {
   const [estado, setEstado] = useState<Estado>({ tipo: "reposo" });
   const [pending, start] = useTransition();
   const campo = useRef<HTMLTextAreaElement>(null);
+  const zonaResultado = useRef<HTMLDivElement>(null);
   const valido = texto.trim().length >= MIN;
+
+  /** Lleva a la vista el bloque de estado (pensando / resultado): en móvil queda bajo el teclado. */
+  function mostrarZonaResultado() {
+    requestAnimationFrame(() => {
+      const reducir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      zonaResultado.current?.scrollIntoView({
+        behavior: reducir ? "auto" : "smooth",
+        block: "start",
+      });
+    });
+  }
 
   function enviar() {
     if (!valido || pending) return;
     const situacion = texto.trim();
+    campo.current?.blur();
     setEstado({ tipo: "cargando" });
+    mostrarZonaResultado();
     start(async () => {
       try {
         const r = await pedirRecomendacion({ situacion });
@@ -102,33 +116,45 @@ export function Recomendador() {
             <span className="hidden sm:inline"> · {t.atajo}</span>
           </p>
           <Button type="submit" disabled={!valido || pending}>
-            <Sparkles aria-hidden strokeWidth={1.5} />
+            {pending ? (
+              <LoaderCircle aria-hidden strokeWidth={1.5} className="animate-spin" />
+            ) : (
+              <Sparkles aria-hidden strokeWidth={1.5} />
+            )}
             {pending ? t.enviando : t.enviar}
           </Button>
         </div>
       </form>
 
-      <section aria-labelledby="ejemplos">
-        <h2 id="ejemplos" className="label-caps text-muted-foreground mb-3">
-          {esInicio.ejemplosTitulo}
-        </h2>
-        <ul className="flex flex-wrap gap-2">
-          {t.ejemplos.map((ej) => (
-            <li key={ej}>
-              <Chip
-                onClick={() => {
-                  setTexto(ej);
-                  campo.current?.focus();
-                }}
-              >
-                {ej}
-              </Chip>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {/* Los ejemplos solo se muestran en reposo: así el estado aparece justo bajo el campo. */}
+      {estado.tipo === "reposo" ? (
+        <section aria-labelledby="ejemplos">
+          <h2 id="ejemplos" className="label-caps text-muted-foreground mb-3">
+            {esInicio.ejemplosTitulo}
+          </h2>
+          <ul className="flex flex-wrap gap-2">
+            {t.ejemplos.map((ej) => (
+              <li key={ej}>
+                <Chip
+                  onClick={() => {
+                    setTexto(ej);
+                    campo.current?.focus();
+                  }}
+                >
+                  {ej}
+                </Chip>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
-      <div aria-live="polite" aria-busy={estado.tipo === "cargando"}>
+      <div
+        ref={zonaResultado}
+        className="scroll-mt-20"
+        aria-live="polite"
+        aria-busy={estado.tipo === "cargando"}
+      >
         {estado.tipo === "cargando" ? <Cargando /> : null}
         {estado.tipo === "error" ? (
           <div role="alert" className="animate-enter border-border bg-card rounded-xl border p-5">
@@ -163,12 +189,19 @@ export function Recomendador() {
 
 function Cargando() {
   return (
-    <div className="space-y-4">
-      <p className="text-muted-foreground flex items-center gap-2 font-serif text-lg">
-        <Sparkles aria-hidden strokeWidth={1.5} className="text-brass-text size-4 animate-pulse" />
+    <div className="animate-enter space-y-4">
+      <p
+        role="status"
+        className="border-border bg-card flex items-center gap-3 rounded-xl border p-4 font-serif text-xl"
+      >
+        <LoaderCircle
+          aria-hidden
+          strokeWidth={1.5}
+          className="text-brass-text size-5 shrink-0 animate-spin"
+        />
         {t.pensando}
       </p>
-      {[0, 1, 2].map((i) => (
+      {[0, 1].map((i) => (
         <div key={i} className="border-border flex gap-4 rounded-xl border p-4" aria-hidden="true">
           <Skeleton className="size-20 shrink-0" />
           <div className="flex-1 space-y-2">

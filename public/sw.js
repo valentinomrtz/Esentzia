@@ -12,7 +12,7 @@
  *   enfoca la app en la URL del mensaje (solo rutas del propio origen). No toca las cachés. */
 "use strict";
 
-var VERSION = "v3";
+var VERSION = "v4";
 var CACHE_SHELL = "esentzia-shell-" + VERSION;
 var CACHE_PAGES = "esentzia-pages-" + VERSION;
 var CACHE_STATIC = "esentzia-static-" + VERSION;
@@ -122,6 +122,16 @@ function stamped(response) {
   });
 }
 
+/**
+ * Una miniatura solo es válida si el servidor dijo que es una imagen. Sin esta comprobación, un
+ * 200 con HTML (página de login, desafío de un cortafuegos...) quedaría guardado 30 días bajo
+ * la clave sin token y la imagen no volvería a verse en ese dispositivo.
+ */
+function isImageResponse(response) {
+  var type = (response.headers && response.headers.get("Content-Type")) || "";
+  return response.status === 200 && /^image\//i.test(type);
+}
+
 function isFresh(response) {
   var at = Number(response.headers.get(STAMP));
   return !at || Date.now() - at < THUMB_MAX_AGE_MS;
@@ -224,10 +234,11 @@ if (typeof self !== "undefined" && typeof ServiceWorkerGlobalScope !== "undefine
   var cacheFirst = function (cacheName, req, keyReq, max, expires) {
     return caches.open(cacheName).then(function (cache) {
       return cache.match(keyReq).then(function (hit) {
-        if (hit && (!expires || isFresh(hit))) return hit;
+        if (hit && (!expires || (isFresh(hit) && isImageResponse(hit)))) return hit;
         return fetch(req).then(
           function (res) {
             if (res.status !== 200) return res; // nunca cachear errores ni opacas
+            if (expires && !isImageResponse(res)) return res; // miniatura que no es imagen
             var store = expires ? stamped(res.clone()) : Promise.resolve(res.clone());
             store
               .then(function (r) {
@@ -359,6 +370,7 @@ if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     normalizeCacheKey: normalizeCacheKey,
     isCacheablePage: isCacheablePage,
+    isImageResponse: isImageResponse,
     putFresh: putFresh,
     trim: trim,
     parsePushPayload: parsePushPayload,
