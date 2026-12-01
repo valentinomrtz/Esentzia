@@ -224,6 +224,17 @@ En el historial, el motor se deduce del modelo guardado (`gemini-…` muestra «
 - El bucket de Storage es privado. Las imágenes se sirven con URLs firmadas que caducan a la hora.
 - Al importar desde una URL hay protección SSRF: solo `https`, sin direcciones IP privadas, DNS fijado a la dirección validada, máximo 3 redirecciones y 10 s de tiempo límite.
 
+### Fotos propuestas (Open Beauty Facts y Openverse)
+
+- En el paso de imagen del alta (con proveedor o manual) se buscan fotos del frasco al cargar, si la ficha aún no tiene imagen. En «Cambiar imagen» de la ficha se buscan al pulsar «Buscar foto». Nunca se busca mientras se escribe.
+- Primero [Open Beauty Facts](https://openfoodfacts.github.io/openfoodfacts-server/api/) (`GET /cgi/search.pl`, fotos CC BY-SA 3.0) y, solo si no hay resultado, [Openverse](https://api.openverse.org/v1/) (`GET /v1/images/` con `license=cc0,pdm,by,by-sa` y `source=wikimedia,flickr`; nada ND ni NC). Se muestran hasta 3 candidatas con su atribución. La investigación está en `docs/imagenes-fuentes.md`.
+- Un filtro de relevancia exige que coincidan la marca y al menos la mitad de las palabras del nombre. Las consultas van sin tildes (OBF no encuentra «Lancôme» pero sí «Lancome»).
+- Límites por instancia del servidor, por debajo de los publicados: OBF 8 búsquedas por minuto; Openverse 60 por minuto y 800 al día; y 6 búsquedas por minuto por usuario. Caché en memoria de 24 h (1 h si no hubo resultados). User-Agent genérico de la app, sin datos personales.
+- Al aceptar una foto, el cliente solo envía su id. El servidor la vuelve a obtener (caché o nueva búsqueda con la marca y el nombre de la ficha), la descarga solo desde la lista blanca (`images.openbeautyfacts.org`, `upload.wikimedia.org`, `live.staticflickr.com` y `farmN.staticflickr.com`, comprobada en cada redirección) con la protección SSRF, y la procesa con el pipeline de siempre. Si la foto completa de OBF supera 5 MB se usa la de 400 px.
+- Se guardan `imagen_origen = 'proveedor'`, el texto «Foto: autor, licencia, fuente» en `imagen_atribucion` y los enlaces en `imagen_fuente_url` (página de origen) e `imagen_licencia_url`. La ficha los muestra bajo la imagen, como exigen CC BY, CC BY-SA y OBF.
+- Las miniaturas de las candidatas se cargan en el navegador desde OBF y desde el proxy de miniaturas de Openverse, sin referer. La imagen guardada vive en el bucket privado.
+- `IMAGE_PROVIDER` desactiva o limita las fuentes: `obf,openverse` (por defecto) o `none`.
+
 ## PWA
 
 Esentzia es instalable y consultable sin conexión.

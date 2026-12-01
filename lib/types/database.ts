@@ -103,6 +103,8 @@ export type Database = {
           id_externo: string | null;
           imagen_atribucion: string | null;
           imagen_blur: string | null;
+          imagen_fuente_url: string | null;
+          imagen_licencia_url: string | null;
           imagen_origen: Database["public"]["Enums"]["imagen_origen"] | null;
           imagen_path: string | null;
           imagen_thumb_path: string | null;
@@ -129,6 +131,8 @@ export type Database = {
           id_externo?: string | null;
           imagen_atribucion?: string | null;
           imagen_blur?: string | null;
+          imagen_fuente_url?: string | null;
+          imagen_licencia_url?: string | null;
           imagen_origen?: Database["public"]["Enums"]["imagen_origen"] | null;
           imagen_path?: string | null;
           imagen_thumb_path?: string | null;
@@ -154,6 +158,8 @@ export type Database = {
           id_externo?: string | null;
           imagen_atribucion?: string | null;
           imagen_blur?: string | null;
+          imagen_fuente_url?: string | null;
+          imagen_licencia_url?: string | null;
           imagen_origen?: Database["public"]["Enums"]["imagen_origen"] | null;
           imagen_path?: string | null;
           imagen_thumb_path?: string | null;
@@ -292,6 +298,8 @@ export type Database = {
           id_externo: string | null;
           imagen_atribucion: string | null;
           imagen_blur: string | null;
+          imagen_fuente_url: string | null;
+          imagen_licencia_url: string | null;
           imagen_origen: Database["public"]["Enums"]["imagen_origen"] | null;
           imagen_path: string | null;
           imagen_thumb_path: string | null;
@@ -319,6 +327,8 @@ export type Database = {
           id_externo?: string | null;
           imagen_atribucion?: string | null;
           imagen_blur?: string | null;
+          imagen_fuente_url?: string | null;
+          imagen_licencia_url?: string | null;
           imagen_origen?: Database["public"]["Enums"]["imagen_origen"] | null;
           imagen_path?: string | null;
           imagen_thumb_path?: string | null;
@@ -345,6 +355,8 @@ export type Database = {
           id_externo?: string | null;
           imagen_atribucion?: string | null;
           imagen_blur?: string | null;
+          imagen_fuente_url?: string | null;
+          imagen_licencia_url?: string | null;
           imagen_origen?: Database["public"]["Enums"]["imagen_origen"] | null;
           imagen_path?: string | null;
           imagen_thumb_path?: string | null;
@@ -367,6 +379,31 @@ export type Database = {
             referencedColumns: ["id", "user_id"];
           },
         ];
+      };
+      wishlist_share: {
+        Row: {
+          created_at: string;
+          id: string;
+          revoked_at: string | null;
+          token: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          revoked_at?: string | null;
+          token: string;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          revoked_at?: string | null;
+          token?: string;
+          user_id?: string;
+        };
+        Relationships: [];
       };
     };
     Views: {

@@ -91,11 +91,24 @@ async function readBody(res: IncomingMessage): Promise<Buffer> {
   return Buffer.concat(chunks);
 }
 
-async function run(rawUrl: string, signal: AbortSignal): Promise<RemoteImage> {
+export type FetchRemoteOptions = {
+  /**
+   * Lista blanca opcional de hosts (p. ej. fotos propuestas de OBF y Openverse). Se comprueba
+   * en la URL inicial y en CADA redirección, además de la protección SSRF por IP.
+   */
+  allowHost?: (hostname: string) => boolean;
+};
+
+async function run(
+  rawUrl: string,
+  signal: AbortSignal,
+  opts: FetchRemoteOptions,
+): Promise<RemoteImage> {
   let current = rawUrl;
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
     const check = checkRemoteUrl(current);
     if (!check.ok) throw new RemoteError(check.code);
+    if (opts.allowHost && !opts.allowHost(check.url.hostname)) throw new RemoteError("not_allowed");
 
     const res = await getOnce(check.url, signal);
     const status = res.statusCode ?? 0;
@@ -116,11 +129,14 @@ async function run(rawUrl: string, signal: AbortSignal): Promise<RemoteImage> {
   throw new RemoteError("download_failed"); // demasiadas redirecciones
 }
 
-export async function fetchRemoteImage(rawUrl: string): Promise<RemoteImage> {
+export async function fetchRemoteImage(
+  rawUrl: string,
+  opts: FetchRemoteOptions = {},
+): Promise<RemoteImage> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
-    return await run(rawUrl, controller.signal);
+    return await run(rawUrl, controller.signal, opts);
   } catch (e) {
     const err = e instanceof RemoteError ? e : (e as { cause?: unknown })?.cause;
     const code = err instanceof RemoteError ? err.code : "download_failed";

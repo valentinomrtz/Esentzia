@@ -83,3 +83,16 @@ test("e) Huecos muestra el análisis de familias", async ({ page }) => {
   await expect(page.getByText(es.huecos.coberturaTitulo)).toBeVisible();
   await expect(page.getByText(/Tu colección cubre \d+ de \d+ familias/)).toBeVisible();
 });
+
+// B1: el paso de imagen propone fotos al cargar. No depende de la red: con una marca inventada el
+// filtro de relevancia no deja pasar ninguna foto, y si OBF/Openverse no responden se muestra el
+// error. En ambos casos el flujo sigue disponible (subir, URL, «Buscar foto»).
+test("f) el paso de imagen busca fotos propuestas sin bloquear el alta", async ({ page }) => {
+  await anadirManual(page, { marca: "Marca E2E", nombre: `Tres ${stamp}`, familia: "Florales" });
+  await expect(page.getByRole("button", { name: es.imagenes.buscarFoto })).toBeVisible();
+  await expect(
+    page.getByText(es.imagenes.sinPropuestas).or(page.getByText(es.imagenes.errorBuscarFotos)),
+  ).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId("propuestas")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: es.imagenes.elegirGaleria })).toBeVisible();
+});

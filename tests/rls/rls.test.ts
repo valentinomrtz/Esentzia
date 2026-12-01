@@ -25,6 +25,7 @@ const TABLES: TableName[] = [
   "wishlist",
   "recommendation_history",
   "push_subscription",
+  "wishlist_share",
 ];
 const TIMEOUT = 60_000;
 
@@ -51,7 +52,9 @@ describeRls("RLS y Storage: aislamiento entre usuarios", { timeout: TIMEOUT }, (
     wishlist: "",
     recommendation_history: "",
     push_subscription: "",
+    wishlist_share: "",
   };
+  let shareToken = "";
   let objectPath = "";
 
   async function createTestUser(): Promise<TestUser> {
@@ -131,6 +134,15 @@ describeRls("RLS y Storage: aislamiento entre usuarios", { timeout: TIMEOUT }, (
       .single();
     if (push.error) throw push.error;
     ids.push_subscription = push.data.id;
+
+    shareToken = randomBytes(32).toString("base64url");
+    const share = await a.client
+      .from("wishlist_share")
+      .insert({ token: shareToken })
+      .select()
+      .single();
+    if (share.error) throw share.error;
+    ids.wishlist_share = share.data.id;
 
     objectPath = `${a.id}/test.webp`;
     const up = await a.client.storage
@@ -228,6 +240,51 @@ describeRls("RLS y Storage: aislamiento entre usuarios", { timeout: TIMEOUT }, (
       auth: "a".repeat(22),
     });
     expect(push.error).not.toBeNull();
+  });
+
+  it("wishlist_share: B no lee, revoca, sustituye ni suplanta el enlace de A", async () => {
+    const byToken = await b.client.from("wishlist_share").select("token").eq("token", shareToken);
+    expect(byToken.data).toEqual([]);
+
+    const revoke = await b.client
+      .from("wishlist_share")
+      .update({
+        revoked_at: new Date().toISOString(),
+        token: randomBytes(32).toString("base64url"),
+      })
+      .eq("user_id", a.id)
+      .select();
+    expect(revoke.data).toEqual([]);
+
+    const suplanta = await b.client
+      .from("wishlist_share")
+      .insert({ user_id: a.id, token: randomBytes(32).toString("base64url") });
+    expect(suplanta.error).not.toBeNull();
+
+    const upsert = await b.client
+      .from("wishlist_share")
+      .upsert(
+        { user_id: a.id, token: randomBytes(32).toString("base64url") },
+        { onConflict: "user_id" },
+      );
+    expect(upsert.error).not.toBeNull();
+
+    // Desde A: el enlace sigue igual y activo.
+    const mine = await a.client.from("wishlist_share").select("token, revoked_at").single();
+    expect(mine.data).toEqual({ token: shareToken, revoked_at: null });
+
+    // anon tampoco puede leerlo ni crear uno.
+    const anonRead = await anon.from("wishlist_share").select("token").eq("token", shareToken);
+    expect(anonRead.data ?? []).toEqual([]);
+    const anonIns = await anon
+      .from("wishlist_share")
+      .insert({ token: randomBytes(32).toString("base64url") });
+    expect(anonIns.error).not.toBeNull();
+  });
+
+  it("wishlist_share: el token debe ser base64url de 32 bytes", async () => {
+    const corto = await b.client.from("wishlist_share").insert({ token: "abc" });
+    expect(corto.error?.code).toBe("23514"); // check_violation
   });
 
   it("B no puede referenciar filas de A (FK compuesta)", async () => {

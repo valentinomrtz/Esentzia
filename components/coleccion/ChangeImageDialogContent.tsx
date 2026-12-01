@@ -21,6 +21,8 @@ type Props = {
   currentUrl: string | null;
   currentBlur: string | null;
   currentAtribucion: string | null;
+  currentFuenteUrl: string | null;
+  currentLicenciaUrl: string | null;
 };
 
 /** Diálogo con el selector de imagen. Se carga bajo demanda desde ChangeImageDialog. */
@@ -34,6 +36,8 @@ export default function ChangeImageDialogContent({
   currentUrl,
   currentBlur,
   currentAtribucion,
+  currentFuenteUrl,
+  currentLicenciaUrl,
 }: Props) {
   const router = useRouter();
   return (
@@ -50,6 +54,8 @@ export default function ChangeImageDialogContent({
           currentUrl={currentUrl}
           currentBlur={currentBlur}
           currentAtribucion={currentAtribucion}
+          currentFuenteUrl={currentFuenteUrl}
+          currentLicenciaUrl={currentLicenciaUrl}
           onChange={() => router.refresh()}
         />
       </DialogContent>

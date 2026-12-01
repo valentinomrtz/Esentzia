@@ -3,7 +3,7 @@ import { CircleCheck, ExternalLink, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { ImagenAlta } from "@/components/registro/ImagenAlta";
+import { ImagenAltaPicker } from "@/components/fragrance/ImagenAltaPicker";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -76,13 +76,15 @@ async function Imagen({ searchParams }: { searchParams: SearchParams }) {
         </p>
       </header>
 
-      <ImagenAlta
+      <ImagenAltaPicker
         fragranceId={f.id}
         marca={f.marca}
         nombre={f.nombre}
         currentUrl={imageUrl}
         currentBlur={f.imagen_blur}
         currentAtribucion={f.imagen_atribucion}
+        currentFuenteUrl={f.imagen_fuente_url}
+        currentLicenciaUrl={f.imagen_licencia_url}
         extraActions={
           <div className="space-y-2">
             <Button asChild variant="outline" className="w-full">

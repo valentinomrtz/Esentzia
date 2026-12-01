@@ -3,6 +3,7 @@ import { Heart, Plus, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { CompartirLista } from "@/components/deseos/CompartirLista";
 import { DeseoActions } from "@/components/deseos/DeseoActions";
 import { ShopButtons } from "@/components/deseos/ShopButtons";
 import { FragranceImage } from "@/components/fragrance/FragranceImage";
@@ -10,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getWishlistShare } from "@/lib/db/share";
 import { countWishlistByEstado, listWishlist } from "@/lib/db/wishlist";
 import { parseEstadoDeseo } from "@/lib/deseos/estado";
 import { es } from "@/lib/i18n/es";
@@ -44,8 +46,23 @@ export default function Page({ searchParams }: { searchParams: SearchParams }) {
       <Suspense fallback={<DeseosSkeleton />}>
         <Deseos searchParams={searchParams} />
       </Suspense>
+      <Suspense fallback={<Skeleton className="mt-10 h-40 w-full" />}>
+        <Compartir />
+      </Suspense>
     </>
   );
+}
+
+async function Compartir() {
+  const res = await getWishlistShare();
+  if (!res.ok) {
+    return (
+      <p role="alert" className="text-muted-foreground mt-10 text-sm">
+        {es.deseos.compartir.errorCarga}
+      </p>
+    );
+  }
+  return <CompartirLista inicial={res.data} />;
 }
 
 function DeseosSkeleton() {

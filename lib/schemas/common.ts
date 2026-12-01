@@ -97,4 +97,7 @@ export const imagenFields = {
   imagen_origen: imagenOrigenSchema.nullish(),
   imagen_atribucion: textoOpcional(LIMITS.imagenAtribucion, "La atribución"),
   imagen_blur: z.string().max(LIMITS.imagenBlur, "Placeholder de imagen demasiado largo").nullish(),
+  /** Enlaces de la atribución de una foto propuesta (página de origen y licencia). */
+  imagen_fuente_url: urlFuenteSchema,
+  imagen_licencia_url: urlFuenteSchema,
 };

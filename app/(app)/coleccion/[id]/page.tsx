@@ -13,6 +13,7 @@ import { RatingStars } from "@/components/coleccion/RatingStars";
 import { ScaleMeter } from "@/components/coleccion/ScaleMeter";
 import { TagEditor } from "@/components/coleccion/TagEditor";
 import { FragranceImage } from "@/components/fragrance/FragranceImage";
+import { ImageAttribution } from "@/components/fragrance/ImageAttribution";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
@@ -180,9 +181,11 @@ async function Ficha({ params }: { params: Params }) {
             priority
             sizes="(min-width: 768px) 352px, 90vw"
           />
-          {f.imagen_atribucion ? (
-            <p className="text-muted-foreground text-center text-xs">{f.imagen_atribucion}</p>
-          ) : null}
+          <ImageAttribution
+            texto={f.imagen_atribucion}
+            fuenteUrl={f.imagen_fuente_url}
+            licenciaUrl={f.imagen_licencia_url}
+          />
           <ChangeImageDialog
             fragranceId={f.id}
             marca={f.marca}
@@ -190,6 +193,8 @@ async function Ficha({ params }: { params: Params }) {
             currentUrl={imageUrl}
             currentBlur={f.imagen_blur}
             currentAtribucion={f.imagen_atribucion}
+            currentFuenteUrl={f.imagen_fuente_url}
+            currentLicenciaUrl={f.imagen_licencia_url}
           />
         </div>
 
