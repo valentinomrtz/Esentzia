@@ -1,5 +1,7 @@
 # Modo estudio: recorte del frasco y fondo uniforme (investigación)
 
+> **Estado: descartado (01/12/2026).** El propietario decidió no implementarlo: demasiado esfuerzo para el resultado. Las imágenes siguen por subida, cámara, URL o foto propuesta.
+
 Investigación del 1 de diciembre de 2026 en la rama `modo-estudio`. Las licencias, los tamaños y los límites se han comprobado ese día en sus páginas, en la API de Hugging Face, en la de GitHub y en el registro de npm. Las pruebas prácticas se han hecho con Node 26 en un i7-9750H (6 núcleos, 12 hilos) sobre Windows. No se ha añadido ninguna dependencia al repositorio. Los scripts y los resultados están en el scratchpad de la sesión (ver «Archivos de la prueba»).
 
 **Objetivo.** El usuario fotografía su frasco, o elige una foto propuesta de Open Beauty Facts u Openverse. La app quita el fondo y compone el frasco centrado sobre un fondo uniforme a juego con la app (marfil `#faf7f2` en tema claro, negro cálido `#0f0d0b` en oscuro), con una sombra suave. El resultado debe dar un aspecto de catálogo homogéneo.
