@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
+import { useNativeValidation } from "@/components/coleccion/native-validation";
 import { ChoiceScale } from "@/components/coleccion/ChoiceScale";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
@@ -14,6 +15,7 @@ import { addOcasion, ocasionesVisibles, toggleItem } from "@/lib/coleccion/ocasi
 import { ESTACIONES, MOMENTOS } from "@/lib/schemas/constants";
 import type { Estacion, Momento } from "@/lib/schemas/enums";
 import { LIMITS } from "@/lib/schemas/limits";
+import { hoyMadrid } from "@/lib/fecha";
 import { esFormulario } from "@/lib/i18n/formulario";
 import { esComun } from "@/lib/i18n/comun";
 
@@ -87,7 +89,8 @@ export function CollectionItemForm({
   const [ocasionError, setOcasionError] = useState<string | null>(null);
 
   // Sin validación previa en el cliente (llevaba Zod, ~390 KB, al navegador): valida el servidor.
-  const errors = state.fieldErrors;
+  const nv = useNativeValidation();
+  const errors = nv.merge(state.fieldErrors);
   const err = (f: string) => firstError(errors, f);
   const eid = (f: string) => `${idPrefix}-${f}-error`;
   const hayEstacionSugerida =
@@ -113,7 +116,7 @@ export function CollectionItemForm({
   const ocasionErr = ocasionError ?? err("etiquetas_ocasion");
 
   return (
-    <form action={formAction} noValidate className="space-y-8" aria-busy={pending}>
+    <form action={formAction} {...nv.formProps} className="space-y-8" aria-busy={pending}>
       {state.status === "error" && state.message ? (
         <p role="alert" className="text-destructive-text text-sm">
           {state.message}
@@ -126,7 +129,11 @@ export function CollectionItemForm({
           <Input
             id={`${idPrefix}-tamano`}
             name="tamano_ml"
+            type="number"
             inputMode="decimal"
+            min={0}
+            max={LIMITS.tamanoMl.max}
+            step="any"
             placeholder={t.tamanoPlaceholder}
             value={tamano}
             onChange={(e) => setTamano(e.target.value)}
@@ -141,6 +148,8 @@ export function CollectionItemForm({
             id={`${idPrefix}-fecha`}
             name="fecha_compra"
             type="date"
+            min={LIMITS.fechaMin}
+            max={hoyMadrid()}
             value={fecha}
             onChange={(e) => setFecha(e.target.value)}
             aria-invalid={err("fecha_compra") ? true : undefined}

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { ChipListInput } from "@/components/coleccion/ChipListInput";
+import { useNativeValidation } from "@/components/coleccion/native-validation";
 import { NativeSelect } from "@/components/coleccion/NativeSelect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -71,14 +72,16 @@ export function FragranceForm({
   const [corazon, setCorazon] = useState<string[]>([...(d.notas_corazon ?? [])]);
   const [fondo, setFondo] = useState<string[]>([...(d.notas_fondo ?? [])]);
 
-  const err = (f: string) => firstError(state.fieldErrors, f);
+  const nv = useNativeValidation();
+  const errors = nv.merge(state.fieldErrors);
+  const err = (f: string) => firstError(errors, f);
   const eid = (f: string) => `${idPrefix}-${f}-error`;
   const describe = (f: string) => (err(f) ? eid(f) : undefined);
 
   const familiaLibre = familia !== "" && !isFamiliaSlug(familia) ? familia : null;
 
   return (
-    <form action={formAction} noValidate className="space-y-6" aria-busy={pending}>
+    <form action={formAction} {...nv.formProps} className="space-y-6" aria-busy={pending}>
       {state.status === "error" && state.message ? (
         <p role="alert" className="text-destructive-text text-sm">
           {state.message}
@@ -126,7 +129,11 @@ export function FragranceForm({
           <Input
             id={`${idPrefix}-anio`}
             name="anio"
+            type="number"
             inputMode="numeric"
+            min={LIMITS.anio.min}
+            max={LIMITS.anio.max}
+            step={1}
             placeholder="2012"
             value={anio}
             onChange={(e) => setAnio(e.target.value)}
@@ -230,7 +237,7 @@ export function FragranceForm({
         errorId={eid("notas_fondo")}
       />
 
-      {state.fieldErrors ? (
+      {errors ? (
         <p role="alert" className="text-destructive-text text-sm">
           {t.revisaCampos}
         </p>

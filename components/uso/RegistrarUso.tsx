@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { registrarUsoAction } from "@/app/(app)/registrar/actions";
 import { FragranceImage } from "@/components/fragrance/FragranceImage";
+import { useNativeValidation } from "@/components/coleccion/native-validation";
 import { UsoFields } from "@/components/uso/UsoFields";
 import { Button } from "@/components/ui/button";
 import {
@@ -48,6 +49,8 @@ function HojaUso({
     initialFormState,
   );
 
+  const nv = useNativeValidation();
+
   if (state.status === "success") {
     return (
       <div className="space-y-5" role="status">
@@ -68,7 +71,7 @@ function HojaUso({
   }
 
   return (
-    <form action={action} className="space-y-6" aria-busy={pending}>
+    <form action={action} {...nv.formProps} className="space-y-6" aria-busy={pending}>
       <input type="hidden" name="collection_item_id" value={item.id} />
       {state.status === "error" && state.message ? (
         <p role="alert" className="text-destructive-text text-sm">
@@ -76,7 +79,7 @@ function HojaUso({
         </p>
       ) : null}
       <UsoFields
-        errors={state.fieldErrors}
+        errors={nv.merge(state.fieldErrors)}
         idPrefix="nuevo-uso"
         defaults={ocasion ? { ocasion_texto: ocasion } : undefined}
       />
