@@ -304,7 +304,8 @@ La guía paso a paso (variables, Supabase, comprobaciones y rollback) está en [
 
 ## Decisiones
 
-- Identidad: tema oscuro único (negro cálido, marfil, dorado), tipografía Jost (token `--font-serif`) + Inter, y logotipo ESENTZIA como SVG inline (`components/brand/Wordmark.tsx`); el JPEG original queda en `public/brand/` solo como referencia.
+- Identidad y tema: dos modos conmutables, oscuro (negro cálido, marfil, dorado: la identidad del logotipo) y claro (fondo marfil `#faf7f2`, tinta carbón, latón oscurecido `#7a5a26` para texto y botones, burdeos `#7d2434` para destructivo). Los tokens viven en `app/globals.css` (`:root` = claro, `.dark` = oscuro) y todos los pares texto/fondo cumplen contraste AA en ambos. La preferencia (`claro` | `oscuro` | `sistema`, por defecto `sistema`) se guarda en `localStorage` (`esentzia-tema`); un script inline estático en `<head>` (`lib/theme/theme.ts`) aplica la clase `dark` antes del primer pintado y sin dependencias nuevas (se descartó `next-themes`). El selector (`components/layout/ThemeToggle.tsx`) está en la barra lateral (tres botones), en la cabecera móvil y en `/login` (botón que rota las opciones). `theme-color` sigue al sistema y se ajusta al cambiar de modo; el `manifest` (color de arranque de la PWA) se queda en oscuro porque es estático.
+- Tipografía: Cormorant Garamond (pesos 500 y 600, token `--font-serif`) para títulos y nombres de perfume, por su carácter editorial y contraste con el trazo uniforme del logotipo (se descartó Playfair Display por más pesada y de alto contraste); Inter para el cuerpo. Sustituye a Jost.
 
 - **npm** como gestor de paquetes.
 - **Supabase en la nube.** La CLI se usa como devDependency `supabase`. `scripts/supabase-db.mjs` conecta por el Session pooler (`SUPABASE_POOLER_HOST`), pasa la contraseña por `PGPASSWORD` (nunca por argv) y la oculta en la salida. Si la contraseña contiene `#`, va entre comillas simples en `.env.local`.

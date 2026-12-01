@@ -4,6 +4,7 @@ import { esNav } from "@/lib/i18n/nav";
 
 import { Wordmark } from "@/components/brand/Wordmark";
 import { NavLinks } from "@/components/layout/NavLinks";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { cn } from "@/lib/utils";
 
 type AppShellProps = {
@@ -33,7 +34,10 @@ export function AppShell({ children, footerSlot }: AppShellProps) {
             <NavLinks variant="side" />
           </Suspense>
         </nav>
-        <div className="mt-auto">{footerSlot}</div>
+        <div className="mt-auto">
+          <ThemeToggle variant="grupo" className="mb-2 px-1" />
+          {footerSlot}
+        </div>
       </aside>
 
       {/* Cabecera móvil fina: nombre y zona de sesión */}
@@ -42,7 +46,10 @@ export function AppShell({ children, footerSlot }: AppShellProps) {
           <Link href="/" className="text-brass-light">
             <Wordmark size={13} />
           </Link>
-          {footerSlot}
+          <div className="flex items-center">
+            <ThemeToggle />
+            {footerSlot}
+          </div>
         </header>
       ) : null}
 

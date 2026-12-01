@@ -115,7 +115,8 @@ function isFresh(response) {
 
 var FALLBACK_HTML =
   "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'>" +
-  "<body style='background:#0f0d0b;color:#f3eee4;font-family:sans-serif;padding:2rem'>" +
+  "<style>body{background:#faf7f2;color:#1c1916;font-family:sans-serif;padding:2rem}@media(prefers-color-scheme:dark){body{background:#0f0d0b;color:#f3eee4}}</style>" +
+  "<body>" +
   "<h1>Sin conexión</h1><p>Vuelve a intentarlo cuando tengas red.</p>";
 
 if (typeof self !== "undefined" && typeof ServiceWorkerGlobalScope !== "undefined") {

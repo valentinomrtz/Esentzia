@@ -25,7 +25,7 @@ export const esEstilo = {
   emptyTitulo: "Un lugar para tus perfumes",
   emptyTexto: "Así se ve un estado vacío en la aplicación.",
   emptyAccion: "Añadir perfume",
-  fuenteSerif: "Jost",
+  fuenteSerif: "Cormorant Garamond",
   fuenteSans: "Inter",
   etiquetaMayusculas: "Etiqueta en mayúsculas",
   entrada: "Entrada con fade y desplazamiento (.animate-enter)",
